@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Druck im Teilchenmodell - Interaktive Übungen</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- MathJax für Formeln -->
+    <script>
+      window.MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          displayMath: [['$$', '$$'], ['\\[', '\\]']]
+        }
+      };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <!-- Canvas Confetti für Erfolgsmeldungen -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* Verhindert Scrollbalken-Sprünge beim Validieren */
+        body { overflow-y: scroll; }
+        .input-transition { transition: all 0.3s ease; }
+        select { text-align-last: center; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans pb-20">
+
+    <!-- Header / Einführung -->
+    <header class="bg-gradient-to-r from-blue-700 to-indigo-800 text-white p-6 md:p-10 rounded-b-3xl shadow-lg mb-8 max-w-5xl mx-auto">
+        <h1 class="text-3xl md:text-5xl font-bold mb-4">Druck im Teilchenmodell</h1>
+        <div class="bg-white/20 p-4 rounded-xl backdrop-blur-sm border border-white/30">
+            <h2 class="text-xl font-bold mb-2 flex items-center gap-2">
+                <span>👨‍🏫</span> Dein Vorwissen
+            </h2>
+            <p class="text-lg leading-relaxed">
+                Der Druck $p$ entspricht im Teilchenmodell der <strong>"Gepresstheit"</strong> eines Gases. 
+                Er hängt davon ab, wie viele Teilchen ($N$) sich in einem Volumen ($V$) befinden und wie stark/häufig diese aufgrund ihrer Temperatur ($T$) gegen die Wände stoßen.
+            </p>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4">
+
+        <!-- Simulation Section -->
+        <section class="bg-white p-6 rounded-2xl shadow-md border border-slate-200 mb-10">
+            <h2 class="text-2xl font-bold mb-4 text-blue-900 border-b-2 border-blue-100 pb-2">1. Interaktives Experiment</h2>
+            <p class="mb-4 text-slate-600">Probiere vor den Aufgaben aus, wie sich die Variablen gegenseitig beeinflussen. Beobachte die Teilchen und den Druckmesser!</p>
+            
+            <div class="flex flex-col md:flex-row gap-6">
+                <!-- Canvas Container -->
+                <div class="flex-1 relative border-4 border-slate-300 bg-slate-100 rounded-xl overflow-hidden h-64 md:h-80 shadow-inner">
+                    <canvas id="simCanvas" class="w-full h-full block"></canvas>
+                </div>
+                
+                <!-- Controls -->
+                <div class="w-full md:w-72 flex flex-col gap-5 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1 flex justify-between">
+                            <span>Temperatur ($T$)</span> <span id="valT" class="text-blue-600">Mittel</span>
+                        </label>
+                        <input type="range" id="simT" min="1" max="10" value="5" class="w-full accent-blue-600">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1 flex justify-between">
+                            <span>Volumen ($V$)</span> <span id="valV" class="text-blue-600">100%</span>
+                        </label>
+                        <input type="range" id="simV" min="40" max="100" value="100" class="w-full accent-blue-600">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1 flex justify-between">
+                            <span>Teilchenzahl ($N$)</span> <span id="valN" class="text-blue-600">100</span>
+                        </label>
+                        <input type="range" id="simN" min="20" max="250" value="100" class="w-full accent-blue-600">
+                    </div>
+                    <div class="mt-auto bg-blue-100 p-4 rounded-lg text-center shadow-inner border border-blue-200">
+                        <span class="block text-xs font-bold text-blue-800 uppercase tracking-wider mb-1">Druck ($p$)</span>
+                        <span id="simP" class="text-3xl font-mono text-blue-900 font-bold drop-shadow-sm">0.0</span>
+                        <span class="text-blue-800 font-bold"> bar</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Anweisungen -->
+        <div class="bg-indigo-50 border-l-4 border-indigo-500 p-4 rounded-r-xl mb-8 text-indigo-900 shadow-sm">
+            <h3 class="font-bold mb-2">So bearbeitest du die folgenden Aufgaben:</h3>
+            <ul class="list-disc list-inside space-y-1 ml-2 text-sm md:text-base">
+                <li>Wähle für jede Variable ($N, V, T, p$) aus dem Dropdown-Menü, ob sie <strong>steigt</strong>, <strong>sinkt</strong> oder <strong>konstant bleibt</strong>.</li>
+                <li>Erkläre den Effekt in eigenen Worten. Nutze Begriffe aus dem Teilchenmodell (z.B. Geschwindigkeit, Stöße, Wand).</li>
+                <li>Tippe auf "Antworten prüfen", um kleinschrittiges Feedback zu erhalten.</li>
+            </ul>
+        </div>
+
+        <!-- Task A -->
+        <section class="bg-white p-6 md:p-8 rounded-2xl shadow-md border-t-4 border-blue-500 mb-8 relative overflow-hidden group">
+            <h3 class="text-xl font-bold mb-2 text-slate-800">Aufgabe a)</h3>
+            <p class="text-lg mb-6 text-slate-700 font-medium">Ein Fahrradreifen droht in der Sonne zu platzen.</p>
+            
+            <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 mb-6">
+                <h4 class="font-bold mb-4 text-slate-700">1. Zustandsänderung der Variablen:</h4>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+                    <div class="flex flex-col">
+                        <label class="block font-bold text-slate-600 mb-2 text-center">Teilchen ($N$)</label>
+                        <select id="N-a" class="input-transition w-full p-3 border-2 rounded-lg outline-none text-center text-xl font-bold shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 bg-white cursor-pointer">
+                            <option value="" disabled selected>-</option><option value="steigt">steigt</option><option value="sinkt">sinkt</option><option value="konstant">konstant</option>
+                        </select>
+                        <div id="N-a-hint" class="text-center min-h-[24px] mt-1 text-xs"></div>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="block font-bold text-slate-600 mb-2 text-center">Volumen ($V$)</label>
+                        <select id="V-a" class="input-transition w-full p-3 border-2 rounded-lg outline-none text-center text-xl font-bold shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 bg-white cursor-pointer">
+                            <option value="" disabled selected>-</option><option value="steigt">steigt</option><option value="sinkt">sinkt</option><option value="konstant">konstant</option>
+                        </select>
+                        <div id="V-a-hint" class="text-center min-h-[24px] mt-1 text-xs"></div>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="block font-bold text-slate-600 mb-2 text-center">Temperatur ($T$)</label>
+                        <select id="T-a" class="input-transition w-full p-3 border-2 rounded-lg outline-none text-center text-xl font-bold shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 bg-white cursor-pointer">
+                            <option value="" disabled selected>-</option><option value="steigt">steigt</option><option value="sinkt">sinkt</option><option value="konstant">konstant</option>
+                        </select>
+                        <div id="T-a-hint" class="text-center min-h-[24px] mt-1 text-xs"></div>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="block font-bold text-slate-600 mb-2 text-center">Druck ($p$)</label>
+                        <select id="p-a" class="input-transition w-full p-3 border-2 rounded-lg outline-none text-center text-xl font-bold shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 bg-white cursor-pointer">
+                            <option value="" disabled selected>-</option><option value="steigt">steigt</option><option value="sinkt">sinkt</option><option value="konstant">konstant</option>
+                        </select>
+                        <div id="p-a-hint" class="text-center min-h-[24px] mt-1 text-xs"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <h4 class="font-bold mb-2 text-slate-700">2. Begründung im Teilchenmodell:</h4>
+                <textarea id="text-a" rows="3" class="input-transition w-full p-4 border-2 rounded-xl outline-none shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 text-slate-700" placeholder="Durch die Temperaturerhöhung..."></textarea>
+                <div id="text-a-errors" class="flex flex-col gap-1 mt-2"></div>
+                <div id="text-a-solution-container" class="mt-3 hidden">
+                    <button id="text-a-btn" onclick="showSolution('text-a')" class="text-sm text-slate-500 hover:text-blue-600 underline font-bold transition-colors cursor-pointer">💡 Musterlösung anzeigen</button>
+                    <div id="text-a-solution" class="hidden p-4 bg-blue-50 border border-blue-200 rounded-lg text-blue-900 text-sm font-medium mt-2"></div>
+                </div>
+            </div>
+
+            <button onclick="checkA()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg transition-all transform active:scale-95 shadow-md flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                Antwort prüfen
+            </button>
+        </section>
+
+        <!-- Task B -->
+        <section class="bg-white p-6 md:p-8 rounded-2xl shadow-md border-t-4 border-emerald-500 mb-8 relative overflow-hidden group">
+            <h3 class="text-xl font-bold mb-2 text-slate-800">Aufgabe b)</h3>
+            <p class="text-lg mb-6 text-slate-700 font-medium">Nach einer schnellen Autofahrt ist der Luftdruck im Reifen bis zu $0{,}2\,\text{bar}$ höher als vorher.</p>
+            
+            <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 mb-6">
+                <h4 class="font-bold mb-4 text-slate-700">1. Zustandsänderung der Variablen:</h4>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+                    <div class="flex flex-col">
+                        <label class="block font-bold text-slate-600 mb-2 text-center">Teilchen ($N$)</label>
+                        <select id="N-b" class="input-transition w-full p-3 border-2 rounded-lg outline-none text-center text-xl font-bold shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 bg-white cursor-pointer">
+                            <option value="" disabled selected>-</option><option value="steigt">steigt</option><option value="sinkt">sinkt</option><option value="konstant">konstant</option>
+                        </select>
+                        <div id="N-b-hint" class="text-center min-h-[24px] mt-1 text-xs"></div>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="block font-bold text-slate-600 mb-2 text-center">Volumen ($V$)</label>
+                        <select id="V-b" class="input-transition w-full p-3 border-2 rounded-lg outline-none text-center text-xl font-bold shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 bg-white cursor-pointer">
+                            <option value="" disabled selected>-</option><option value="steigt">steigt</option><option value="sinkt">sinkt</option><option value="konstant">konstant</option>
+                        </select>
+                        <div id="V-b-hint" class="text-center min-h-[24px] mt-1 text-xs"></div>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="block font-bold text-slate-600 mb-2 text-center">Temperatur ($T$)</label>
+                        <select id="T-b" class="input-transition w-full p-3 border-2 rounded-lg outline-none text-center text-xl font-bold shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 bg-white cursor-pointer">
+                            <option value="" disabled selected>-</option><option value="steigt">steigt</option><option value="sinkt">sinkt</option><option value="konstant">konstant</option>
+                        </select>
+                        <div id="T-b-hint" class="text-center min-h-[24px] mt-1 text-xs"></div>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="block font-bold text-slate-600 mb-2 text-center">Druck ($p$)</label>
+                        <select id="p-b" class="input-transition w-full p-3 border-2 rounded-lg outline-none text-center text-xl font-bold shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 bg-white cursor-pointer">
+                            <option value="" disabled selected>-</option><option value="steigt">steigt</option><option value="sinkt">sinkt</option><option value="konstant">konstant</option>
+                        </select>
+                        <div id="p-b-hint" class="text-center min-h-[24px] mt-1 text-xs"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <h4 class="font-bold mb-2 text-slate-700">2. Begründung im Teilchenmodell:</h4>
+                <textarea id="text-b" rows="3" class="input-transition w-full p-4 border-2 rounded-xl outline-none shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 text-slate-700" placeholder="Durch die Reibung der Reifen auf der Straße..."></textarea>
+                <div id="text-b-errors" class="flex flex-col gap-1 mt-2"></div>
+                <div id="text-b-solution-container" class="mt-3 hidden">
+                    <button id="text-b-btn" onclick="showSolution('text-b')" class="text-sm text-slate-500 hover:text-emerald-600 underline font-bold transition-colors cursor-pointer">💡 Musterlösung anzeigen</button>
+                    <div id="text-b-solution" class="hidden p-4 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-900 text-sm font-medium mt-2"></div>
+                </div>
+            </div>
+
+            <button onclick="checkB()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-8 rounded-lg transition-all transform active:scale-95 shadow-md flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                Antwort prüfen
+            </button>
+        </section>
+
+        <!-- Task C -->
+        <section class="bg-white p-6 md:p-8 rounded-2xl shadow-md border-t-4 border-amber-500 mb-8 relative overflow-hidden group">
+            <h3 class="text-xl font-bold mb-2 text-slate-800">Aufgabe c)</h3>
+            <p class="text-lg mb-6 text-slate-700 font-medium">Der Deckel auf einem Marmeladenglas sitzt sehr fest, wenn man die frisch gekochte Marmelade heiß ins Glas füllt und dann sofort verschließt.</p>
+            
+            <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 mb-6">
+                <h4 class="font-bold mb-4 text-slate-700">1. Zustandsänderung der Variablen:</h4>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+                    <div class="flex flex-col">
+                        <label class="block font-bold text-slate-600 mb-2 text-center">Teilchen ($N$)</label>
+                        <select id="N-c" class="input-transition w-full p-3 border-2 rounded-lg outline-none text-center text-xl font-bold shadow-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-200 bg-white cursor-pointer">
+                            <option value="" disabled selected>-</option><option value="steigt">steigt</option><option value="sinkt">sinkt</option><option value="konstant">konstant</option>
+                        </select>
+                        <div id="N-c-hint" class="text-center min-h-[24px] mt-1 text-xs"></div>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="block font-bold text-slate-600 mb-2 text-center">Volumen ($V$)</label>
+                        <select id="V-c" class="input-transition w-full p-3 border-2 rounded-lg outline-none text-center text-xl font-bold shadow-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-200 bg-white cursor-pointer">
+                            <option value="" disabled selected>-</option><option value="steigt">steigt</option><option value="sinkt">sinkt</option><option value="konstant">konstant</option>
+                        </select>
+                        <div id="V-c-hint" class="text-center min-h-[24px] mt-1 text-xs"></div>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="block font-bold text-slate-600 mb-2 text-center">Temperatur ($T$)</label>
+                        <select id="T-c" class="input-transition w-full p-3 border-2 rounded-lg outline-none text-center text-xl font-bold shadow-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-200 bg-white cursor-pointer">
+                            <option value="" disabled selected>-</option><option value="steigt">steigt</option><option value="sinkt">sinkt</option><option value="konstant">konstant</option>
+                        </select>
+                        <div id="T-c-hint" class="text-center min-h-[24px] mt-1 text-xs"></div>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="block font-bold text-slate-600 mb-2 text-center">Druck ($p$)</label>
+                        <select id="p-c" class="input-transition w-full p-3 border-2 rounded-lg outline-none text-center text-xl font-bold shadow-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-200 bg-white cursor-pointer">
+                            <option value="" disabled selected>-</option><option value="steigt">steigt</option><option value="sinkt">sinkt</option><option value="konstant">konstant</option>
+                        </select>
+                        <div id="p-c-hint" class="text-center min-h-[24px] mt-1 text-xs"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <h4 class="font-bold mb-2 text-slate-700">2. Begründung im Teilchenmodell:</h4>
+                <textarea id="text-c" rows="3" class="input-transition w-full p-4 border-2 rounded-xl outline-none shadow-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-200 text-slate-700" placeholder="Wenn die Marmelade abkühlt..."></textarea>
+                <div id="text-c-errors" class="flex flex-col gap-1 mt-2"></div>
+                <div id="text-c-solution-container" class="mt-3 hidden">
+                    <button id="text-c-btn" onclick="showSolution('text-c')" class="text-sm text-slate-500 hover:text-amber-600 underline font-bold transition-colors cursor-pointer">💡 Musterlösung anzeigen</button>
+                    <div id="text-c-solution" class="hidden p-4 bg-amber-50 border border-amber-200 rounded-lg text-amber-900 text-sm font-medium mt-2"></div>
+                </div>
+            </div>
+
+            <button onclick="checkC()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-8 rounded-lg transition-all transform active:scale-95 shadow-md flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                Antwort prüfen
+            </button>
+        </section>
+
+        <!-- Task D -->
+        <section class="bg-white p-6 md:p-8 rounded-2xl shadow-md border-t-4 border-purple-500 mb-8 relative overflow-hidden group">
+            <h3 class="text-xl font-bold mb-2 text-slate-800">Aufgabe d)</h3>
+            <p class="text-lg mb-6 text-slate-700 font-medium">Ein im Sommer hart aufgepumpter Fußball fühlt sich im Winter weich an.</p>
+            
+            <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 mb-6">
+                <h4 class="font-bold mb-4 text-slate-700">1. Zustandsänderung der Variablen:</h4>
+                <p class="text-xs text-slate-500 mb-4 italic">Hinweis: Gehe vereinfacht davon aus, dass das Volumen ($V$) des Balls durch die feste Hülle näherungsweise gleich bleibt.</p>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+                    <div class="flex flex-col">
+                        <label class="block font-bold text-slate-600 mb-2 text-center">Teilchen ($N$)</label>
+                        <select id="N-d" class="input-transition w-full p-3 border-2 rounded-lg outline-none text-center text-xl font-bold shadow-sm focus:border-purple-500 focus:ring-2 focus:ring-purple-200 bg-white cursor-pointer">
+                            <option value="" disabled selected>-</option><option value="steigt">steigt</option><option value="sinkt">sinkt</option><option value="konstant">konstant</option>
+                        </select>
+                        <div id="N-d-hint" class="text-center min-h-[24px] mt-1 text-xs"></div>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="block font-bold text-slate-600 mb-2 text-center">Volumen ($V$)</label>
+                        <select id="V-d" class="input-transition w-full p-3 border-2 rounded-lg outline-none text-center text-xl font-bold shadow-sm focus:border-purple-500 focus:ring-2 focus:ring-purple-200 bg-white cursor-pointer">
+                            <option value="" disabled selected>-</option><option value="steigt">steigt</option><option value="sinkt">sinkt</option><option value="konstant">konstant</option>
+                        </select>
+                        <div id="V-d-hint" class="text-center min-h-[24px] mt-1 text-xs"></div>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="block font-bold text-slate-600 mb-2 text-center">Temperatur ($T$)</label>
+                        <select id="T-d" class="input-transition w-full p-3 border-2 rounded-lg outline-none text-center text-xl font-bold shadow-sm focus:border-purple-500 focus:ring-2 focus:ring-purple-200 bg-white cursor-pointer">
+                            <option value="" disabled selected>-</option><option value="steigt">steigt</option><option value="sinkt">sinkt</option><option value="konstant">konstant</option>
+                        </select>
+                        <div id="T-d-hint" class="text-center min-h-[24px] mt-1 text-xs"></div>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="block font-bold text-slate-600 mb-2 text-center">Druck ($p$)</label>
+                        <select id="p-d" class="input-transition w-full p-3 border-2 rounded-lg outline-none text-center text-xl font-bold shadow-sm focus:border-purple-500 focus:ring-2 focus:ring-purple-200 bg-white cursor-pointer">
+                            <option value="" disabled selected>-</option><option value="steigt">steigt</option><option value="sinkt">sinkt</option><option value="konstant">konstant</option>
+                        </select>
+                        <div id="p-d-hint" class="text-center min-h-[24px] mt-1 text-xs"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <h4 class="font-bold mb-2 text-slate-700">2. Begründung im Teilchenmodell:</h4>
+                <textarea id="text-d" rows="3" class="input-transition w-full p-4 border-2 rounded-xl outline-none shadow-sm focus:border-purple-500 focus:ring-2 focus:ring-purple-200 text-slate-700" placeholder="Im Winter ist die Temperatur niedriger, dadurch..."></textarea>
+                <div id="text-d-errors" class="flex flex-col gap-1 mt-2"></div>
+                <div id="text-d-solution-container" class="mt-3 hidden">
+                    <button id="text-d-btn" onclick="showSolution('text-d')" class="text-sm text-slate-500 hover:text-purple-600 underline font-bold transition-colors cursor-pointer">💡 Musterlösung anzeigen</button>
+                    <div id="text-d-solution" class="hidden p-4 bg-purple-50 border border-purple-200 rounded-lg text-purple-900 text-sm font-medium mt-2"></div>
+                </div>
+            </div>
+
+            <button onclick="checkD()" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-8 rounded-lg transition-all transform active:scale-95 shadow-md flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                Antwort prüfen
+            </button>
+        </section>
+
+        <!-- Endlos-Trainer Section -->
+        <section class="bg-white p-6 md:p-8 rounded-2xl shadow-md border-t-4 border-pink-500 mb-8 relative overflow-hidden group">
+            <h3 class="text-xl font-bold mb-2 text-slate-800 flex items-center gap-2">
+                <span>🎮</span> Endlos-Trainer: Zustandsgrößen-Quiz
+            </h3>
+            <p class="text-lg mb-6 text-slate-700 font-medium">Zwei Größen bleiben konstant, eine ändert sich. Was passiert mit der gesuchten Größe? Sammle Punkte!</p>
+            
+            <div class="flex flex-col md:flex-row gap-4 items-stretch justify-center p-6 bg-slate-50 rounded-xl border border-slate-200">
+                <!-- Known Variables -->
+                <div class="text-center p-4 bg-white shadow-sm rounded-lg border-2 border-slate-200 w-full md:w-1/4">
+                    <div class="text-slate-500 text-sm font-bold mb-1" id="endless-l1">Variable 1</div>
+                    <div class="text-xl font-bold text-slate-800" id="endless-v1">-</div>
+                </div>
+                <div class="text-center p-4 bg-white shadow-sm rounded-lg border-2 border-slate-200 w-full md:w-1/4">
+                    <div class="text-slate-500 text-sm font-bold mb-1" id="endless-l2">Variable 2</div>
+                    <div class="text-xl font-bold text-slate-800" id="endless-v2">-</div>
+                </div>
+                <div class="text-center p-4 bg-white shadow-sm rounded-lg border-2 border-slate-200 w-full md:w-1/4">
+                    <div class="text-slate-500 text-sm font-bold mb-1" id="endless-l3">Variable 3</div>
+                    <div class="text-xl font-bold text-slate-800" id="endless-v3">-</div>
+                </div>
+                
+                <!-- Target Variable -->
+                <div class="text-center p-4 bg-pink-50 shadow-sm rounded-lg border-2 border-pink-400 w-full md:w-1/4 relative">
+                    <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-pink-500 text-white text-xs font-bold px-2 py-1 rounded-full shadow-sm">Gesucht</div>
+                    <div class="text-pink-700 text-sm font-bold mb-2 mt-1" id="endless-ltarget">Zielvariable</div>
+                    <select id="endless-select" class="w-full p-2 border-2 border-pink-300 rounded-lg outline-none text-center font-bold text-pink-900 bg-white cursor-pointer focus:ring-2 focus:ring-pink-200">
+                        <option value="" disabled selected>?</option>
+                        <option value="+">steigt</option>
+                        <option value="-">sinkt</option>
+                        <option value="=">konstant</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Score and Controls -->
+            <div class="flex flex-col sm:flex-row justify-between items-center mt-6 gap-4">
+                <div class="text-lg font-bold text-slate-700 bg-slate-100 px-4 py-2 rounded-lg border border-slate-200">
+                    Punkte: <span id="endless-score" class="text-pink-600 text-2xl ml-1">0</span> 
+                    <span id="endless-streak" class="text-sm text-slate-500 ml-2 font-normal hidden">🔥 Streak: <span id="streak-val">0</span></span>
+                </div>
+                
+                <div class="w-full sm:w-auto flex flex-col gap-2">
+                    <button id="btn-endless-check" onclick="checkEndless()" class="w-full sm:w-auto bg-pink-600 hover:bg-pink-700 text-white font-bold py-3 px-8 rounded-lg transition-all shadow-md">
+                        Antwort prüfen
+                    </button>
+                    <button id="btn-endless-next" onclick="nextEndless()" class="w-full sm:w-auto bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 px-8 rounded-lg transition-all hidden">
+                        Nächste Frage ➔
+                    </button>
+                </div>
+            </div>
+            <div id="endless-feedback" class="mt-4 text-center font-bold text-lg min-h-[28px]"></div>
+        </section>
+
+        <!-- Buchaufgabe Section -->
+        <section class="bg-white p-6 md:p-8 rounded-2xl shadow-md border-t-4 border-slate-700 mb-8 relative overflow-hidden group">
+            <div class="absolute top-0 right-0 bg-slate-700 text-white text-xs font-bold px-4 py-1 rounded-bl-lg">Heftaufgabe</div>
+            <h3 class="text-xl font-bold mb-2 text-slate-800">Transferaufgabe: Kolbengefäß</h3>
+            <p class="text-lg mb-6 text-slate-700 font-medium">Bearbeite diese Aufgabe schriftlich in deinem Heft.</p>
+            
+            <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 mb-6">
+                <p class="mb-4 text-slate-800 leading-relaxed">Ein Gefäß mit dem Volumen <i>V</i> ist durch einen frei beweglichen Kolben in die beiden Teilvolumen <i>V<sub>1</sub></i> und <i>V<sub>2</sub></i> getrennt. Der Druck <i>p<sub>1</sub></i> im Volumen <i>V<sub>1</sub></i> ist wesentlich größer als der Druck <i>p<sub>2</sub></i> im Volumen <i>V<sub>2</sub></i>.</p>
+                
+                <!-- CSS Nachbau des Bildes -->
+                <div class="w-full max-w-lg mx-auto h-32 border-4 border-slate-600 flex relative rounded-sm shadow-inner mb-6 bg-white">
+                    <!-- Linke Seite (Hoher Druck / Hohe Teilchendichte) -->
+                    <div class="w-1/2 h-full relative overflow-hidden border-r-8 border-slate-800 bg-blue-50">
+                        <div class="absolute inset-0 opacity-60" style="background-image: radial-gradient(#0ea5e9 2.5px, transparent 2.5px); background-size: 10px 10px; background-position: 0 0, 5px 5px;"></div>
+                        <div class="absolute bottom-1 left-2 font-bold text-slate-800 bg-white/70 px-1 rounded"><i>V<sub>1</sub></i></div>
+                    </div>
+                    <!-- Rechte Seite (Niedriger Druck / Geringe Teilchendichte) -->
+                    <div class="w-1/2 h-full relative overflow-hidden bg-blue-50/50">
+                        <div class="absolute inset-0 opacity-40" style="background-image: radial-gradient(#0ea5e9 2.5px, transparent 2.5px); background-size: 24px 24px;"></div>
+                        <div class="absolute bottom-1 left-2 font-bold text-slate-800 bg-white/70 px-1 rounded"><i>V<sub>2</sub></i></div>
+                    </div>
+                </div>
+
+                <p class="font-bold text-blue-900 border-l-4 border-blue-500 pl-3">a) Beschreibe und begründe mithilfe des Teilchenmodells, wie sich der Kolben verhalten wird.</p>
+            </div>
+
+            <!-- Hilfen-System -->
+            <div class="mb-6">
+                <h4 class="font-bold mb-3 text-slate-700">Kommst du nicht weiter? Lass dir Tipps geben:</h4>
+                <div class="flex flex-wrap gap-2 mb-3">
+                    <button onclick="showBookHint(1)" class="bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 font-bold py-2 px-4 rounded transition-colors text-sm">Tipp 1</button>
+                    <button onclick="showBookHint(2)" class="bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 font-bold py-2 px-4 rounded transition-colors text-sm">Tipp 2</button>
+                    <button onclick="showBookHint(3)" class="bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 font-bold py-2 px-4 rounded transition-colors text-sm">Tipp 3</button>
+                </div>
+                <div id="book-hint-display" class="hidden p-4 bg-amber-50 border-l-4 border-amber-400 text-amber-900 rounded-r-lg italic text-sm"></div>
+            </div>
+
+            <hr class="my-6 border-slate-200">
+
+            <div class="text-center">
+                <p class="text-sm text-slate-500 mb-3">Fertig ins Heft geschrieben? Vergleiche deine Antwort mit der Musterlösung.</p>
+                <button onclick="toggleBookSolution()" class="bg-slate-700 hover:bg-slate-800 text-white font-bold py-2 px-6 rounded-lg transition-all shadow-md">
+                    Musterlösung einblenden
+                </button>
+                <div id="book-solution" class="hidden mt-4 text-left p-5 bg-green-50 border border-green-200 rounded-xl text-green-900 leading-relaxed text-sm md:text-base">
+                    <strong>Musterlösung:</strong> Da der Druck in $V_1$ höher ist, ist dort die Teilchendichte größer (es sind mehr Teilchen pro Raumvolumen vorhanden). Dadurch stoßen von links viel mehr Teilchen gegen den beweglichen Kolben als von rechts. Die daraus resultierende Kraft von links ist größer als die von rechts. 
+                    <br><br>
+                    <strong>Folge:</strong> Der Kolben wird nach rechts gedrückt. Dadurch wird $V_1$ größer (Druck sinkt) und $V_2$ kleiner (Druck steigt). Der Kolben bewegt sich so lange, bis die Anzahl der Stöße auf beiden Seiten gleich ist – also bis der Druck $p_1$ und $p_2$ exakt gleich groß ist.
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // --- 1. SIMULATION LOGIC ---
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let pressureHistory = [];
+
+        function resizeCanvas() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        class SimParticle {
+            constructor(boxW, boxH) {
+                this.radius = 4;
+                this.x = Math.random() * (boxW - 2*this.radius) + this.radius;
+                this.y = Math.random() * (boxH - 2*this.radius) + this.radius;
+                let angle = Math.random() * 2 * Math.PI;
+                this.baseVx = Math.cos(angle);
+                this.baseVy = Math.sin(angle);
+            }
+            update(boxW, boxH, tempScale) {
+                // Temperatur skaliert die Geschwindigkeit
+                let speed = Math.sqrt(tempScale) * 1.5; 
+                let vx = this.baseVx * speed;
+                let vy = this.baseVy * speed;
+
+                this.x += vx;
+                this.y += vy;
+                let hit = 0;
+
+                // Kollisionen mit den Wänden (Impulsübertrag)
+                if (this.x < this.radius) {
+                    this.x = this.radius;
+                    this.baseVx *= -1;
+                    hit += Math.abs(vx);
+                } else if (this.x > boxW - this.radius) {
+                    this.x = boxW - this.radius;
+                    this.baseVx *= -1;
+                    hit += Math.abs(vx);
+                }
+
+                if (this.y < this.radius) {
+                    this.y = this.radius;
+                    this.baseVy *= -1;
+                    hit += Math.abs(vy);
+                } else if (this.y > boxH - this.radius) {
+                    this.y = boxH - this.radius;
+                    this.baseVy *= -1;
+                    hit += Math.abs(vy);
+                }
+                return hit;
+            }
+            draw(ctx) {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = '#3b82f6';
+                ctx.fill();
+                ctx.closePath();
+            }
+        }
+
+        function initSim() {
+            resizeCanvas();
+            particles = [];
+            loop();
+        }
+
+        function loop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Regler-Werte auslesen
+            let T = parseFloat(document.getElementById('simT').value);
+            let V_percent = parseFloat(document.getElementById('simV').value) / 100;
+            let N = parseInt(document.getElementById('simN').value);
+            
+            // Labels updaten
+            document.getElementById('valT').innerText = T < 4 ? 'Kalt' : (T > 7 ? 'Heiß' : 'Mittel');
+            document.getElementById('valV').innerText = Math.round(V_percent * 100) + '%';
+            document.getElementById('valN').innerText = N;
+
+            let boxW = canvas.width * V_percent;
+            let boxH = canvas.height;
+            
+            // Kasten (Volumen) zeichnen
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(0, 0, boxW, boxH);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(0, 0, boxW, boxH);
+            
+            // Teilchenanzahl dynamisch anpassen
+            while(particles.length > N) particles.pop();
+            while(particles.length < N) particles.push(new SimParticle(boxW, boxH));
+            
+            // Teilchen-Kollisionen untereinander berechnen
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    let p1 = particles[i];
+                    let p2 = particles[j];
+                    let dx = p2.x - p1.x;
+                    let dy = p2.y - p1.y;
+                    let distSq = dx * dx + dy * dy;
+                    let minDist = p1.radius + p2.radius;
+                    
+                    if (distSq < minDist * minDist) {
+                        let distance = Math.sqrt(distSq);
+                        if (distance === 0) distance = 0.1;
+                        let overlap = (minDist - distance) / 2;
+                        
+                        let nx = dx / distance;
+                        let ny = dy / distance;
+                        
+                        // Positionen anpassen (Überlappung auflösen)
+                        p1.x -= nx * overlap;
+                        p1.y -= ny * overlap;
+                        p2.x += nx * overlap;
+                        p2.y += ny * overlap;
+                        
+                        // 1D elastischer Stoß entlang der Normalen
+                        let kx = p1.baseVx - p2.baseVx;
+                        let ky = p1.baseVy - p2.baseVy;
+                        let p_impulse = (nx * kx + ny * ky); 
+                        
+                        p1.baseVx -= p_impulse * nx;
+                        p1.baseVy -= p_impulse * ny;
+                        p2.baseVx += p_impulse * nx;
+                        p2.baseVy += p_impulse * ny;
+                        
+                        // Geschwindigkeitsvektoren wieder normalisieren, damit die Temperatur-Skalierung konstant bleibt
+                        let len1 = Math.sqrt(p1.baseVx * p1.baseVx + p1.baseVy * p1.baseVy);
+                        let len2 = Math.sqrt(p2.baseVx * p2.baseVx + p2.baseVy * p2.baseVy);
+                        if(len1 > 0) { p1.baseVx /= len1; p1.baseVy /= len1; }
+                        if(len2 > 0) { p2.baseVx /= len2; p2.baseVy /= len2; }
+                    }
+                }
+            }
+            
+            let totalHits = 0;
+            particles.forEach(p => {
+                // Wenn Volumen schrumpft, Teilchen zurück in die Box zwingen
+                if (p.x > boxW - p.radius) p.x = boxW - p.radius;
+                totalHits += p.update(boxW, boxH, T);
+                p.draw(ctx);
+            });
+            
+            // Theoretische Druckberechnung für saubere Anzeige (p ~ N*T/V)
+            let theoreticalP = (N * T) / (V_percent * 100);
+            let displayP = (theoreticalP / 5).toFixed(1); // Skaliert für realistische bar-Werte
+            document.getElementById('simP').innerText = displayP;
+            
+            requestAnimationFrame(loop);
+        }
+
+        // Init Simulation
+        initSim();
+
+
+        // --- 2. VALIDATION LOGIC ---
+        
+        // Akzeptierte Eingaben (Tolerant gegenüber Synonymen)
+        const VALID_EQUAL = ["=", "konstant", "gleich", "bleibt gleich", "unverändert", "~"];
+        const VALID_UP = ["+", "steigt", "erhöht", "hoch", "nimmt zu", "^", "größer"];
+        const VALID_DOWN = ["-", "sinkt", "fällt", "nimmt ab", "v", "kleiner", "geringer"];
+
+        // UI-Klassen für Feedback
+        const CLASS_DEFAULT = "input-transition w-full p-3 border-2 rounded-lg outline-none text-center text-xl font-bold shadow-sm border-gray-300 cursor-pointer bg-white";
+        const CLASS_SUCCESS = "input-transition w-full p-3 border-2 rounded-lg outline-none text-center text-xl font-bold shadow-sm border-green-500 bg-green-50 text-green-800 cursor-pointer";
+        const CLASS_ERROR = "input-transition w-full p-3 border-2 rounded-lg outline-none text-center text-xl font-bold shadow-sm border-red-500 bg-red-50 text-red-800 cursor-pointer";
+
+        // Hilfsfunktion: Einzelnes Feld prüfen
+        function validateField(id, validArr, hintText) {
+            const el = document.getElementById(id);
+            const hintEl = document.getElementById(id + '-hint');
+            const val = el.value.trim().toLowerCase();
+
+            if (val === "") {
+                el.className = CLASS_DEFAULT;
+                hintEl.innerText = "";
+                return false;
+            }
+
+            if (validArr.includes(val)) {
+                el.className = CLASS_SUCCESS;
+                hintEl.innerHTML = "✓ Richtig";
+                hintEl.className = "text-center min-h-[24px] mt-1 text-xs font-bold text-green-600";
+                return true;
+            } else {
+                el.className = CLASS_ERROR;
+                hintEl.innerHTML = "✗ " + hintText;
+                hintEl.className = "text-center min-h-[24px] mt-1 text-xs font-bold text-red-600";
+                return false;
+            }
+        }
+
+        // --- Logik für Musterlösung ---
+        let textAttempts = {};
+
+        const solutions = {
+            'text-a': "Musterlösung: Durch die Sonneneinstrahlung erhöht sich die Temperatur. Die Gasteilchen bewegen sich schneller und stoßen häufiger und heftiger gegen die Reifenwand. Da das Volumen konstant bleibt, steigt der Druck, bis der Reifen eventuell platzt.",
+            'text-b': "Musterlösung: Durch die Reibung auf der Straße erwärmen sich die Reifen. Die Teilchen bewegen sich schneller (höhere Energie) und stoßen häufiger gegen die Wände. Bei konstantem Volumen führt dies zu einem höheren Druck.",
+            'text-c': "Musterlösung: Beim Abkühlen der Marmelade sinkt die Temperatur. Die Gasteilchen bewegen sich langsamer und stoßen seltener und schwächer gegen die Wände. Dadurch sinkt der Druck im Inneren (Unterdruck entsteht). Der höhere äußere Luftdruck drückt den Deckel fest auf das Glas.",
+            'text-d': "Musterlösung: Im Winter ist es kälter (Temperatur sinkt). Die Teilchen bewegen sich langsamer, haben weniger Energie und stoßen seltener gegen die Ballhülle. Da das Volumen ungefähr gleich bleibt, sinkt der Druck und der Ball fühlt sich weich an."
+        };
+
+        function showSolution(inputId) {
+            const solDiv = document.getElementById(inputId + '-solution');
+            const btn = document.getElementById(inputId + '-btn');
+            if(solDiv && btn) {
+                solDiv.innerHTML = solutions[inputId];
+                solDiv.classList.remove('hidden');
+                btn.classList.add('hidden');
+            }
+        }
+
+        // Hilfsfunktion: Freitext nach Schlüsselwörtern untersuchen
+        function checkText(inputId, requirements) {
+            const text = document.getElementById(inputId).value;
+            const errorContainer = document.getElementById(inputId + '-errors');
+            errorContainer.innerHTML = '';
+            let allMet = true;
+
+            if(text.trim().length < 5) {
+                errorContainer.innerHTML = '<p class="text-red-500 text-sm font-bold mt-1">Bitte schreibe eine ausführlichere Erklärung.</p>';
+                document.getElementById(inputId).className = "input-transition w-full p-4 border-2 rounded-xl outline-none shadow-sm border-red-500 bg-red-50";
+                return false;
+            }
+
+            requirements.forEach(req => {
+                if (!req.regex.test(text)) {
+                    const err = document.createElement('p');
+                    err.className = "text-red-500 text-sm mt-1 flex items-start gap-1";
+                    err.innerHTML = "<span>💡</span> <span><strong>Tipp:</strong> " + req.hint + "</span>";
+                    errorContainer.appendChild(err);
+                    allMet = false;
+                }
+            });
+
+            // Versuchszähler für Musterlösung hochsetzen
+            textAttempts[inputId] = (textAttempts[inputId] || 0) + 1;
+            const solContainer = document.getElementById(inputId + '-solution-container');
+
+            const el = document.getElementById(inputId);
+            if (allMet) {
+                el.className = "input-transition w-full p-4 border-2 rounded-xl outline-none shadow-sm border-green-500 bg-green-50 text-green-900";
+                errorContainer.innerHTML = '<p class="text-green-600 text-sm font-bold mt-1 flex items-center gap-1"><span>✓</span> Sehr gute Erklärung!</p>';
+                if(solContainer) solContainer.classList.add('hidden'); // Lösung verstecken, wenn richtig gelöst
+            } else {
+                el.className = "input-transition w-full p-4 border-2 rounded-xl outline-none shadow-sm border-red-500 bg-red-50";
+                
+                // Lösung anzeigen, wenn mind. 2 Versuche und Text lang genug (> 20 Zeichen)
+                if(textAttempts[inputId] >= 2 && text.trim().length > 20 && solContainer) {
+                    solContainer.classList.remove('hidden');
+                }
+            }
+            return allMet;
+        }
+
+        // --- 3. SPEZIFISCHE ANFORDERUNGEN PRO AUFGABE (Angelehnt an handschriftliche Lösung) ---
+
+        const reqA = [
+            { regex: /(temperatur|wärme|heiß|sonne|erwärmt)/i, hint: "Was bewirkt die Sonne zunächst im Inneren?" },
+            { regex: /(schneller|rascher|bewegen|heftiger)/i, hint: "Erwähne, was mit der Bewegung der Teilchen passiert." },
+            { regex: /(stoßen|prallen|treffen|häufiger|öfter)/i, hint: "Was tun die Teilchen (häufiger) an der Begrenzung?" },
+            { regex: /(?=.*(druck|p))(?=.*(steigt|höher|nimmt zu|platzt|platzen|größer))/i, hint: "Schlussfolgere: Da das Volumen konstant ist, was passiert dadurch letztendlich mit dem Druck?" }
+        ];
+
+        const reqB = [
+            { regex: /(reibung|straße|fahrt|erwärmt)/i, hint: "Warum entsteht überhaupt Energie/Wärme? (Denk an den Kontakt mit der Straße)" },
+            { regex: /(schneller|energie|heftiger)/i, hint: "Was passiert mit der inneren Energie oder Geschwindigkeit der Teilchen?" },
+            { regex: /(stoßen|wand|häufiger)/i, hint: "Wie verhalten sich die Teilchen an der Reifenwand?" },
+            { regex: /(?=.*(druck|p))(?=.*(steigt|höher|nimmt zu|größer|erhöht))/i, hint: "Schlussfolgere: Was bedeutet das für den Gesamtdruck im Reifen?" }
+        ];
+
+        const reqC = [
+            { regex: /(abkühlt|kühler|kälter|sinkt)/i, hint: "Was passiert mit der Temperatur der Marmelade?" },
+            { regex: /(langsamer|weniger.*stöße|schwächere|seltener)/i, hint: "Wie ändert sich die Bewegung und das Stoßverhalten der Teilchen?" },
+            { regex: /(unterdruck|(?=.*druck)(?=.*(sinkt|geringer|kleiner|abnimmt|fällt|niedriger)))/i, hint: "Welcher Zustand entsteht dadurch im Glasinneren bezüglich des Drucks?" },
+            { regex: /(außen|luftdruck|deckel|fest)/i, hint: "Warum sitzt der Deckel fest? Berücksichtige den Druck von außen!" }
+        ];
+
+        const reqD = [
+            { regex: /(kalt|winter|niedriger|sinkt)/i, hint: "Was passiert mit der Temperatur im Winter?" },
+            { regex: /(langsamer|träger|weniger.*energie|seltener)/i, hint: "Wie verhalten sich die Teilchen bei Kälte?" },
+            { regex: /(seltener|weniger.*stöße|schwächer)/i, hint: "Was bedeutet das für die Stöße gegen die Ballhülle?" },
+            { regex: /(?=.*(druck|p))(?=.*(sinkt|kleiner|geringer|nimmt ab|weich|fällt|niedriger))/i, hint: "Schlussfolgere: Was passiert mit dem Druck, wodurch sich der Ball weich anfühlt?" }
+        ];
+
+        // --- 4. CHECK-FUNKTIONEN DER BUTTONS ---
+
+        function triggerSuccessConfetti() {
+            confetti({
+                particleCount: 150,
+                spread: 80,
+                origin: { y: 0.6 },
+                colors: ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6']
+            });
+        }
+
+        function checkA() {
+            let okN = validateField('N-a', VALID_EQUAL, "Entweichen Teilchen aus dem intakten Reifen? Nein.");
+            let okV = validateField('V-a', VALID_EQUAL, "Ein Reifen dehnt sich (im Gegensatz zu einem Ballon) kaum aus.");
+            let okT = validateField('T-a', VALID_UP, "Die Sonne wärmt den Reifen. Was passiert mit T?");
+            let okP = validateField('p-a', VALID_UP, "Der Reifen droht zu platzen. Was muss mit dem Druck passieren?");
+            let okText = checkText('text-a', reqA);
+            
+            if(okN && okV && okT && okP && okText) triggerSuccessConfetti();
+        }
+
+        function checkB() {
+            let okN = validateField('N-b', VALID_EQUAL, "Die Teilchenanzahl ändert sich nicht.");
+            let okV = validateField('V-b', VALID_EQUAL, "Das Volumen des Reifens ist konstant.");
+            let okT = validateField('T-b', VALID_UP, "Reibung erzeugt Wärme. Was macht T?");
+            let okP = validateField('p-b', VALID_UP, "Der Druck ist nachher höher.");
+            let okText = checkText('text-b', reqB);
+            
+            if(okN && okV && okT && okP && okText) triggerSuccessConfetti();
+        }
+
+        function checkC() {
+            let okN = validateField('N-c', VALID_EQUAL, "Das Glas ist verschlossen. N bleibt gleich.");
+            let okV = validateField('V-c', VALID_EQUAL, "Das Glas ändert seine Größe nicht.");
+            let okT = validateField('T-c', VALID_DOWN, "Die Marmelade kühlt ab. Was macht T?");
+            let okP = validateField('p-c', VALID_DOWN, "Es entsteht ein Unterdruck. Was macht p?");
+            let okText = checkText('text-c', reqC);
+            
+            if(okN && okV && okT && okP && okText) triggerSuccessConfetti();
+        }
+
+        function checkD() {
+            let okN = validateField('N-d', VALID_EQUAL, "Die Luft bleibt im Ball eingesperrt.");
+            let okV = validateField('V-d', VALID_EQUAL, "Wir nehmen an, das Volumen ändert sich kaum.");
+            let okT = validateField('T-d', VALID_DOWN, "Im Winter ist es kalt. Was macht T?");
+            let okP = validateField('p-d', VALID_DOWN, "Der Ball wird weich. Was macht p?");
+            let okText = checkText('text-d', reqD);
+            
+            if(okN && okV && okT && okP && okText) triggerSuccessConfetti();
+        }
+
+        // --- 5. ENDLOS-TRAINER LOGIK ---
+        
+        const varNames = {
+            'N': 'Teilchen (<i>N</i>)',
+            'V': 'Volumen (<i>V</i>)',
+            'T': 'Temperatur (<i>T</i>)',
+            'p': 'Druck (<i>p</i>)'
+        };
+        const valText = { '+': 'steigt 📈', '-': 'sinkt 📉', '=': 'konstant ➖' };
+        
+        // Regel: p * V ~ N * T
+        // Um ein klares Ergebnis zu haben, ändern wir immer nur EINE Größe, 2 bleiben konstant, die 4. ist gesucht.
+        const scenarios = [
+            // Suche p
+            { k: ['N', 'V', 'T'], v: ['=', '=', '+'], t: 'p', a: '+' },
+            { k: ['N', 'V', 'T'], v: ['=', '=', '-'], t: 'p', a: '-' },
+            { k: ['N', 'V', 'T'], v: ['+', '=', '='], t: 'p', a: '+' },
+            { k: ['N', 'V', 'T'], v: ['-', '=', '='], t: 'p', a: '-' },
+            { k: ['N', 'V', 'T'], v: ['=', '+', '='], t: 'p', a: '-' },
+            { k: ['N', 'V', 'T'], v: ['=', '-', '='], t: 'p', a: '+' },
+            // Suche V
+            { k: ['N', 'p', 'T'], v: ['=', '=', '+'], t: 'V', a: '+' },
+            { k: ['N', 'p', 'T'], v: ['=', '=', '-'], t: 'V', a: '-' },
+            { k: ['N', 'p', 'T'], v: ['+', '=', '='], t: 'V', a: '+' },
+            { k: ['N', 'p', 'T'], v: ['-', '=', '='], t: 'V', a: '-' },
+            // Suche T
+            { k: ['N', 'p', 'V'], v: ['=', '=', '+'], t: 'T', a: '+' },
+            { k: ['N', 'p', 'V'], v: ['=', '=', '-'], t: 'T', a: '-' },
+            { k: ['N', 'p', 'V'], v: ['=', '+', '='], t: 'T', a: '+' },
+            { k: ['N', 'p', 'V'], v: ['=', '-', '='], t: 'T', a: '-' },
+            // Suche N
+            { k: ['V', 'p', 'T'], v: ['=', '=', '+'], t: 'N', a: '-' },
+            { k: ['V', 'p', 'T'], v: ['=', '=', '-'], t: 'N', a: '+' },
+            { k: ['V', 'p', 'T'], v: ['+', '=', '='], t: 'N', a: '+' },
+            { k: ['V', 'p', 'T'], v: ['-', '=', '='], t: 'N', a: '-' },
+            { k: ['V', 'p', 'T'], v: ['=', '+', '='], t: 'N', a: '+' },
+            { k: ['V', 'p', 'T'], v: ['=', '-', '='], t: 'N', a: '-' }
+        ];
+
+        let currentScenario = null;
+        let endlessScore = 0;
+        let endlessStreak = 0;
+
+        function loadEndlessScenario() {
+            // Zufälliges Szenario auswählen
+            const idx = Math.floor(Math.random() * scenarios.length);
+            currentScenario = scenarios[idx];
+            
+            // UI Updaten
+            document.getElementById('endless-l1').innerHTML = varNames[currentScenario.k[0]];
+            document.getElementById('endless-v1').innerHTML = valText[currentScenario.v[0]];
+            
+            document.getElementById('endless-l2').innerHTML = varNames[currentScenario.k[1]];
+            document.getElementById('endless-v2').innerHTML = valText[currentScenario.v[1]];
+            
+            document.getElementById('endless-l3').innerHTML = varNames[currentScenario.k[2]];
+            document.getElementById('endless-v3').innerHTML = valText[currentScenario.v[2]];
+            
+            document.getElementById('endless-ltarget').innerHTML = varNames[currentScenario.t];
+            
+            // Reset Dropdown
+            const select = document.getElementById('endless-select');
+            select.value = "";
+            select.className = "w-full p-2 border-2 border-pink-300 rounded-lg outline-none text-center font-bold text-pink-900 bg-white cursor-pointer focus:ring-2 focus:ring-pink-200";
+            
+            // Reset UI States
+            document.getElementById('endless-feedback').innerText = "";
+            document.getElementById('btn-endless-check').classList.remove('hidden');
+            document.getElementById('btn-endless-next').classList.add('hidden');
+        }
+
+        function checkEndless() {
+            const select = document.getElementById('endless-select');
+            const feedback = document.getElementById('endless-feedback');
+            
+            if(!select.value) {
+                feedback.innerText = "Bitte wähle eine Antwort aus!";
+                feedback.className = "mt-4 text-center font-bold text-lg text-slate-500";
+                return;
+            }
+
+            document.getElementById('btn-endless-check').classList.add('hidden');
+            document.getElementById('btn-endless-next').classList.remove('hidden');
+
+            if(select.value === currentScenario.a) {
+                endlessScore += 10;
+                endlessStreak += 1;
+                document.getElementById('endless-score').innerText = endlessScore;
+                
+                if(endlessStreak > 1) {
+                    document.getElementById('endless-streak').classList.remove('hidden');
+                    document.getElementById('streak-val').innerText = endlessStreak;
+                }
+
+                select.className = "w-full p-2 border-2 border-green-500 rounded-lg outline-none text-center font-bold text-green-800 bg-green-50";
+                feedback.innerText = "✓ Richtig! Gut kombiniert.";
+                feedback.className = "mt-4 text-center font-bold text-lg text-green-600";
+                
+                // Kleines Extra-Confetti bei 5er Streaks
+                if(endlessStreak % 5 === 0) {
+                    confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 }, colors: ['#ec4899'] });
+                }
+            } else {
+                endlessStreak = 0;
+                document.getElementById('endless-streak').classList.add('hidden');
+                
+                select.className = "w-full p-2 border-2 border-red-500 rounded-lg outline-none text-center font-bold text-red-800 bg-red-50";
+                feedback.innerHTML = "✗ Leider falsch. Richtig wäre: <strong>" + valText[currentScenario.a] + "</strong>";
+                feedback.className = "mt-4 text-center font-bold text-lg text-red-600";
+            }
+        }
+
+        function nextEndless() {
+            loadEndlessScenario();
+        }
+
+        // Start Endless Trainer on load
+        loadEndlessScenario();
+
+
+        // --- 6. BUCHAUFGABE LOGIK ---
+
+        const bookHints = [
+            "Tipp 1: Erinnere dich an die Definition von Druck im Teilchenmodell. Auf der linken Seite (V1) herrscht ein höherer Druck. Was bedeutet das für die Anzahl der Teilchen bzw. Stöße an der Wand (Kolben)?",
+            "Tipp 2: Da links mehr Teilchen gegen den Kolben prallen, entsteht dort eine größere Kraft. Was passiert, wenn von links stärker gedrückt wird als von rechts?",
+            "Tipp 3: Der Kolben bewegt sich nach rechts. Überlege: Dadurch wird V1 größer (Druck sinkt) und V2 kleiner (Druck steigt). Wann genau hört der Kolben auf, sich zu bewegen?"
+        ];
+
+        function showBookHint(num) {
+            const display = document.getElementById('book-hint-display');
+            display.classList.remove('hidden');
+            display.innerText = bookHints[num - 1];
+        }
+
+        function toggleBookSolution() {
+            const sol = document.getElementById('book-solution');
+            if(sol.classList.contains('hidden')) {
+                sol.classList.remove('hidden');
+                MathJax.typesetPromise([sol]); // Formeln in der Lösung neu rendern
+            } else {
+                sol.classList.add('hidden');
+            }
+        }
+
+    </script>
+</body>
+</html>

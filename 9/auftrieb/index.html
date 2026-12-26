@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interaktive Lerneinheit: Warum schwimmen Schiffe? Der Auftrieb</title>
+  
+  <!-- Tailwind CSS für modernes, ansprechendes UI-Design -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons für visuelle Unterstützung -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- MathJax zur perfekten Darstellung physikalischer Formeln -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: {
+        fontCache: 'global'
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    .transition-all-300 {
+      transition: all 0.3s ease-in-out;
+    }
+    .mjx-chtml {
+      font-size: 1.1rem !important;
+    }
+    /* Pulsieren für Challenge-Erfolge */
+    @keyframes pulse-gold {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(234, 179, 8, 0.7); }
+      50% { transform: scale(1.03); box-shadow: 0 0 0 10px rgba(234, 179, 8, 0); }
+    }
+    .challenge-success {
+      animation: pulse-gold 2s infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+  <!-- Confetti-Canvas für Belohnungseffekte -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-600 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="p-2 bg-white/10 rounded-lg">
+          <i data-lucide="anchor" class="w-8 h-8 text-cyan-200"></i>
+        </div>
+        <div>
+          <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Physik interaktiv: Der Auftrieb</h1>
+          <p class="text-blue-100 text-sm">Gymnasiale Mittelstufe (Klasse 8/9) • Lerneinheit von Deinem Physiklehrer</p>
+        </div>
+      </div>
+      <div class="flex gap-2 text-xs bg-black/20 p-2 rounded-lg border border-white/10">
+        <span class="font-semibold text-cyan-200">Herleitung:</span>
+        <span class="text-white">Schweredruck $p = \rho \cdot g \cdot h$ • Archimedisches Prinzip</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hauptinhalt -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-8 sm:px-6 lg:px-8">
+    
+    <!-- Navigations-Tabs -->
+    <div class="flex flex-wrap border-b border-slate-200 mb-8 gap-2">
+      <button onclick="switchTab('explore')" id="tab-explore" class="tab-btn px-4 py-3 font-semibold text-sm rounded-t-lg transition-all-300 border-b-2 border-blue-600 text-blue-600 bg-white shadow-sm flex items-center gap-1.5">
+        <i data-lucide="compass" class="w-4 h-4"></i> 1. Labor & Challenge
+      </button>
+      <button onclick="switchTab('theory')" id="tab-theory" class="tab-btn px-4 py-3 font-semibold text-sm rounded-t-lg transition-all-300 text-slate-500 hover:text-blue-600 hover:bg-slate-100 flex items-center gap-1.5">
+        <i data-lucide="book-open" class="w-4 h-4"></i> 2. Herleitung & Theorie
+      </button>
+      <button onclick="switchTab('ship')" id="tab-ship" class="tab-btn px-4 py-3 font-semibold text-sm rounded-t-lg transition-all-300 text-slate-500 hover:text-blue-600 hover:bg-slate-100 flex items-center gap-1.5">
+        <i data-lucide="ship" class="w-4 h-4"></i> 3. Schiffe & Verdrängung
+      </button>
+      <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn px-4 py-3 font-semibold text-sm rounded-t-lg transition-all-300 text-slate-500 hover:text-blue-600 hover:bg-slate-100 flex items-center gap-1.5">
+        <i data-lucide="check-square" class="w-4 h-4"></i> 4. Wissenstest & Quiz
+      </button>
+    </div>
+
+    <!-- TAB 1: EXPERIMENTIEREN, LAB & CHALLENGE -->
+    <div id="content-explore" class="tab-content block">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Linker interaktiver Simulations-Bereich (7 Cols) -->
+        <div class="lg:col-span-7 flex flex-col gap-4">
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col items-center">
+            <div class="w-full flex justify-between items-center mb-2 px-2">
+              <span class="text-xs font-semibold text-slate-500 flex items-center gap-1">
+                <span class="w-2.5 h-2.5 bg-blue-400 inline-block rounded-full"></span>
+                Ziehe die Kiste nach oben, um sie auftauchen zu lassen!
+              </span>
+              <button onclick="resetSimulation()" class="text-xs text-slate-500 hover:text-blue-600 flex items-center gap-1">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Zurücksetzen
+              </button>
+            </div>
+            
+            <!-- Das interaktive Canvas -->
+            <div class="relative w-full border border-slate-200 rounded-xl overflow-hidden bg-gradient-to-b from-sky-100 to-sky-300 cursor-grab active:cursor-grabbing">
+              <canvas id="simCanvas" class="w-full block" height="420"></canvas>
+            </div>
+            
+            <!-- Legende -->
+            <div class="grid grid-cols-4 gap-2 w-full mt-4 text-xxs font-medium text-slate-600 px-2 text-center">
+              <div class="py-1 bg-red-50 rounded border border-red-100">
+                <span class="w-3 h-0.5 bg-red-500 inline-block align-middle mr-1"></span>
+                <span>Druckkraft oben ($F_o$)</span>
+              </div>
+              <div class="py-1 bg-green-50 rounded border border-green-100">
+                <span class="w-3 h-0.5 bg-green-600 inline-block align-middle mr-1"></span>
+                <span>Druckkraft unten ($F_u$)</span>
+              </div>
+              <div class="py-1 bg-slate-100 rounded border border-slate-200">
+                <span class="w-3 h-0.5 bg-amber-700 inline-block align-middle mr-1"></span>
+                <span>Gewichtskraft ($F_G$)</span>
+              </div>
+              <div class="py-1 bg-blue-50 rounded border border-blue-100">
+                <span class="w-3 h-0.5 bg-blue-600 inline-block align-middle mr-1"></span>
+                <span>Auftriebskraft ($F_A$)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Labor-Einstellungen DIREKT unter der Simulation -->
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+            <h2 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+              <span class="w-2 h-5 bg-blue-600 rounded"></span>
+              Simulationseinstellungen (Schieberegler)
+            </h2>
+            
+            <div class="space-y-4">
+              <div>
+                <label for="depth-slider" class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                  <span>Eintauchtiefe (Unterseite) $h_2$:</span>
+                  <span id="depth-val" class="text-blue-600">3.5 m</span>
+                </label>
+                <input type="range" id="depth-slider" min="0.5" max="6.5" step="0.1" value="3.5" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
+              </div>
+
+              <div>
+                <label for="density-slider" class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                  <span>Dichte der Flüssigkeit $\rho_{\text{Flüssigkeit}}$:</span>
+                  <span id="density-val" class="text-cyan-600">1000 kg/m³</span>
+                </label>
+                <input type="range" id="density-slider" min="600" max="1500" step="50" value="1000" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-cyan-600">
+              </div>
+
+              <div>
+                <label for="block-density-slider" class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                  <span>Dichte der Kiste $\rho_{\text{Körper}}$:</span>
+                  <span id="block-density-val" class="text-amber-600">600 kg/m³ (Holz)</span>
+                </label>
+                <input type="range" id="block-density-slider" min="200" max="2000" step="50" value="600" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-amber-600">
+              </div>
+
+              <div class="flex justify-between items-center pt-2 border-t border-slate-100">
+                <span class="text-xs font-medium text-slate-400">Schnell-Material:</span>
+                <div class="flex gap-1">
+                  <button onclick="setMaterial(250, 'Kork')" class="px-2 py-0.5 bg-yellow-50 hover:bg-yellow-100 text-yellow-800 rounded text-xxs font-semibold border border-yellow-200">Kork</button>
+                  <button onclick="setMaterial(650, 'Holz')" class="px-2 py-0.5 bg-amber-50 hover:bg-amber-100 text-amber-800 rounded text-xxs font-semibold border border-amber-200">Holz</button>
+                  <button onclick="setMaterial(1000, 'Spezialplastik')" class="px-2 py-0.5 bg-slate-50 hover:bg-slate-100 text-slate-800 rounded text-xxs font-semibold border border-slate-200">Plastik</button>
+                  <button onclick="setMaterial(1800, 'Stein')" class="px-2 py-0.5 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded text-xxs font-semibold border border-stone-300">Stein</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rechter Erklärungs- und Steuerungs-Bereich (5 Cols) -->
+        <div class="lg:col-span-5 flex flex-col gap-6">
+          
+          <!-- Das Challenge-Board -->
+          <div id="challenge-box" class="bg-gradient-to-br from-slate-900 to-slate-800 text-white p-6 rounded-2xl shadow-md border border-slate-700">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-amber-400 font-black text-md uppercase tracking-wider flex items-center gap-1.5">
+                <i data-lucide="trophy" class="w-5 h-5"></i> Physik-Herausforderung
+              </h3>
+              <span class="text-xs bg-slate-700 text-slate-300 px-2 py-0.5 rounded-full font-bold" id="challenge-step">Mission 1 / 3</span>
+            </div>
+            
+            <div class="space-y-3">
+              <h4 class="font-bold text-lg" id="challenge-title">Bringe die Kiste zum Schweben!</h4>
+              <p class="text-xs text-slate-300 leading-relaxed" id="challenge-desc">
+                Passe die Dichte des Quaders oder der Flüssigkeit so an, dass die Kiste exakt im Wasser schwebt ($F_A = F_G$). Die Höhendifferenz der Kräfte darf maximal 0,2 N betragen!
+              </p>
+              
+              <div class="flex items-center justify-between pt-2 border-t border-slate-700">
+                <div class="flex gap-1">
+                  <button onclick="selectChallenge(1)" class="px-2 py-1 bg-amber-500/20 hover:bg-amber-500/40 text-amber-300 rounded text-xxs font-bold transition">M1</button>
+                  <button onclick="selectChallenge(2)" class="px-2 py-1 bg-slate-700 hover:bg-slate-600 text-white rounded text-xxs font-bold transition">M2</button>
+                  <button onclick="selectChallenge(3)" class="px-2 py-1 bg-slate-700 hover:bg-slate-600 text-white rounded text-xxs font-bold transition">M3</button>
+                </div>
+                <button onclick="verifyChallenge()" class="px-4 py-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold rounded-lg text-xs transition flex items-center gap-1">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Mission Prüfen
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live-Messwerte & Bewegungs-Status -->
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex-grow">
+            
+            <!-- Live-Bewegungs-Status (Große Anzeige) -->
+            <div id="motion-status-banner" class="mb-4 p-4 rounded-xl text-center font-extrabold text-md flex items-center justify-center gap-2 shadow-xs transition-all-300">
+              <!-- Dynamisch via JS gefüllt -->
+            </div>
+
+            <!-- Live-Messwerte für Druck und Tiefe -->
+            <div class="grid grid-cols-2 gap-3 text-xs mb-3">
+              <div class="p-2.5 bg-red-50 rounded-lg border border-red-100 text-center flex flex-col justify-between">
+                <div>
+                  <p class="text-red-600 font-medium text-[10px]">Oben ($h_1$ = <span id="h1-text" class="font-bold">1.50</span> m)</p>
+                  <p class="text-xs text-red-500 font-bold mt-0.5" id="p1-text">14.7 kPa</p>
+                </div>
+                <div class="mt-2 pt-1.5 border-t border-red-200/60">
+                  <p class="text-red-700 font-bold">Kraft von oben ($F_o$)</p>
+                  <p class="text-base font-extrabold text-red-900 mt-0.5" id="fo-text">14.7 N</p>
+                </div>
+              </div>
+
+              <div class="p-2.5 bg-green-50 rounded-lg border border-green-100 text-center flex flex-col justify-between">
+                <div>
+                  <p class="text-green-600 font-medium text-[10px]">Unten ($h_2$ = <span id="h2-text" class="font-bold">3.50</span> m)</p>
+                  <p class="text-xs text-green-500 font-bold mt-0.5" id="p2-text">34.3 kPa</p>
+                </div>
+                <div class="mt-2 pt-1.5 border-t border-green-200/60">
+                  <p class="text-green-700 font-bold">Kraft von unten ($F_u$)</p>
+                  <p class="text-base font-extrabold text-green-900 mt-0.5" id="fu-text">34.3 N</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2 text-xs">
+              <div class="p-3 bg-blue-50 rounded-xl border border-blue-100 flex justify-between items-center">
+                <div>
+                  <p class="text-blue-600 font-semibold uppercase tracking-wider text-[10px]">Auftriebskraft ($F_A$)</p>
+                  <p class="text-xl font-black text-blue-900" id="fa-text">19.6 N</p>
+                </div>
+                <div class="text-right">
+                  <p class="text-slate-500 text-[10px]">Gewichtskraft ($F_G$)</p>
+                  <p class="text-md font-bold text-slate-800" id="fg-text">11.8 N</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- TAB 2: DIE THEORIE & HERLEITUNG -->
+    <div id="content-theory" class="tab-content hidden">
+      <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 space-y-8">
+        
+        <!-- Didaktischer Einstieg -->
+        <div class="border-b border-slate-100 pb-4">
+          <h2 class="text-2xl font-black text-slate-900 mb-2 flex items-center gap-2">
+            <span class="w-2.5 h-7 bg-blue-600 rounded"></span>
+            Die physikalische Herleitung über den Schweredruck
+          </h2>
+          <p class="text-slate-600 text-sm leading-relaxed">
+            Warum erfährt ein eingetauchter Körper überhaupt eine Kraft nach oben? Der Schlüssel liegt im <strong>hydrostatischen Druck (Schweredruck)</strong> der Flüssigkeit. Da der Druck mit der Tiefe zunimmt, ist die nach oben gerichtete Druckkraft an der Unterseite immer größer als die nach unten gerichtete an der Oberseite!
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          
+          <!-- Der Herleitungsweg (7 Cols) -->
+          <div class="lg:col-span-7 space-y-6 text-sm text-slate-700 leading-relaxed">
+            
+            <div class="p-4 bg-blue-50 rounded-xl border border-blue-100">
+              <h3 class="font-extrabold text-blue-900 mb-2 flex items-center gap-1.5 text-base">
+                <i data-lucide="arrow-down-to-dot" class="w-5 h-5"></i> Schritt 1: Der Schweredruck $p$ in verschiedenen Tiefen
+              </h3>
+              <p class="mb-3">
+                In einer ruhenden Flüssigkeit der Dichte $\rho$ steigt der Schweredruck $p$ linear mit der Tiefe $h$:
+              </p>
+              <div class="bg-white p-2 text-center rounded border border-blue-200 text-lg font-semibold font-mono">
+                $$p(h) = \rho \cdot g \cdot h$$
+              </div>
+              <p class="mt-3 text-xs">
+                Die Oberseite der Kiste liegt in der Tiefe $h_1$ (Druck $p_1 = \rho \cdot g \cdot h_1$). Die Unterseite liegt tiefer in $h_2$ (Druck $p_2 = \rho \cdot g \cdot h_2$).
+              </p>
+            </div>
+
+            <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100">
+              <h3 class="font-extrabold text-emerald-900 mb-2 flex items-center gap-1.5 text-base">
+                <i data-lucide="expand" class="w-5 h-5"></i> Schritt 2: Von Drücken zu Kräften ($F = p \cdot A$)
+              </h3>
+              <p class="mb-3">
+                Da Druck allseitig wirkt, drückt das Wasser von oben auf die Deckfläche $A$ und von unten gegen die Bodenfläche $A$:
+              </p>
+              <ul class="list-disc pl-5 space-y-2 mb-1">
+                <li>Kraft von oben: $F_o = p_1 \cdot A = \rho \cdot g \cdot h_1 \cdot A$</li>
+                <li>Kraft von unten: $F_u = p_2 \cdot A = \rho \cdot g \cdot h_2 \cdot A$</li>
+              </ul>
+            </div>
+
+            <div class="p-4 bg-amber-50 rounded-xl border border-amber-100">
+              <h3 class="font-extrabold text-amber-900 mb-2 flex items-center gap-1.5 text-base">
+                <i data-lucide="git-commit" class="w-5 h-5"></i> Schritt 3: Die Differenz ist die Auftriebskraft!
+              </h3>
+              <p class="mb-2">
+                Die nach oben gerichtete Kraft an der Unterseite ist stets größer ($F_u > F_o$). Die resultierende Gesamtkraft nennen wir <strong>Auftriebskraft $F_A$</strong>:
+              </p>
+              <div class="bg-white p-3 rounded border border-amber-200 space-y-2 font-mono">
+                <div class="text-xs text-slate-500">// Ausklammern der gemeinsamen Faktoren:</div>
+                $$F_A = F_u - F_o$$
+                $$F_A = \rho \cdot g \cdot h_2 \cdot A - \rho \cdot g \cdot h_1 \cdot A$$
+                $$F_A = \rho \cdot g \cdot (h_2 - h_1) \cdot A$$
+              </div>
+              <p class="mt-3">
+                Die Differenz $(h_2 - h_1)$ ist genau die Höhe $h_{\text{Körper}}$ des Quaders. Da das Volumen $V = h_{\text{Körper}} \cdot A$ ist, erhalten wir die finale Formel:
+              </p>
+              <div class="bg-amber-600 text-white text-center p-3 rounded-lg text-xl font-bold mt-2 font-mono">
+                $$F_A = \rho_{\text{Flüssigkeit}} \cdot g \cdot V_{\text{Körper}}$$
+              </div>
+            </div>
+
+            <div class="p-5 bg-purple-50 rounded-xl border border-purple-100">
+              <h3 class="font-extrabold text-purple-900 mb-2 flex items-center gap-1.5 text-base">
+                <i data-lucide="scale" class="w-5 h-5"></i> Der Geniestreich: Das Archimedische Prinzip
+              </h3>
+              <p class="mb-2">
+                Archimedes erkannte eine wunderschöne Vereinfachung dieser Formel. Lass uns den Term $F_A = \rho_{\text{Fl}} \cdot g \cdot V$ zerlegen:
+              </p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs mt-2">
+                <div class="bg-white p-3 rounded border border-purple-200">
+                  <span class="font-bold text-purple-700">1. Masse des verdrängten Wassers:</span>
+                  <p class="mt-1 font-mono text-sm">$$\rho_{\text{Fl}} \cdot V = m_{\text{verdrängt}}$$</p>
+                  <p class="text-slate-500 mt-1">Dichte mal verdrängtes Volumen ist exakt die Masse der verdrängten Flüssigkeit.</p>
+                </div>
+                <div class="bg-white p-3 rounded border border-purple-200">
+                  <span class="font-bold text-purple-700">2. Gewichtskraft des verdrängten Wassers:</span>
+                  <p class="mt-1 font-mono text-sm">$$m_{\text{verdrängt}} \cdot g = F_{G,\text{verdrängt}}$$</p>
+                  <p class="text-slate-500 mt-1">Masse mal Ortsfaktor ist genau die Gewichtskraft der verdrängten Flüssigkeit.</p>
+                </div>
+              </div>
+              <p class="mt-3 text-sm font-semibold text-purple-950 bg-white p-3 rounded border border-purple-200 text-center">
+                👉 „Die Auftriebskraft ist genau so groß wie die Gewichtskraft des vom Körper verdrängten Wassers.“
+              </p>
+            </div>
+
+          </div>
+
+          <!-- Interaktives Rechen-Panel (5 Cols) -->
+          <div class="lg:col-span-5 space-y-6">
+            <div class="bg-slate-900 text-white p-6 rounded-2xl shadow-md space-y-6">
+              <h3 class="font-bold text-cyan-400 text-md flex items-center gap-1.5">
+                <i data-lucide="sliders" class="w-5 h-5"></i> Werte-Rechner live testen
+              </h3>
+
+              <div class="space-y-4 text-xs">
+                <div>
+                  <label for="t-density" class="flex justify-between text-slate-300 font-semibold mb-1">
+                    <span>Dichte der Flüssigkeit ($\rho$):</span>
+                    <span id="t-density-val" class="text-cyan-400 font-bold">1000 kg/m³</span>
+                  </label>
+                  <input type="range" id="t-density" min="500" max="2000" step="100" value="1000" class="w-full accent-cyan-400">
+                </div>
+
+                <div>
+                  <label for="t-volume" class="flex justify-between text-slate-300 font-semibold mb-1">
+                    <span>Eingetauchtes Volumen ($V$):</span>
+                    <span id="t-volume-val" class="text-cyan-400 font-bold">0.05 m³</span>
+                  </label>
+                  <input type="range" id="t-volume" min="0.01" max="0.5" step="0.01" value="0.05" class="w-full accent-cyan-400">
+                </div>
+
+                <div>
+                  <label for="t-g" class="flex justify-between text-slate-300 font-semibold mb-1">
+                    <span>Ortsfaktor ($g$):</span>
+                    <span id="t-g-val" class="text-cyan-400 font-bold">9.81 m/s² (Erde)</span>
+                  </label>
+                  <input type="range" id="t-g" min="1.6" max="24.8" step="0.1" value="9.8" class="w-full accent-cyan-400">
+                  <div class="flex gap-1 mt-1 justify-end">
+                    <button onclick="setTG(1.62, 'Mond')" class="px-2 py-0.5 bg-slate-700 text-slate-200 hover:bg-slate-600 rounded text-xxs font-bold">Mond (1.6)</button>
+                    <button onclick="setTG(9.81, 'Erde')" class="px-2 py-0.5 bg-blue-600 text-white hover:bg-blue-500 rounded text-xxs font-bold">Erde (9.8)</button>
+                    <button onclick="setTG(24.79, 'Jupiter')" class="px-2 py-0.5 bg-slate-700 text-slate-200 hover:bg-slate-600 rounded text-xxs font-bold">Jupiter (24.8)</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live-Ausgabe im Rechner -->
+              <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-3">
+                <h4 class="font-bold text-xs text-slate-400 uppercase tracking-wider">Ergebnis nach Schweredruck-Herleitung:</h4>
+                <div class="text-sm font-mono space-y-1">
+                  <p class="text-slate-300">
+                    $F_A = \rho_{\text{Fl}} \cdot g \cdot V$
+                  </p>
+                  <p class="text-yellow-400 font-bold" id="t-step-2">
+                    $1000\text{ kg/m}^3 \cdot 9.81\text{ m/s}^2 \cdot 0.05\text{ m}^3$
+                  </p>
+                  <p class="text-xl font-extrabold text-white pt-1" id="t-final-result">
+                    $= 490.5\text{ N}$
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- TAB 3: WARUM SCHWIMMEN SCHIFFE? -->
+    <div id="content-ship" class="tab-content hidden">
+      <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 space-y-6">
+        
+        <div class="flex items-start gap-4">
+          <div class="p-3 bg-blue-100 text-blue-800 rounded-2xl">
+            <i data-lucide="ship" class="w-8 h-8"></i>
+          </div>
+          <div>
+            <h2 class="text-2xl font-black text-slate-900 mb-2">Wie schwimmen tonnenschwere Schiffe?</h2>
+            <p class="text-slate-700 text-md font-medium">
+              Ein Schiff besteht aus massivem Stahl (Dichte $\approx 7800\text{ kg/m}^3$). Warum geht es nicht unter?
+            </p>
+          </div>
+        </div>
+
+        <hr class="border-slate-100">
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          
+          <!-- Text-Erklärung & Steuerung (5 Cols) -->
+          <div class="lg:col-span-5 space-y-6">
+            <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-3 text-slate-600 text-xs leading-relaxed">
+              <p class="text-sm font-bold text-slate-800">Die gigantische Wasserverdrängung</p>
+              <p>
+                Der Schlüssel liegt in der Form des Schiffes: Weil ein Schiff als hohler Rumpf gebaut ist, nimmt es ein **enorm großes Volumen $V$** ein. 
+              </p>
+              <p class="bg-blue-50 p-2.5 rounded border border-blue-100 text-blue-950 font-medium">
+                Da das verdrängte Volumen $V$ extrem groß ist, wird auch eine <strong>riesige Masse Wasser verdrängt</strong>. Dieses verdrängte Wasser hat eine gewaltige Gewichtskraft. Gemäß dem Prinzip von Archimedes entsteht so eine gigantische, nach oben gerichtete Auftriebskraft, die das tonnenschwere Gewicht ausgleicht!
+              </p>
+              <p>
+                Für das Schwimmen betrachten wir die mittlere Dichte ($\rho_{\text{Schnitt}}$) des umschlossenen Raumes:
+              </p>
+              <div class="p-2.5 bg-white rounded border border-slate-100 text-center text-sm font-mono text-slate-800">
+                $$\rho_{\text{Schnitt}} = \frac{\text{Masse}_{\text{Stahl}} + \text{Masse}_{\text{Luft}} + \text{Masse}_{\text{Ladung}}}{\text{Gesamtvolumen } V}$$
+              </div>
+              <p>
+                Solange diese mittlere Dichte kleiner als die Dichte von Wasser ist ($\rho_{\text{Schnitt}} < 1000\text{ kg/m}^3$), schwimmt das Schiff sicher an der Oberfläche!
+              </p>
+            </div>
+
+            <!-- Schiffbeladungs-Steuerung -->
+            <div class="bg-blue-50 p-5 rounded-xl border border-blue-100 space-y-3">
+              <h4 class="font-bold text-blue-950 text-sm">Schiff beladen & Eintauchtiefe beobachten</h4>
+              
+              <div>
+                <label for="ship-cargo-slider" class="flex justify-between text-xs font-semibold text-blue-900 mb-1">
+                  <span>Anzahl der Container an Bord:</span>
+                  <span id="ship-cargo-val" class="text-blue-700 font-bold">2 Container</span>
+                </label>
+                <input type="range" id="ship-cargo-slider" min="0" max="6" step="1" value="2" class="w-full accent-blue-600">
+              </div>
+
+              <div class="p-3 bg-white rounded-lg border border-blue-200 flex justify-between items-center text-xs">
+                <div>
+                  <span class="block text-slate-400 font-semibold">Gesamt-Gewichtskraft:</span>
+                  <span id="ship-fg-text" class="text-sm font-bold text-slate-800">12.0 N</span>
+                </div>
+                <div>
+                  <span class="block text-slate-400 font-bold text-blue-600">Nötiges Verdrängungsvolumen:</span>
+                  <span id="ship-v-text" class="text-sm font-bold text-blue-700">1.2 Liter</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interaktiver Schiffs-Simulator (7 Cols) -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="bg-slate-100 p-4 rounded-2xl border border-slate-200 flex flex-col items-center">
+              <h4 class="font-bold text-slate-800 text-sm mb-2 text-center">Interaktive Container-Beladung</h4>
+              
+              <div class="relative w-full bg-sky-50 border border-slate-200 rounded-xl overflow-hidden">
+                <canvas id="shipCanvas" class="w-full block" height="350"></canvas>
+              </div>
+              <div class="w-full flex justify-between px-2 text-xxs text-slate-500 mt-2">
+                <span>Freibordmarke (Plimsoll-Linie) beachten!</span>
+                <span class="text-red-600 font-bold">Achtung vor Überladung!</span>
+              </div>
+            </div>
+
+            <!-- Mini-Interaktives Verständnis-Quiz direkt hier (erweitert auf 4 Fragen) -->
+            <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 space-y-4">
+              <h3 class="font-bold text-slate-800 text-sm flex items-center gap-1.5 uppercase tracking-wider text-blue-600">
+                <i data-lucide="help-circle" class="w-5 h-5"></i> Direkt-Check: Wasserverdrängung & Dichte beim Schiff
+              </h3>
+              
+              <div class="space-y-4 text-xs">
+                <!-- Frage 1 -->
+                <div>
+                  <p class="font-semibold mb-1.5">1. Was passiert mit dem verdrängten Wasservolumen, wenn ein Schiff schwer beladen wird?</p>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    <button onclick="checkShipMiniQuiz('opt1', this)" class="qship-btn p-2.5 bg-white border border-slate-200 rounded-lg hover:bg-blue-50 text-left transition-all-300">Es bleibt gleich, da das Schiff seine äußere Form nicht ändert.</button>
+                    <button onclick="checkShipMiniQuiz('correct1', this)" class="qship-btn p-2.5 bg-white border border-slate-200 rounded-lg hover:bg-blue-50 text-left transition-all-300 font-medium">Es nimmt zu, weil das Schiff tiefer eintaucht und somit mehr Rumpfvolumen unter Wasser schiebt.</button>
+                  </div>
+                </div>
+
+                <!-- Frage 2 -->
+                <div>
+                  <p class="font-semibold mb-1.5">2. Ein Schiff schwimmt stabil im Meer. Was gilt für die Auftriebskraft $F_A$ im Verhältnis zur Gewichtskraft $F_G$?</p>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    <button onclick="checkShipMiniQuiz('correct2', this)" class="qship-btn p-2.5 bg-white border border-slate-200 rounded-lg hover:bg-blue-50 text-left transition-all-300 font-medium">Sie sind exakt gleich groß ($F_A = F_G$), da das Schiff weder steigt noch sinkt.</button>
+                    <button onclick="checkShipMiniQuiz('opt2', this)" class="qship-btn p-2.5 bg-white border border-slate-200 rounded-lg hover:bg-blue-50 text-left transition-all-300">Die Auftriebskraft ist größer ($F_A > F_G$), sonst würde es absinken.</button>
+                  </div>
+                </div>
+
+                <!-- Frage 3 (NEU) -->
+                <div>
+                  <p class="font-semibold mb-1.5">3. Ein voll beladenes Frachtschiff fährt von einem Fluss (Süßwasser, $\rho = 1000\,\text{kg/m}^3$) ins Meer (Salzwasser, $\rho \approx 1025\,\text{kg/m}^3$). Was passiert mit der Eintauchtiefe und der Auftriebskraft?</p>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    <button onclick="checkShipMiniQuiz('correct3', this)" class="qship-btn p-2.5 bg-white border border-slate-200 rounded-lg hover:bg-blue-50 text-left transition-all-300 font-medium">Das Schiff taucht etwas weniger tief ein, da Salzwasser dichter ist. Die Auftriebskraft bleibt jedoch exakt gleich groß, da sie immer noch dem konstanten Schiffsgewicht entspricht.</button>
+                    <button onclick="checkShipMiniQuiz('opt3', this)" class="qship-btn p-2.5 bg-white border border-slate-200 rounded-lg hover:bg-blue-50 text-left transition-all-300">Es taucht tiefer ein, da die Salzkristalle zusätzlichen Druck auf den Rumpf von oben ausüben.</button>
+                  </div>
+                </div>
+
+                <!-- Frage 4 (NEU) -->
+                <div>
+                  <p class="font-semibold mb-1.5">4. Warum sinkt eine massive Kugel aus 10 kg Stahl im Wasser sofort zu Boden, während ein riesiges Containerschiff aus 10.000 Tonnen Stahl mühelos schwimmt?</p>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    <button onclick="checkShipMiniQuiz('opt4', this)" class="qship-btn p-2.5 bg-white border border-slate-200 rounded-lg hover:bg-blue-50 text-left transition-all-300">Weil das Stahlblech des Schiffes dünner gewalzt ist und deshalb eine andere Molekülstruktur besitzt als das Gusseisen einer Kugel.</button>
+                    <button onclick="checkShipMiniQuiz('correct4', this)" class="qship-btn p-2.5 bg-white border border-slate-200 rounded-lg hover:bg-blue-50 text-left transition-all-300 font-medium">Durch die Hohlform umschließt das Schiff extrem viel Luft, was zu einem riesigen Gesamtvolumen führt. Es verdrängt dadurch so viel Wasser, dass die Gewichtskraft des verdrängten Wassers dem riesigen Schiffsgewicht entspricht.</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- TAB 4: WISSENSTEST & QUIZ -->
+    <div id="content-quiz" class="tab-content hidden">
+      <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 space-y-8">
+        
+        <div class="border-b border-slate-100 pb-4">
+          <h2 class="text-2xl font-black text-slate-900 mb-2 flex items-center gap-2">
+            <i data-lucide="graduation-cap" class="w-7 h-7 text-blue-600"></i>
+            Prüfe dein Wissen!
+          </h2>
+          <p class="text-slate-600 text-sm">
+            Beantworte die Aufgaben sorgfältig. Du kannst jetzt **jede Aufgabe einzeln überprüfen**, um direkt dein Feedback zu erhalten.
+          </p>
+        </div>
+
+        <!-- Live Fortschrittsanzeige -->
+        <div id="quiz-progress-container" class="bg-slate-100 p-4 rounded-xl border border-slate-200">
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-xs font-bold text-slate-700">Dein Gesamtfortschritt im Wissenstest:</span>
+            <span id="quiz-success-count" class="text-sm font-black text-blue-600">0 von 4 gelöst</span>
+          </div>
+          <div class="w-full bg-slate-300 h-3 rounded-full overflow-hidden">
+            <div id="quiz-progress-bar" class="bg-gradient-to-r from-blue-500 to-emerald-500 h-full w-0 transition-all duration-500"></div>
+          </div>
+        </div>
+
+        <!-- AUFGABE 1: Rechenaufgabe (Schrittweise Eingabe) -->
+        <div class="bg-slate-50 p-6 rounded-xl border border-slate-100 space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="bg-blue-600 text-white font-bold text-xs px-2.5 py-1 rounded-full">Aufgabe 1</span>
+              <h3 class="font-bold text-slate-800">Die eingetauchte Kiste</h3>
+            </div>
+            <span class="text-xxs font-bold text-slate-400 uppercase tracking-wider">Rechnung</span>
+          </div>
+          <p class="text-slate-600 text-sm leading-relaxed">
+            Ein Quader mit einer Grundfläche von $A = 0{,}1\text{ m}^2$ und einer Höhe von $h = 0{,}5\text{ m}$ (Gesamtvolumen $V = 0{,}05\text{ m}^3$) wird vollständig unter Wasser getaucht. 
+            Die Dichte des Wassers beträgt $\rho = 1000\text{ kg/m}^3$. Rechne für diese Aufgabe mit der vereinfachten Erdbeschleunigung $g = 10\text{ m/s}^2$ (oder $9{,}81\text{ m/s}^2$, beides wird akzeptiert!).
+          </p>
+
+          <!-- Schrittweise Eingabefelder -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Schritt A: Masse des verdrängten Wassers (in kg)</label>
+              <div class="relative">
+                <input type="text" id="q1-mass" placeholder="z. B. 50" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none font-semibold transition-all-300">
+                <span class="absolute right-3 top-2.5 text-xs text-slate-400 font-bold">kg</span>
+              </div>
+              <p id="feedback-q1-mass" class="text-xxs mt-1 hidden font-semibold"></p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Schritt B: Gewichtskraft dieses Wassers (in N)</label>
+              <div class="relative">
+                <input type="text" id="q1-weight" placeholder="z. B. 500" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none font-semibold transition-all-300">
+                <span class="absolute right-3 top-2.5 text-xs text-slate-400 font-bold">N</span>
+              </div>
+              <p id="feedback-q1-weight" class="text-xxs mt-1 hidden font-semibold"></p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Schritt C: Resultierende Auftriebskraft $F_A$ (in N)</label>
+              <div class="relative">
+                <input type="text" id="q1-force" placeholder="z. B. 500" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none font-semibold transition-all-300">
+                <span class="absolute right-3 top-2.5 text-xs text-slate-400 font-bold">N</span>
+              </div>
+              <p id="feedback-q1-force" class="text-xxs mt-1 hidden font-semibold"></p>
+            </div>
+          </div>
+
+          <!-- Einzelner Prüfbutton für Aufgabe 1 -->
+          <div class="flex justify-end pt-2 border-t border-slate-200">
+            <button onclick="checkTask1()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-extrabold rounded-lg text-xs transition-all-300 flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="check-circle" class="w-4 h-4"></i> Aufgabe 1 einzeln prüfen
+            </button>
+          </div>
+        </div>
+
+        <!-- AUFGABE 2: Multiple Choice zur Herleitung -->
+        <div class="bg-slate-50 p-6 rounded-xl border border-slate-100 space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="bg-blue-600 text-white font-bold text-xs px-2.5 py-1 rounded-full">Aufgabe 2</span>
+              <h3 class="font-bold text-slate-800">Herkunft der Auftriebskraft (Mehrfachauswahl)</h3>
+            </div>
+            <span class="text-xxs font-bold text-slate-400 uppercase tracking-wider">Theorie & Druck</span>
+          </div>
+          <p class="text-slate-600 text-sm">
+            Welche der folgenden Aussagen beschreiben die physikalische Herleitung der Auftriebskraft korrekt? Wähle alle richtigen Sätze aus. (Fehlentscheidungen geben Abzug)
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2" id="q2-container">
+            <!-- Option 1 (Richtig) -->
+            <label class="flex items-start gap-3 p-3 bg-white border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-100 transition-all-300">
+              <input type="checkbox" name="q2" value="opt1" class="mt-1 w-4 h-4 text-blue-600 rounded">
+              <span class="text-xs text-slate-700 leading-relaxed font-medium">
+                Der Schweredruck an der Unterseite ($h_2$) ist größer als an der Oberseite ($h_1$), weshalb die Kraft von unten nach oben überwiegt.
+              </span>
+            </label>
+            <!-- Option 2 -->
+            <label class="flex items-start gap-3 p-3 bg-white border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-100 transition-all-300">
+              <input type="checkbox" name="q2" value="opt2" class="mt-1 w-4 h-4 text-blue-600 rounded">
+              <span class="text-xs text-slate-700 leading-relaxed">
+                Die Auftriebskraft entsteht, weil Atome im Wasser den Körper aktiv an die Luft stoßen wollen.
+              </span>
+            </label>
+            <!-- Option 3 (Richtig) -->
+            <label class="flex items-start gap-3 p-3 bg-white border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-100 transition-all-300">
+              <input type="checkbox" name="q2" value="opt3" class="mt-1 w-4 h-4 text-blue-600 rounded">
+              <span class="text-xs text-slate-700 leading-relaxed font-medium">
+                Mathematisch lässt sich der Auftrieb als Differenz der Druckkräfte $F_A = F_u - F_o$ auf die Boden- und Deckfläche berechnen.
+              </span>
+            </label>
+            <!-- Option 4 -->
+            <label class="flex items-start gap-3 p-3 bg-white border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-100 transition-all-300">
+              <input type="checkbox" name="q2" value="opt4" class="mt-1 w-4 h-4 text-blue-600 rounded">
+              <span class="text-xs text-slate-700 leading-relaxed">
+                Wenn ein Körper komplett eingetaucht ist und noch tiefer sinkt, vergrößert sich die Auftriebskraft rasant, da der Gesamtdruck zunimmt.
+              </span>
+            </label>
+          </div>
+          <p id="feedback-q2" class="text-xs font-semibold hidden"></p>
+
+          <!-- Einzelner Prüfbutton für Aufgabe 2 -->
+          <div class="flex justify-end pt-2 border-t border-slate-200">
+            <button onclick="checkTask2()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-extrabold rounded-lg text-xs transition-all-300 flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="check-circle" class="w-4 h-4"></i> Aufgabe 2 einzeln prüfen
+            </button>
+          </div>
+        </div>
+
+        <!-- AUFGABE 3: Lückentext zum Prinzip von Archimedes -->
+        <div class="bg-slate-50 p-6 rounded-xl border border-slate-100 space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="bg-blue-600 text-white font-bold text-xs px-2.5 py-1 rounded-full">Aufgabe 3</span>
+              <h3 class="font-bold text-slate-800">Das Archimedische Prinzip (Lücken füllen)</h3>
+            </div>
+            <span class="text-xxs font-bold text-slate-400 uppercase tracking-wider">Archimedes</span>
+          </div>
+          <p class="text-slate-600 text-sm">
+            Wähle die physikalisch korrekten Begriffe aus, um die Verbindung zwischen der Formel und der Wasserverdrängung zu beschreiben:
+          </p>
+
+          <div class="p-4 bg-white rounded-xl border border-slate-200 space-y-4 text-sm leading-relaxed text-slate-700">
+            <div>
+              1. Der mathematische Ausdruck $\rho_{\text{Flüssigkeit}} \cdot V_{\text{Körper}}$ entspricht genau der 
+              <select id="q3-luecke1" class="mx-1 px-2 py-1 bg-slate-50 border border-slate-300 rounded font-semibold outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">-- wählen --</option>
+                <option value="false1">Masse des eingetauchten Körpers</option>
+                <option value="correct">Masse der verdrängten Flüssigkeit</option>
+                <option value="false2">Dichte der Luft über dem Becken</option>
+              </select>.
+            </div>
+
+            <div>
+              2. Multipliziert man diese Masse mit dem Ortsfaktor $g$, so erhält man die 
+              <select id="q3-luecke2" class="mx-1 px-2 py-1 bg-slate-50 border border-slate-300 rounded font-semibold outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">-- wählen --</option>
+                <option value="false1">Gewichtskraft des festen Körpers selbst</option>
+                <option value="correct">Gewichtskraft der verdrängten Flüssigkeit</option>
+                <option value="false2">Reibungskraft an den Seitenwänden</option>
+              </select>.
+            </div>
+
+            <div>
+              3. Das Archimedische Prinzip ist folglich eine wunderschöne Interpretation der mathematischen Formel für die 
+              <select id="q3-luecke3" class="mx-1 px-2 py-1 bg-slate-50 border border-slate-300 rounded font-semibold outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">-- wählen --</option>
+                <option value="correct">Auftriebskraft</option>
+                <option value="false1">Gewichtskraft</option>
+                <option value="false2">Bodenkraft</option>
+              </select>.
+            </div>
+          </div>
+          <p id="feedback-q3" class="text-xs font-semibold hidden"></p>
+
+          <!-- Einzelner Prüfbutton für Aufgabe 3 -->
+          <div class="flex justify-end pt-2 border-t border-slate-200">
+            <button onclick="checkTask3()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-extrabold rounded-lg text-xs transition-all-300 flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="check-circle" class="w-4 h-4"></i> Aufgabe 3 einzeln prüfen
+            </button>
+          </div>
+        </div>
+
+        <!-- AUFGABE 4: Schiffe & Wasserverdrängung -->
+        <div class="bg-slate-50 p-6 rounded-xl border border-slate-100 space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="bg-blue-600 text-white font-bold text-xs px-2.5 py-1 rounded-full">Aufgabe 4</span>
+              <h3 class="font-bold text-slate-800">Warum schwimmen Stahlschiffe? (Mehrfachauswahl)</h3>
+            </div>
+            <span class="text-xxs font-bold text-slate-400 uppercase tracking-wider">Verdrängung</span>
+          </div>
+          <p class="text-slate-600 text-sm">
+            Kreuz die physikalisch korrekten Begründungen für das Schwimmen von Schiffen an:
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2" id="q4-container">
+            <!-- Option 1 (Richtig) -->
+            <label class="flex items-start gap-3 p-3 bg-white border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-100 transition-all-300">
+              <input type="checkbox" name="q4" value="opt1" class="mt-1 w-4 h-4 text-blue-600 rounded">
+              <span class="text-xs text-slate-700 leading-relaxed font-medium">
+                Der hohle Schiffskörper hat ein extrem großes Volumen. Dadurch verdrängt er eine enorme Menge Wasser, dessen Gewichtskraft den Auftrieb erzeugt.
+              </span>
+            </label>
+            <!-- Option 2 -->
+            <label class="flex items-start gap-3 p-3 bg-white border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-100 transition-all-300">
+              <input type="checkbox" name="q4" value="opt2" class="mt-1 w-4 h-4 text-blue-600 rounded">
+              <span class="text-xs text-slate-700 leading-relaxed">
+                Stahl verliert im Wasser seine hohe Dichte und wird automatisch leichter als Süßwasser.
+              </span>
+            </label>
+            <!-- Option 3 (Richtig) -->
+            <label class="flex items-start gap-3 p-3 bg-white border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-100 transition-all-300">
+              <input type="checkbox" name="q4" value="opt3" class="mt-1 w-4 h-4 text-blue-600 rounded">
+              <span class="text-xs text-slate-700 leading-relaxed font-medium">
+                Für das Schwimmen ist die mittlere Dichte des Gesamtsystems (Stahl + Luft im Rumpf + Ladung) entscheidend, welche kleiner als die des Wassers ist.
+              </span>
+            </label>
+            <!-- Option 4 -->
+            <label class="flex items-start gap-3 p-3 bg-white border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-100 transition-all-300">
+              <input type="checkbox" name="q4" value="opt4" class="mt-1 w-4 h-4 text-blue-600 rounded">
+              <span class="text-xs text-slate-700 leading-relaxed">
+                Schiffe schwimmen nur, weil Meerwasser durch den Salzgehalt eine unendlich große Tragfähigkeit besitzt.
+              </span>
+            </label>
+          </div>
+          <p id="feedback-q4" class="text-xs font-semibold hidden"></p>
+
+          <!-- Einzelner Prüfbutton für Aufgabe 4 -->
+          <div class="flex justify-end pt-2 border-t border-slate-200">
+            <button onclick="checkTask4()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-extrabold rounded-lg text-xs transition-all-300 flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="check-circle" class="w-4 h-4"></i> Aufgabe 4 einzeln prüfen
+            </button>
+          </div>
+        </div>
+
+        <!-- Endergebnis-Banner -->
+        <div class="flex flex-col items-center justify-center pt-4 gap-4 border-t border-slate-100">          
+          <div id="quiz-summary" class="text-center p-6 rounded-2xl w-full max-w-md transition-all-300">
+            <!-- Dynamisch via JS gefüllt -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-400 py-6 mt-12 border-t border-slate-800 text-xs text-center">
+    <div class="max-w-7xl mx-auto px-4">
+      <p class="mb-2">Entwickelt für den Physikunterricht am Gymnasium. Frei nutzbar und modifizierbar.</p>
+      <p>&copy; 2026 • Ihr Physiklehrer des Vertrauens. Formeln exzellent gerendert mit MathJax.</p>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT: Simulation, Interaktion, Challenge und Quiz-Logik -->
+  <script>
+    // --- GLOBALER STATE ---
+    let currentDepth = 3.5; // h2 Tiefe in Metern
+    let currentDensity = 1000; // in kg/m³
+    let currentBlockDensity = 600; // in kg/m³
+    const blockHeight = 2.0; // Höhe des Quaders in Metern
+    const blockArea = 1.0; // Grundfläche in m²
+    const g = 9.81; // m/s²
+    const waterLevelY = 1.0; // Tiefe der Wasseroberfläche in Metern
+
+    // Gamification Herausforderungen
+    let activeChallengeNum = 1;
+    let challengePassed = false;
+
+    // Quizfortschritt State-Tracker
+    let taskScores = { task1: false, task2: false, task3: false, task4: false };
+
+    let canvas, ctx;
+    let shipCanvas, shipCtx;
+    let isDragging = false;
+    let dragStartY = 0;
+
+    // --- INITIALISIERUNG ---
+    window.onload = function() {
+      lucide.createIcons();
+
+      // Canvases holen
+      canvas = document.getElementById('simCanvas');
+      ctx = canvas.getContext('2d');
+
+      shipCanvas = document.getElementById('shipCanvas');
+      shipCtx = shipCanvas.getContext('2d');
+
+      // Event-Listener registrieren
+      setupSimulationEventListeners();
+      setupTheoryEventListeners();
+      setupShipEventListeners();
+
+      // Ersten Render-Durchlauf triggern
+      updateSimulationValues();
+      drawShipModel();
+      selectChallenge(1);
+      updateQuizSummary(); // Quiz initialisieren
+
+      // Resize-Event für alle Canvases
+      window.addEventListener('resize', () => {
+        resizeAllCanvases();
+        updateSimulationValues();
+        drawShipModel();
+      });
+      resizeAllCanvases();
+    };
+
+    function resizeAllCanvases() {
+      if (canvas && canvas.parentElement) {
+        canvas.width = canvas.parentElement.clientWidth;
+      }
+      if (shipCanvas && shipCanvas.parentElement) {
+        shipCanvas.width = shipCanvas.parentElement.clientWidth;
+      }
+    }
+
+    // --- TAB SYSTEM ---
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('block'));
+      
+      document.getElementById(`content-${tabId}`).classList.remove('hidden');
+      document.getElementById(`content-${tabId}`).classList.add('block');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('border-b-2', 'border-blue-600', 'text-blue-600', 'bg-white', 'shadow-sm');
+        btn.classList.add('text-slate-500', 'hover:text-blue-600', 'hover:bg-slate-100');
+      });
+
+      const activeBtn = document.getElementById(`tab-${tabId}`);
+      activeBtn.classList.add('border-b-2', 'border-blue-600', 'text-blue-600', 'bg-white', 'shadow-sm');
+      activeBtn.classList.remove('text-slate-500', 'hover:text-blue-600', 'hover:bg-slate-100');
+
+      // Refresh der Canvas Zeichnungen beim Tab-Wechsel
+      setTimeout(() => {
+        resizeAllCanvases();
+        if (tabId === 'explore') updateSimulationValues();
+        if (tabId === 'ship') drawShipModel();
+      }, 60);
+    }
+
+    // --- SLIDER EVENT LISTENERS ---
+    const depthSlider = document.getElementById('depth-slider');
+    const densitySlider = document.getElementById('density-slider');
+    const blockDensitySlider = document.getElementById('block-density-slider');
+
+    depthSlider.addEventListener('input', function() {
+      currentDepth = parseFloat(this.value);
+      updateSimulationValues();
+    });
+
+    densitySlider.addEventListener('input', function() {
+      currentDensity = parseInt(this.value);
+      updateDensityLabel();
+      updateSimulationValues();
+    });
+
+    blockDensitySlider.addEventListener('input', function() {
+      currentBlockDensity = parseInt(this.value);
+      updateBlockDensityLabel();
+      updateSimulationValues();
+    });
+
+    function updateDensityLabel() {
+      const suffix = currentDensity === 1000 ? ' (Süßwasser)' : (currentDensity > 1020 && currentDensity < 1040 ? ' (Salzwasser)' : (currentDensity < 900 ? ' (Öl)' : ''));
+      document.getElementById('density-val').innerText = `${currentDensity} kg/m³${suffix}`;
+    }
+
+    function updateBlockDensityLabel() {
+      let mat = 'Spezialstoff';
+      if (currentBlockDensity <= 300) mat = 'Kork';
+      else if (currentBlockDensity <= 800) mat = 'Holz';
+      else if (currentBlockDensity <= 1100) mat = 'Kunststoff';
+      else if (currentBlockDensity > 1100) mat = 'Stein/Metall';
+      document.getElementById('block-density-val').innerText = `${currentBlockDensity} kg/m³ (${mat})`;
+    }
+
+    function setFluid(density, name) {
+      currentDensity = density;
+      densitySlider.value = density;
+      updateDensityLabel();
+      updateSimulationValues();
+    }
+
+    function setMaterial(density, name) {
+      currentBlockDensity = density;
+      blockDensitySlider.value = density;
+      updateBlockDensityLabel();
+      updateSimulationValues();
+    }
+
+    function resetSimulation() {
+      currentDepth = 3.5;
+      currentDensity = 1000;
+      currentBlockDensity = 600;
+      depthSlider.value = 3.5;
+      densitySlider.value = 1000;
+      blockDensitySlider.value = 600;
+      updateDensityLabel();
+      updateBlockDensityLabel();
+      updateSimulationValues();
+    }
+
+
+    // --- CHALLENGE LOGIK ---
+    const challenges = [
+      {
+        num: 1,
+        title: "Bringe die Kiste zum Schweben!",
+        desc: "Passe die Regler der Kiste ($\\rho_{\\text{Körper}}$) oder des Wassers so an, dass Auftriebskraft ($F_A$) und Gewichtskraft ($F_G$) perfekt gleich sind (Differenz unter 0,2 N).",
+        check: (Fa, Fg) => Math.abs(Fa - Fg) < 0.2
+      },
+      {
+        num: 2,
+        title: "Zielgerichtetes Sinken!",
+        desc: "Stelle die Werte so ein, dass die Kiste mit einer Netto-Kraft von genau 5,0 N sinkt ($F_G - F_A \\approx 5.0\\text{ N}$ mit max 0,3 N Abweichung). Die Kiste muss schwerer als das Wasser sein!",
+        check: (Fa, Fg) => (Fg - Fa) >= 4.7 && (Fg - Fa) <= 5.3
+      },
+      {
+        num: 3,
+        title: "Das Schwergewicht schwimmen lassen!",
+        desc: "Passe das Material auf $\\rho_{\\text{Körper}} = 1200\\text{ kg/m}^3$ an (schwerer als Süßwasser!). Finde eine Flüssigkeit, in der dieser schwere Stein trotzdem schwimmen/schweben kann!",
+        check: (Fa, Fg) => currentBlockDensity === 1200 && Fa >= Fg
+      }
+    ];
+
+    function selectChallenge(num) {
+      activeChallengeNum = num;
+      challengePassed = false;
+      const ch = challenges[num - 1];
+      
+      document.getElementById('challenge-step').innerText = `Mission ${num} / 3`;
+      document.getElementById('challenge-title').innerText = ch.title;
+      document.getElementById('challenge-desc').innerHTML = ch.desc;
+      
+      // Buttons stylen
+      for (let i = 1; i <= 3; i++) {
+        const btn = document.querySelector(`button[onclick="selectChallenge(${i})"]`);
+        if (btn) {
+          if (i === num) {
+            btn.className = "px-2 py-1 bg-amber-500 text-slate-950 rounded text-xxs font-bold transition";
+          } else {
+            btn.className = "px-2 py-1 bg-slate-700 hover:bg-slate-600 text-white rounded text-xxs font-bold transition";
+          }
+        }
+      }
+
+      // Falls Mission 3 geladen wird, setzen wir die Körperdichte auf 1200 für den Schüler
+      if (num === 3) {
+        setMaterial(1200, 'Kompakter Stein');
+      }
+
+      // Optische Aufbereitung zurücksetzen
+      const card = document.getElementById('challenge-box');
+      card.classList.remove('challenge-success', 'from-amber-900', 'to-slate-800');
+      card.classList.add('from-slate-900', 'to-slate-800');
+    }
+
+    function verifyChallenge() {
+      // Aktuelle Werte holen
+      const h2 = currentDepth;
+      const h1 = currentDepth - blockHeight;
+
+      // Eintauchtiefen bezüglich Wasserspiegel (1.0m)
+      const d1 = Math.max(0, h1 - waterLevelY);
+      const d2 = Math.max(0, h2 - waterLevelY);
+
+      const p1 = currentDensity * g * d1 / 1000;
+      const p2 = currentDensity * g * d2 / 1000;
+      const Fa = (p2 - p1) * blockArea; // Echte Auftriebskraft
+
+      const bodyVolume = blockHeight * blockArea; // 2.0 m³
+      const Fg = (currentBlockDensity * bodyVolume * g) / 1000; // Gewichtskraft
+
+      const ch = challenges[activeChallengeNum - 1];
+      const isPassed = ch.check(Fa, Fg);
+
+      const card = document.getElementById('challenge-box');
+
+      if (isPassed) {
+        challengePassed = true;
+        card.classList.remove('from-slate-900', 'to-slate-800');
+        card.classList.add('from-amber-950', 'to-slate-900', 'challenge-success');
+        
+        // Konfetti zünden!
+        startConfetti();
+
+        // Feedback in Textform
+        document.getElementById('challenge-desc').innerHTML = `
+          <span class="text-green-400 font-extrabold block text-sm mb-1">🎉 Genial! Mission erfolgreich abgeschlossen!</span>
+          Du hast die Parameter exzellent ausbalanciert. Wechsle jetzt zur nächsten Mission!
+        `;
+      } else {
+        card.classList.add('shake-anim');
+        setTimeout(() => card.classList.remove('shake-anim'), 500);
+        
+        document.getElementById('challenge-desc').innerHTML = `
+          ${ch.desc} <br>
+          <span class="text-red-400 font-bold block mt-1">❌ Das passt noch nicht ganz! Aktuell: $F_A$ = ${Fa.toFixed(1)} N, $F_G$ = ${Fg.toFixed(1)} N. Probiere es weiter!</span>
+        `;
+      }
+      MathJax.typesetPromise();
+    }
+
+
+    // --- PHYSIK-BERECHNUNG & BEWEGUNGSSTATUS ---
+    function updateSimulationValues() {
+      const h2 = currentDepth;
+      const h1 = currentDepth - blockHeight;
+
+      // Berechne Eintauchtiefe bezüglich Wasserspiegel (1.0m)
+      const d1 = Math.max(0, h1 - waterLevelY);
+      const d2 = Math.max(0, h2 - waterLevelY);
+
+      // Hydrostatische Drücke in kPa
+      const p1 = currentDensity * g * d1 / 1000;
+      const p2 = currentDensity * g * d2 / 1000;
+
+      // Kräfte (F = p * A)
+      const Fo = p1 * blockArea; 
+      const Fu = p2 * blockArea;
+      const Fa = (p2 - p1) * blockArea; // Auftriebskraft
+
+      // Gewichtskraft des Quaders (F_G = V * rho_Körper * g)
+      const bodyVolume = blockHeight * blockArea; // 2.0 m³
+      const Fg = (currentBlockDensity * bodyVolume * g) / 1000; 
+
+      // UI-Texte updaten (Mit didaktischer Kennzeichnung bei Luftkontakt)
+      document.getElementById('depth-val').innerText = `${h2.toFixed(1)} m`;
+      
+      // Oben h1
+      if (h1 < waterLevelY) {
+        document.getElementById('h1-text').innerHTML = `${h1.toFixed(2)} m <span class="text-slate-400 font-semibold">(Luft)</span>`;
+      } else {
+        document.getElementById('h1-text').innerText = `${h1.toFixed(2)} m`;
+      }
+
+      // Unten h2
+      if (h2 < waterLevelY) {
+        document.getElementById('h2-text').innerHTML = `${h2.toFixed(2)} m <span class="text-slate-400 font-semibold">(Luft)</span>`;
+      } else {
+        document.getElementById('h2-text').innerText = `${h2.toFixed(2)} m`;
+      }
+      
+      document.getElementById('p1-text').innerText = `${p1.toFixed(1)} kPa`;
+      document.getElementById('p2-text').innerText = `${p2.toFixed(1)} kPa`;
+      
+      document.getElementById('fo-text').innerText = `${Fo.toFixed(1)} N`;
+      document.getElementById('fu-text').innerText = `${Fu.toFixed(1)} N`;
+      document.getElementById('fa-text').innerText = `${Fa.toFixed(1)} N`;
+      document.getElementById('fg-text').innerText = `${Fg.toFixed(1)} N`;
+
+      // Live-Status Banner berechnen & anzeigen
+      const banner = document.getElementById('motion-status-banner');
+      const diff = Fa - Fg;
+
+      banner.className = "mb-4 p-4 rounded-xl text-center font-extrabold text-sm flex items-center justify-center gap-2 shadow-xs transition-all-300 ";
+
+      if (h2 <= waterLevelY) {
+        // Komplett aus dem Wasser gehoben
+        banner.classList.add('bg-stone-100', 'text-stone-800', 'border', 'border-stone-300');
+        banner.innerHTML = `<i data-lucide="wind" class="w-5 h-5 text-stone-500"></i> <span>Kiste komplett an der Luft (FA = 0) • SINKT</span>`;
+      } else if (Math.abs(diff) < 0.2) {
+        banner.classList.add('bg-emerald-100', 'text-emerald-950', 'border', 'border-emerald-300');
+        banner.innerHTML = `<i data-lucide="minus-circle" class="w-5 h-5 text-emerald-600 animate-pulse"></i> <span>Kiste im Gleichgewicht / SCHWIMMT (FA ≈ FG)</span>`;
+      } else if (diff > 0) {
+        banner.classList.add('bg-sky-100', 'text-sky-950', 'border', 'border-sky-300');
+        banner.innerHTML = `<i data-lucide="arrow-up-circle" class="w-5 h-5 text-sky-600 animate-bounce"></i> <span>Kiste STEIGT nach oben (FA > FG)</span>`;
+      } else {
+        banner.classList.add('bg-amber-100', 'text-amber-950', 'border', 'border-amber-300');
+        banner.innerHTML = `<i data-lucide="arrow-down-circle" class="w-5 h-5 text-amber-600 animate-bounce"></i> <span>Kiste SINKT nach unten (FA < FG)</span>`;
+      }
+      lucide.createIcons();
+
+      // Canvas zeichnen
+      drawSimulation(h1, h2, Fo, Fu, Fa, Fg);
+    }
+
+    // --- MAIN SIMULATION DRAWING ---
+    function drawSimulation(h1, h2, Fo, Fu, Fa, Fg) {
+      if (!ctx) return;
+      
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const w = canvas.width;
+      const h = canvas.height;
+      const pixelsPerMeter = h / 8;
+
+      const waterSurfaceY = waterLevelY * pixelsPerMeter; 
+      
+      // Luftbereich oben
+      ctx.fillStyle = '#f0f9ff'; 
+      ctx.fillRect(0, 0, w, waterSurfaceY);
+
+      // Wasserbereich unten
+      ctx.fillStyle = '#e0f2fe'; 
+      ctx.fillRect(0, waterSurfaceY, w, h - waterSurfaceY);
+
+      // Wellenlinie (Wasseroberfläche bei h = 1.0m)
+      ctx.beginPath();
+      ctx.strokeStyle = '#38bdf8'; 
+      ctx.lineWidth = 4;
+      for (let x = 0; x <= w; x += 10) {
+        const y = waterSurfaceY + Math.sin(x * 0.05) * 3;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Skala links
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#64748b';
+      ctx.font = '10px sans-serif';
+      for (let m = 0; m <= 8; m += 1) {
+        const scaleY = m * pixelsPerMeter;
+        ctx.beginPath();
+        ctx.moveTo(0, scaleY);
+        ctx.lineTo(15, scaleY);
+        ctx.stroke();
+        ctx.fillText(`${m}m`, 20, scaleY + 3);
+      }
+
+      // Holzquader positionieren (leicht nach links gerückt bei w > 480)
+      const blockWidth = 140;
+      const blockX = (w > 480) ? (w / 2 - blockWidth / 2 - 40) : (w / 2 - blockWidth / 2);
+      const blockY1 = h1 * pixelsPerMeter;
+      const blockY2 = h2 * pixelsPerMeter;
+      const realBlockHeight = blockY2 - blockY1;
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.1)';
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetY = 4;
+      
+      // Holz-Farbe variieren je nach Dichte (Kork=hellgelb, Stein=grau)
+      if (currentBlockDensity < 400) {
+        ctx.fillStyle = '#fef08a'; // Kork
+      } else if (currentBlockDensity < 1000) {
+        ctx.fillStyle = '#f59e0b'; // Holz
+      } else {
+        ctx.fillStyle = '#78716c'; // Stein / Metall
+      }
+      
+      ctx.fillRect(blockX, blockY1, blockWidth, realBlockHeight);
+      
+      // Strukturstreifen
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+      for (let xOffset = 20; xOffset < blockWidth; xOffset += 25) {
+        ctx.fillRect(blockX + xOffset, blockY1, 6, realBlockHeight);
+      }
+      
+      ctx.strokeStyle = '#451a03'; 
+      ctx.lineWidth = 3;
+      ctx.strokeRect(blockX, blockY1, blockWidth, realBlockHeight);
+      ctx.restore();
+
+      // Tiefenlinien gestrichelt
+      ctx.beginPath();
+      ctx.strokeStyle = '#a855f7'; 
+      ctx.setLineDash([5, 5]);
+      ctx.lineWidth = 1.5;
+      ctx.moveTo(25, blockY1); ctx.lineTo(blockX, blockY1); ctx.stroke();
+      ctx.moveTo(25, blockY2); ctx.lineTo(blockX, blockY2); ctx.stroke();
+      ctx.setLineDash([]); 
+
+      ctx.fillStyle = '#7e22ce'; 
+      ctx.font = 'bold 10px sans-serif';
+      ctx.fillText(`h1 = ${h1.toFixed(2)}m`, 35, blockY1 - 5);
+      ctx.fillText(`h2 = ${h2.toFixed(2)}m`, 35, blockY2 + 14);
+
+      // KRAFTPFEILE AM KÖRPER ZEICHNEN
+      const arrowScale = 2.8;
+      const centerX = blockX + (blockWidth * 0.50); // Schwerpunkt
+      const centerY = (blockY1 + blockY2) / 2;
+
+      // A) Fo - Rot (Druckkraft von oben) - links platziert
+      const xFo = blockX + (blockWidth * 0.25);
+      if (Fo > 0.05) {
+        drawArrow(ctx, xFo, blockY1, xFo, blockY1 + Fo * arrowScale, '#dc2626', 4, 'Fo');
+      }
+
+      // B) Fu - Grün (Druckkraft von unten) - rechts platziert
+      const xFu = blockX + (blockWidth * 0.75);
+      if (Fu > 0.05) {
+        drawArrow(ctx, xFu, blockY2, xFu, blockY2 - Fu * arrowScale, '#16a34a', 4, 'Fu');
+      }
+
+      // C) Fg - Rust Brown (Gewichtskraft nach unten) - Schwerpunkt
+      drawArrow(ctx, centerX, centerY, centerX, centerY + Fg * arrowScale, '#c2410c', 4, 'FG');
+
+      // D) Fa - Royal Blue (Auftriebskraft nach oben) - Schwerpunkt
+      if (Fa > 0.05) {
+        drawArrow(ctx, centerX, centerY, centerX, centerY - Fa * arrowScale, '#1d4ed8', 4, 'FA');
+      }
+
+      // BEWEGUNGSTENDENZ: Ganz knapp links neben dem Block platzieren
+      const diff = Fa - Fg;
+      ctx.save();
+      
+      let badgeX, badgeY;
+      if (w > 480) {
+        badgeX = blockX - 115;
+        badgeY = centerY - 13;
+      } else {
+        badgeX = blockX + blockWidth / 2 - 50;
+        badgeY = Math.max(10, blockY1 - 38);
+      }
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      const labelW = 100;
+      const labelH = 26;
+      
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(badgeX, badgeY, labelW, labelH, 6);
+      } else {
+        ctx.rect(badgeX, badgeY, labelW, labelH);
+      }
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = 'bold 10px sans-serif';
+      ctx.textAlign = 'center';
+      let trendStr = "";
+      if (h2 <= waterLevelY) {
+        trendStr = "⬇️ SINKT (Luft)";
+        ctx.fillStyle = '#78350f';
+      } else if (Math.abs(diff) < 0.2) {
+        trendStr = "⚖️ SCHWIMMT";
+        ctx.fillStyle = '#064e3b';
+      } else if (diff > 0) {
+        trendStr = "⬆️ STEIGT";
+        ctx.fillStyle = '#1e3a8a';
+      } else {
+        trendStr = "⬇️ SINKT";
+        ctx.fillStyle = '#78350f';
+      }
+      ctx.fillText(trendStr, badgeX + labelW / 2, badgeY + 16);
+      ctx.restore();
+
+      // Interaktive Kräfte-Bilanz (Vektoraddition Fu - Fo = FA)
+      if (w > 480) {
+        ctx.save();
+        const mathX = w - 125; 
+        const mathY = centerY + 45;
+
+        ctx.fillStyle = '#334155';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText("Kräfte-Differenz:", mathX - 10, mathY - (Math.max(1.5, Fu) * arrowScale) - 15);
+
+        const fuLen = Fu * arrowScale;
+        if (Fu > 0.05) {
+          drawArrow(ctx, mathX, mathY, mathX, mathY - fuLen, '#16a34a', 3, 'Fu = ' + Fu.toFixed(1) + ' N');
+        }
+
+        const foLen = Fo * arrowScale;
+        if (Fo > 0.05) {
+          drawArrow(ctx, mathX + 45, mathY - fuLen, mathX + 45, mathY - fuLen + foLen, '#dc2626', 3, 'Fo = ' + Fo.toFixed(1) + ' N');
+        }
+
+        const resultantTopY = mathY - fuLen + foLen;
+        if (Fa > 0.05) {
+          drawArrow(ctx, mathX + 90, mathY, mathX + 90, resultantTopY, '#1d4ed8', 4, 'FA = ' + Fa.toFixed(1) + ' N');
+        }
+        
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 11px monospace';
+        ctx.fillText(`${Fu.toFixed(1)} N - ${Fo.toFixed(1)} N = ${Fa.toFixed(1)} N`, mathX - 10, mathY + 22);
+
+        ctx.restore();
+      }
+    }
+
+    // Hilfsfunktion zum Zeichnen schöner Pfeile
+    function drawArrow(ctx, fromX, fromY, toX, toY, color, width, label) {
+      if (Math.abs(toY - fromY) < 2) return;
+
+      const headLength = 10; 
+      const dx = toX - fromX;
+      const dy = toY - fromY;
+      const angle = Math.atan2(dy, dx);
+
+      ctx.save();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = width + 2;
+      ctx.beginPath();
+      ctx.moveTo(fromX, fromY);
+      ctx.lineTo(toX, toY);
+      ctx.stroke();
+
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+
+      ctx.beginPath();
+      ctx.moveTo(fromX, fromY);
+      ctx.lineTo(toX, toY);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(toX, toY);
+      ctx.lineTo(toX - headLength * Math.cos(angle - Math.PI / 6), toY - headLength * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(toX - headLength * Math.cos(angle + Math.PI / 6), toY - headLength * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.font = 'bold 11px sans-serif';
+      const textX = toX + 8;
+      const textY = (fromY + toY) / 2 + 4;
+      
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3.5;
+      ctx.strokeText(label, textX, textY);
+      ctx.fillText(label, textX, textY);
+      ctx.restore();
+    }
+
+    // --- CANVAS EVENT LISTENERS (Dragging) ---
+    function setupSimulationEventListeners() {
+      const startDrag = (y) => {
+        const rect = canvas.getBoundingClientRect();
+        const canvasY = y - rect.top;
+        
+        const h2 = currentDepth;
+        const h1 = currentDepth - blockHeight;
+        const pixelsPerMeter = canvas.height / 8;
+
+        const blockTop = h1 * pixelsPerMeter;
+        const blockBottom = h2 * pixelsPerMeter;
+
+        if (canvasY >= Math.max(0, blockTop - 15) && canvasY <= blockBottom + 15) {
+          isDragging = true;
+          dragStartY = canvasY;
+        }
+      };
+
+      canvas.addEventListener('mousedown', (e) => startDrag(e.clientY));
+      canvas.addEventListener('touchstart', (e) => {
+        if(e.touches.length === 1) {
+          startDrag(e.touches[0].clientY);
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      const moveDrag = (y) => {
+        if (!isDragging) return;
+        const rect = canvas.getBoundingClientRect();
+        const canvasY = y - rect.top;
+        
+        const deltaY = canvasY - dragStartY;
+        const pixelsPerMeter = canvas.height / 8;
+        const deltaMeters = deltaY / pixelsPerMeter;
+
+        let newDepth = currentDepth + deltaMeters;
+        if (newDepth < 0.5) newDepth = 0.5;
+        if (newDepth > 7.5) newDepth = 7.5;
+
+        currentDepth = newDepth;
+        depthSlider.value = newDepth;
+        dragStartY = canvasY;
+
+        updateSimulationValues();
+      };
+
+      canvas.addEventListener('mousemove', (e) => moveDrag(e.clientY));
+      canvas.addEventListener('touchmove', (e) => {
+        if(isDragging && e.touches.length === 1) {
+          moveDrag(e.touches[0].clientY);
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      const stopDrag = () => { isDragging = false; };
+      window.addEventListener('mouseup', stopDrag);
+      window.addEventListener('touchend', stopDrag);
+    }
+
+
+    // --- TAB 2: INTERAKTIVER RECHNER LOGIK ---
+    function setupTheoryEventListeners() {
+      const densityIn = document.getElementById('t-density');
+      const volumeIn = document.getElementById('t-volume');
+      const gIn = document.getElementById('t-g');
+
+      const updateTheoryCalc = () => {
+        const rho = parseInt(densityIn.value);
+        const v = parseFloat(volumeIn.value);
+        const gVal = parseFloat(gIn.value);
+
+        document.getElementById('t-density-val').innerText = `${rho} kg/m³`;
+        document.getElementById('t-volume-val').innerText = `${v.toFixed(2)} m³`;
+        
+        let planetLabel = 'Eigen';
+        if (Math.abs(gVal - 9.8) < 0.2) planetLabel = 'Erde';
+        else if (Math.abs(gVal - 1.6) < 0.2) planetLabel = 'Mond';
+        else if (Math.abs(gVal - 24.8) < 0.2) planetLabel = 'Jupiter';
+        document.getElementById('t-g-val').innerText = `${gVal.toFixed(2)} m/s² (${planetLabel})`;
+
+        const force = rho * v * gVal;
+
+        document.getElementById('t-step-2').innerHTML = `\\(${rho}\\text{ kg/m}^3 \\cdot ${gVal.toFixed(2)}\\text{ m/s}^2 \\cdot ${v.toFixed(2)}\\text{ m}^3\\)`;
+        document.getElementById('t-final-result').innerHTML = `\\(F_A = ${force.toFixed(1)}\\text{ N}\\)`;
+
+        MathJax.typesetPromise();
+      };
+
+      densityIn.addEventListener('input', updateTheoryCalc);
+      volumeIn.addEventListener('input', updateTheoryCalc);
+      gIn.addEventListener('input', updateTheoryCalc);
+
+      window.setTG = function(val, name) {
+        gIn.value = val;
+        updateTheoryCalc();
+      };
+    }
+
+
+    // --- TAB 3: SCHIFFS-SIMULATOR & MINI QUIZ ---
+    let shipCargoCount = 2; // Startwert Container
+
+    function setupShipEventListeners() {
+      const cargoSlider = document.getElementById('ship-cargo-slider');
+      
+      cargoSlider.addEventListener('input', function() {
+        shipCargoCount = parseInt(this.value);
+        document.getElementById('ship-cargo-val').innerText = `${shipCargoCount} ${shipCargoCount === 1 ? 'Container' : 'Container'}`;
+        
+        // Berechnungen für Info-Box
+        const steelWeight = 6.0; 
+        const cargoWeightPerUnit = 3.0; 
+        const totalWeight = steelWeight + (shipCargoCount * cargoWeightPerUnit);
+        
+        // Benötigtes Volumen (Verdrängung)
+        const densityWater = 1.0; 
+        const neededVol = totalWeight / (densityWater * 9.81);
+
+        document.getElementById('ship-fg-text').innerText = `${totalWeight.toFixed(1)} N`;
+        document.getElementById('ship-v-text').innerText = `${neededVol.toFixed(2)} Liter`;
+
+        drawShipModel();
+      });
+    }
+
+    function checkShipMiniQuiz(answer, element) {
+      const parentNode = element.parentNode;
+      const buttons = parentNode.querySelectorAll('.qship-btn');
+      
+      buttons.forEach(btn => {
+        btn.classList.remove('bg-green-100', 'border-green-500', 'text-green-900', 'bg-red-100', 'border-red-500', 'text-red-900');
+        btn.classList.add('bg-white', 'border-slate-200', 'text-slate-700');
+      });
+
+      element.classList.remove('bg-white', 'border-slate-200');
+      if (answer.startsWith('correct')) {
+        element.classList.add('bg-green-100', 'border-green-500', 'text-green-900');
+        element.classList.add('scale-102');
+        setTimeout(() => element.classList.remove('scale-102'), 200);
+      } else {
+        element.classList.add('bg-red-100', 'border-red-500', 'text-red-900');
+      }
+    }
+
+    function drawShipModel() {
+      if (!shipCtx) return;
+
+      const w = shipCanvas.width;
+      const h = shipCanvas.height;
+      shipCtx.clearRect(0, 0, w, h);
+
+      shipCtx.fillStyle = '#f0f9ff';
+      shipCtx.fillRect(0, 0, w, h);
+
+      const baseWaterY = h - 160; 
+      const immersionOffset = shipCargoCount * 12; 
+      const isSunk = shipCargoCount >= 6; 
+
+      const shipWaterY = baseWaterY - (isSunk ? 30 : 0);
+
+      shipCtx.fillStyle = '#38bdf8';
+      shipCtx.fillRect(0, shipWaterY, w, h - shipWaterY);
+
+      shipCtx.strokeStyle = '#0284c7';
+      shipCtx.lineWidth = 3;
+      shipCtx.beginPath();
+      for (let x = 0; x <= w; x += 15) {
+        const y = shipWaterY + Math.sin(x * 0.04) * 4;
+        if (x === 0) shipCtx.moveTo(x, y);
+        else shipCtx.lineTo(x, y);
+      }
+      shipCtx.stroke();
+
+      const shipW = 240;
+      const shipH = 80;
+      const shipX = w / 2 - shipW / 2;
+      const shipY = baseWaterY - 45 + (isSunk ? 70 : immersionOffset);
+
+      shipCtx.save();
+      shipCtx.fillStyle = '#475569';
+      shipCtx.beginPath();
+      shipCtx.moveTo(shipX, shipY);
+      shipCtx.lineTo(shipX + 30, shipY + shipH);
+      shipCtx.lineTo(shipX + shipW - 30, shipY + shipH);
+      shipCtx.lineTo(shipX + shipW, shipY);
+      shipCtx.closePath();
+      shipCtx.fill();
+
+      shipCtx.strokeStyle = '#1e293b';
+      shipCtx.lineWidth = 3;
+      shipCtx.stroke();
+
+      shipCtx.strokeStyle = '#ef4444';
+      shipCtx.lineWidth = 3.5;
+      shipCtx.beginPath();
+      shipCtx.moveTo(shipX + 15, shipY + shipH - 25);
+      shipCtx.lineTo(shipX + shipW - 15, shipY + shipH - 25);
+      shipCtx.stroke();
+
+      const containerW = 45;
+      const containerH = 25;
+      const maxRows = 2;
+      const maxCols = 3;
+
+      let drawnCargo = 0;
+      for (let row = 0; row < maxRows; row++) {
+        for (let col = 0; col < maxCols; col++) {
+          if (drawnCargo < shipCargoCount) {
+            const cx = shipX + 45 + (col * 50);
+            const cy = shipY - containerH - (row * containerH) - 2;
+
+            const colors = ['#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6', '#14b8a6'];
+            shipCtx.fillStyle = colors[drawnCargo % colors.length];
+            shipCtx.fillRect(cx, cy, containerW, containerH);
+            
+            shipCtx.strokeStyle = '#1e1b4b';
+            shipCtx.lineWidth = 1.5;
+            shipCtx.strokeRect(cx, cy, containerW, containerH);
+            
+            drawnCargo++;
+          }
+        }
+      }
+
+      shipCtx.restore();
+
+      if (isSunk) {
+        shipCtx.fillStyle = 'rgba(220, 38, 38, 0.9)';
+        shipCtx.fillRect(w/2 - 120, h/2 - 40, 240, 60);
+        
+        shipCtx.fillStyle = '#ffffff';
+        shipCtx.font = 'bold 12px sans-serif';
+        shipCtx.textAlign = 'center';
+        shipCtx.fillText("⚠️ SCHIFF GESUNKEN! (Überladen)", w/2, h/2 - 15);
+        shipCtx.font = '10px sans-serif';
+        shipCtx.fillText("Die Dichte ist größer als Wasser.", w/2, h/2 + 5);
+        shipCtx.textAlign = 'left'; 
+      } else {
+        const arrowScale = 3.0;
+        const totalWeight = 6.0 + (shipCargoCount * 3.0);
+
+        drawArrow(shipCtx, w/2 - 20, shipY + shipH/2, w/2 - 20, shipY + shipH/2 + totalWeight * arrowScale, '#dc2626', 3.5, 'FG');
+        drawArrow(shipCtx, w/2 + 20, shipY + shipH/2, w/2 + 20, shipY + shipH/2 - totalWeight * arrowScale, '#22c55e', 3.5, 'FA');
+      }
+    }
+
+
+    // --- EINZELNE QUIZ TASK ÜBERPRÜFUNGEN ---
+
+    // AUFGABE 1
+    function checkTask1() {
+      const inputMass = document.getElementById('q1-mass');
+      const inputWeight = document.getElementById('q1-weight');
+      const inputForce = document.getElementById('q1-force');
+      
+      const feedMass = document.getElementById('feedback-q1-mass');
+      const feedWeight = document.getElementById('feedback-q1-weight');
+      const feedForce = document.getElementById('feedback-q1-force');
+
+      const correctMass = 50.0; 
+      const correctWeight981 = 50 * 9.81; 
+      const correctWeight10 = 50 * 10.0; 
+
+      const valMass = parseFloat(inputMass.value.trim().replace(',', '.'));
+      const valWeight = parseFloat(inputWeight.value.trim().replace(',', '.'));
+      const valForce = parseFloat(inputForce.value.trim().replace(',', '.'));
+
+      let q1Correct = true;
+
+      // Masse prüfen
+      if (!isNaN(valMass) && Math.abs(valMass - correctMass) < 0.1) {
+        setQuizInputFeedback(inputMass, feedMass, true, "Korrekt! $V \\cdot \\rho = 50\\text{ kg}$");
+      } else {
+        setQuizInputFeedback(inputMass, feedMass, false, "Falsch. Tipp: Volumen mal Flüssigkeitsdichte.");
+        q1Correct = false;
+      }
+
+      // Gewichtskraft prüfen
+      if (!isNaN(valWeight) && (Math.abs(valWeight - correctWeight981) < 5.0 || Math.abs(valWeight - correctWeight10) < 5.0)) {
+        setQuizInputFeedback(inputWeight, feedWeight, true, "Korrekt! Masse mal Ortsfaktor.");
+      } else {
+        setQuizInputFeedback(inputWeight, feedWeight, false, "Überprüfe deine Rechnung ($m \\cdot g$)!");
+        q1Correct = false;
+      }
+
+      // Auftriebskraft prüfen
+      if (!isNaN(valForce) && (Math.abs(valForce - correctWeight981) < 5.0 || Math.abs(valForce - correctWeight10) < 5.0)) {
+        setQuizInputFeedback(inputForce, feedForce, true, "Korrekt! Auftriebskraft = Gewichtskraft der verdrängten Flüssigkeit.");
+      } else {
+        setQuizInputFeedback(inputForce, feedForce, false, "Überprüfe das archimedische Gesetz!");
+        q1Correct = false;
+      }
+
+      taskScores.task1 = q1Correct;
+      updateQuizSummary();
+      MathJax.typesetPromise();
+    }
+
+    // AUFGABE 2
+    function checkTask2() {
+      const selectedCheckboxesQ2 = document.querySelectorAll('input[name="q2"]:checked');
+      const selectedValuesQ2 = Array.from(selectedCheckboxesQ2).map(cb => cb.value);
+      const feedQ2 = document.getElementById('feedback-q2');
+
+      const correctOptionsQ2 = ['opt1', 'opt3'];
+      const wrongOptionsQ2 = ['opt2', 'opt4'];
+
+      let scoreQ2 = 0;
+      selectedValuesQ2.forEach(val => {
+        if (correctOptionsQ2.includes(val)) scoreQ2++;
+        if (wrongOptionsQ2.includes(val)) scoreQ2--;
+      });
+
+      feedQ2.className = "hidden";
+      if (scoreQ2 === correctOptionsQ2.length && selectedValuesQ2.length === correctOptionsQ2.length) {
+        feedQ2.className = "text-xs font-semibold text-green-600 mt-2 block";
+        feedQ2.innerHTML = "✓ Perfekt! Die physikalische Herleitung über die Druckdifferenz ($F_u - F_o$) hast du vollkommen verstanden.";
+        taskScores.task2 = true;
+      } else {
+        feedQ2.className = "text-xs font-semibold text-red-600 mt-2 block";
+        feedQ2.innerHTML = "✗ Das stimmt leider noch nicht ganz. Tipp: Der Druck nimmt mit der Tiefe zu. Falsche Antworten geben Abzug.";
+        taskScores.task2 = false;
+      }
+      updateQuizSummary();
+      MathJax.typesetPromise();
+    }
+
+    // AUFGABE 3
+    function checkTask3() {
+      const selLuecke1 = document.getElementById('q3-luecke1');
+      const selLuecke2 = document.getElementById('q3-luecke2');
+      const selLuecke3 = document.getElementById('q3-luecke3');
+      const feedQ3 = document.getElementById('feedback-q3');
+
+      let q3Correct = true;
+
+      if (selLuecke1.value === 'correct') {
+        selLuecke1.className = "mx-1 px-2 py-1 bg-green-50 border border-green-500 text-green-700 rounded font-semibold outline-none";
+      } else {
+        selLuecke1.className = "mx-1 px-2 py-1 bg-red-50 border border-red-500 text-red-700 rounded font-semibold outline-none";
+        q3Correct = false;
+      }
+
+      if (selLuecke2.value === 'correct') {
+        selLuecke2.className = "mx-1 px-2 py-1 bg-green-50 border border-green-500 text-green-700 rounded font-semibold outline-none";
+      } else {
+        selLuecke2.className = "mx-1 px-2 py-1 bg-red-50 border border-red-500 text-red-700 rounded font-semibold outline-none";
+        q3Correct = false;
+      }
+
+      if (selLuecke3.value === 'correct') {
+        selLuecke3.className = "mx-1 px-2 py-1 bg-green-50 border border-green-500 text-green-700 rounded font-semibold outline-none";
+      } else {
+        selLuecke3.className = "mx-1 px-2 py-1 bg-red-50 border border-red-500 text-red-700 rounded font-semibold outline-none";
+        q3Correct = false;
+      }
+
+      feedQ3.className = "hidden";
+      if (q3Correct) {
+        feedQ3.className = "text-xs font-semibold text-green-600 mt-2 block";
+        feedQ3.innerHTML = "✓ Großartig! Du hast das Prinzip von Archimedes als Interpretation der Herleitung fehlerfrei verstanden.";
+        taskScores.task3 = true;
+      } else {
+        feedQ3.className = "text-xs font-semibold text-red-600 mt-2 block";
+        feedQ3.innerHTML = "✗ Einige Lücken sind noch unkorrekt ausgefüllt. Versuche es noch einmal!";
+        taskScores.task3 = false;
+      }
+      updateQuizSummary();
+    }
+
+    // AUFGABE 4
+    function checkTask4() {
+      const selectedCheckboxesQ4 = document.querySelectorAll('input[name="q4"]:checked');
+      const selectedValuesQ4 = Array.from(selectedCheckboxesQ4).map(cb => cb.value);
+      const feedQ4 = document.getElementById('feedback-q4');
+
+      const correctOptionsQ4 = ['opt1', 'opt3'];
+      const wrongOptionsQ4 = ['opt2', 'opt4'];
+
+      let scoreQ4 = 0;
+      selectedValuesQ4.forEach(val => {
+        if (correctOptionsQ4.includes(val)) scoreQ4++;
+        if (wrongOptionsQ4.includes(val)) scoreQ4--;
+      });
+
+      feedQ4.className = "hidden";
+      if (scoreQ4 === correctOptionsQ4.length && selectedValuesQ4.length === correctOptionsQ4.length) {
+        feedQ4.className = "text-xs font-semibold text-green-600 mt-2 block";
+        feedQ4.innerHTML = "✓ Korrekt! Durch das große Volumen wird extrem viel Wasser verdrängt, was zu einer riesigen Auftriebskraft führt, und die mittlere Dichte sinkt.";
+        taskScores.task4 = true;
+      } else {
+        feedQ4.className = "text-xs font-semibold text-red-600 mt-2 block";
+        feedQ4.innerHTML = "✗ Das stimmt noch nicht ganz. Tipp: Luft im Inneren verringert die mittlere Dichte des Schiffes drastisch.";
+        taskScores.task4 = false;
+      }
+      updateQuizSummary();
+    }
+
+    // UPDATE PROGRESS & MASTER STATUS
+    function updateQuizSummary() {
+      const summary = document.getElementById('quiz-summary');
+      const bar = document.getElementById('quiz-progress-bar');
+      const countSpan = document.getElementById('quiz-success-count');
+      
+      let solvedCount = 0;
+      if (taskScores.task1) solvedCount++;
+      if (taskScores.task2) solvedCount++;
+      if (taskScores.task3) solvedCount++;
+      if (taskScores.task4) solvedCount++;
+
+      // Fortschrittsanzeige updaten
+      const percent = (solvedCount / 4) * 100;
+      bar.style.width = `${percent}%`;
+      countSpan.innerText = `${solvedCount} von 4 gelöst`;
+
+      summary.className = "text-center p-6 rounded-2xl w-full max-w-md transition-all-300";
+
+      if (solvedCount === 4) {
+        summary.classList.add('bg-green-100', 'text-green-900', 'border', 'border-green-200');
+        summary.innerHTML = `
+          <div class="flex flex-col items-center gap-2">
+            <i data-lucide="party-popper" class="w-12 h-12 text-green-600"></i>
+            <h3 class="font-bold text-lg">Hervorragend gelöst! 4 / 4 richtig!</h3>
+            <p class="text-xs font-semibold">Du bist ein echter Physik-Meister und hast den Auftrieb sowie das Archimedische Prinzip perfekt verstanden!</p>
+          </div>
+        `;
+        startConfetti();
+      } else if (solvedCount > 0) {
+        summary.classList.add('bg-amber-100', 'text-amber-900', 'border', 'border-amber-200');
+        summary.innerHTML = `
+          <div class="flex flex-col items-center gap-2">
+            <i data-lucide="award" class="w-12 h-12 text-amber-600"></i>
+            <h3 class="font-bold text-lg">Gute Leistung! Du hast bereits ${solvedCount} von 4 Aufgaben gelöst.</h3>
+            <p class="text-xs">Löse auch noch die restlichen Aufgaben, um den Meilenstein vollständig abzuschließen!</p>
+          </div>
+        `;
+      } else {
+        summary.classList.add('bg-slate-100', 'text-slate-800', 'border', 'border-slate-200');
+        summary.innerHTML = `
+          <div class="flex flex-col items-center gap-2">
+            <i data-lucide="graduation-cap" class="w-12 h-12 text-slate-500"></i>
+            <h3 class="font-bold text-md">Löse die Aufgaben einzeln und überprüfe sie mit dem jeweiligen Button!</h3>
+          </div>
+        `;
+      }
+      lucide.createIcons();
+    }
+
+    function setQuizInputFeedback(inputEl, feedbackEl, isCorrect, text) {
+      feedbackEl.classList.remove('hidden');
+      if (isCorrect) {
+        inputEl.className = "w-full px-3 py-2 bg-green-50 border border-green-500 rounded-lg text-green-900 font-semibold";
+        feedbackEl.className = "text-xxs mt-1 text-green-600 font-semibold";
+        feedbackEl.innerHTML = `✓ ${text}`;
+      } else {
+        inputEl.className = "w-full px-3 py-2 bg-red-50 border border-red-500 rounded-lg text-red-900 font-semibold";
+        feedbackEl.className = "text-xxs mt-1 text-red-500 font-semibold";
+        feedbackEl.innerHTML = `✗ ${text}`;
+      }
+    }
+
+
+    // --- HIGHT-PERFORMANCE CONFETTI ANIMATION ---
+    let confettiActive = false;
+    let confettiInterval;
+    const confettiParticles = [];
+
+    function startConfetti() {
+      const cCanvas = document.getElementById('confetti-canvas');
+      const cCtx = cCanvas.getContext('2d');
+      cCanvas.width = window.innerWidth;
+      cCanvas.height = window.innerHeight;
+
+      confettiActive = true;
+      confettiParticles.length = 0; 
+
+      for (let i = 0; i < 150; i++) {
+        confettiParticles.push({
+          x: Math.random() * cCanvas.width,
+          y: Math.random() * cCanvas.height - cCanvas.height,
+          r: Math.random() * 6 + 4,
+          d: Math.random() * cCanvas.height,
+          color: `hsl(${Math.random() * 360}, 90%, 50%)`,
+          tilt: Math.random() * 10 - 5,
+          tiltAngleIncremental: Math.random() * 0.07 + 0.02,
+          tiltAngle: 0
+        });
+      }
+
+      if (confettiInterval) clearInterval(confettiInterval);
+      confettiInterval = setInterval(() => drawConfettiFrame(cCanvas, cCtx), 20);
+
+      setTimeout(() => {
+        confettiActive = false;
+        clearInterval(confettiInterval);
+        cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+      }, 4000);
+    }
+
+    function drawConfettiFrame(cCanvas, cCtx) {
+      if (!confettiActive) return;
+      cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+
+      confettiParticles.forEach((p, idx) => {
+        p.tiltAngle += p.tiltAngleIncremental;
+        p.y += (Math.cos(p.d) + 3 + p.r / 2) / 2;
+        p.x += Math.sin(p.tiltAngle);
+        p.tilt = Math.sin(p.tiltAngle - idx / 3) * 15;
+
+        if (p.y > cCanvas.height) {
+          p.x = Math.random() * cCanvas.width;
+          p.y = -20;
+          p.tilt = Math.random() * 10 - 5;
+        }
+
+        cCtx.beginPath();
+        cCtx.lineWidth = p.r;
+        cCtx.strokeStyle = p.color;
+        cCtx.moveTo(p.x + p.tilt + p.r / 2, p.y);
+        cCtx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
+        cCtx.stroke();
+      });
+    }
+
+    // Hilfsmethode zur Ermittlung der Kistenmitte auf dem Canvas
+    function getBlockYCenter() {
+      const h2 = currentDepth;
+      const h1 = currentDepth - blockHeight;
+      const pixelsPerMeter = canvas.height / 8;
+      return ((h1 + h2) / 2) * pixelsPerMeter;
+    }
+  </script>
+</body>
+</html>

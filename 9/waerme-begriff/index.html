@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interaktive Lerneinheit: Der Begriff Wärme</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- MathJax für Formeln -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']]
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        physicBlue: '#1e3a8a',
+                        physicLight: '#eff6ff',
+                        physicAccent: '#f59e0b',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Styles & Animations */
+        @keyframes pulse-border {
+            0% { border-color: rgba(239, 68, 68, 1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            70% { border-color: rgba(239, 68, 68, 0.5); box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+            100% { border-color: rgba(239, 68, 68, 1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .error-shake {
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+            border-color: #ef4444 !important;
+        }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+        .heat-wave {
+            animation: wave 2s infinite linear;
+            background: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(239, 68, 68, 0.2) 10px, rgba(239, 68, 68, 0.2) 20px);
+        }
+        @keyframes wave {
+            0% { background-position: 0 0; }
+            100% { background-position: 28px 0; }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-physicBlue text-white p-6 shadow-md mb-8">
+        <div class="max-w-4xl mx-auto flex items-center justify-between">
+            <div>
+                <h1 class="text-3xl font-bold mb-2">Physik 9. Klasse: Der Begriff "Wärme"</h1>
+                <p class="text-physicLight opacity-90">Zustandsgröße vs. Prozessgröße verstehen und im Alltag anwenden.</p>
+            </div>
+            <div class="text-5xl hidden sm:block">🌡️</div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 space-y-12 pb-20">
+
+        <!-- Simulation: Wärmetransport -->
+        <section class="bg-white rounded-2xl shadow-lg p-6 border-t-4 border-physicBlue">
+            <h2 class="text-2xl font-bold mb-4 text-physicBlue">Interaktives Modell: Temperatur vs. Wärme</h2>
+            <p class="mb-4 text-gray-600">Stelle die Anfangstemperaturen der beiden Körper ein und verbinde sie. Beobachte, was mit der Temperatur (Zustandsgröße) passiert und wann Wärme (Prozessgröße) fließt.</p>
+            
+            <div class="flex flex-col md:flex-row gap-8 items-center justify-center p-6 bg-slate-50 rounded-xl border border-slate-200">
+                
+                <!-- Körper A -->
+                <div class="flex flex-col items-center gap-2">
+                    <label class="font-semibold">Körper A (°C)</label>
+                    <input type="range" id="tempA" min="0" max="100" value="80" class="w-32 accent-red-500" oninput="updateSimUI()">
+                    <span id="valA" class="font-mono font-bold text-lg text-red-600">80°C</span>
+                    <div id="blockA" class="w-24 bg-red-500 rounded-t-md transition-all duration-300 relative overflow-hidden flex items-end justify-center pb-2 text-white font-bold" style="height: 120px;">
+                        <div class="absolute bottom-0 w-full bg-black opacity-20" id="fillA" style="height: 80%;"></div>
+                    </div>
+                </div>
+
+                <!-- Verbindung / Wärme -->
+                <div class="flex flex-col items-center gap-4 w-40">
+                    <button id="btnConnect" class="bg-physicBlue hover:bg-blue-800 text-white font-bold py-2 px-4 rounded-full transition-colors shadow-md" onclick="runSimulation()">
+                        Verbinden
+                    </button>
+                    <div id="heatFlowBox" class="h-12 w-full border-t-4 border-b-4 border-transparent flex items-center justify-center text-red-600 font-bold opacity-0 transition-opacity">
+                        <span id="heatArrow" class="text-3xl">→</span>
+                        <span class="ml-2 absolute -mt-10 bg-white px-2 rounded shadow text-sm">Wärme $Q$</span>
+                    </div>
+                </div>
+
+                <!-- Körper B -->
+                <div class="flex flex-col items-center gap-2">
+                    <label class="font-semibold">Körper B (°C)</label>
+                    <input type="range" id="tempB" min="0" max="100" value="20" class="w-32 accent-blue-500" oninput="updateSimUI()">
+                    <span id="valB" class="font-mono font-bold text-lg text-blue-600">20°C</span>
+                    <div id="blockB" class="w-24 bg-blue-500 rounded-t-md transition-all duration-300 relative overflow-hidden flex items-end justify-center pb-2 text-white font-bold" style="height: 120px;">
+                        <div class="absolute bottom-0 w-full bg-black opacity-20" id="fillB" style="height: 20%;"></div>
+                    </div>
+                </div>
+            </div>
+            <div id="simResult" class="mt-4 text-center font-semibold text-green-700 hidden">
+                Thermischer Ausgleich erreicht! Wärme $Q$ ist gestoppt, da $\Delta T = 0$.
+            </div>
+        </section>
+
+        <!-- Aufgabe 1: Sokratische Textanalyse -->
+        <section class="bg-white rounded-2xl shadow-lg p-6 border-t-4 border-physicAccent">
+            <h2 class="text-2xl font-bold mb-4 text-physicBlue">Aufgabe 1: Alltagssprache übersetzen</h2>
+            <p class="mb-4 text-gray-600">Beschreibe die Vorgänge möglichst genau aus physikalischer Sicht. Erkläre dabei präzise, ob es sich um Zustands- oder Prozessgrößen handelt und wie die Energie fließt.</p>
+
+            <div class="space-y-8">
+                <!-- 1a -->
+                <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200 relative">
+                    <p class="font-semibold mb-2">a) „Abends wärmt mich die Steinmauer – da hat den ganzen Tag die Sonne darauf geschienen.“</p>
+                    <textarea id="text1a" data-attempts="0" class="w-full p-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-physicAccent resize-none" rows="3" placeholder="Physikalische Erklärung..."></textarea>
+                    <div id="feedback1a" class="text-sm mt-2 font-semibold min-h-[1.5rem]"></div>
+                    <button class="mt-2 bg-physicAccent text-white px-4 py-1 rounded shadow hover:bg-yellow-600 transition" onclick="validateText('text1a', regex1a)">Antwort prüfen</button>
+                    <div id="solBtn1a" class="hidden mt-2"><button class="text-sm text-blue-600 underline" onclick="showSolution('sol1a')">Musterlösung anzeigen</button></div>
+                    <div id="sol1a" class="hidden mt-2 p-3 bg-green-100 text-green-800 border border-green-300 rounded font-serif italic">
+                        Musterlösung: Die Sonne transportierte tagsüber Energie auf den Stein (Prozess). Der Stein "wärmt" mich bedeutet physikalisch: Es findet ein Prozess statt, bei dem Energie in Form von Wärme aufgrund der Temperaturdifferenz von der Steinmauer (höhere Temperatur) auf meinen Körper (niedrigere Temperatur) übertragen wird.
+                    </div>
+                </div>
+
+                <!-- 1b -->
+                <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+                    <p class="font-semibold mb-2">b) „Heute ist es ziemlich warm.“</p>
+                    <textarea id="text1b" data-attempts="0" class="w-full p-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-physicAccent resize-none" rows="2" placeholder="Physikalische Erklärung..."></textarea>
+                    <div id="feedback1b" class="text-sm mt-2 font-semibold min-h-[1.5rem]"></div>
+                    <button class="mt-2 bg-physicAccent text-white px-4 py-1 rounded shadow hover:bg-yellow-600 transition" onclick="validateText('text1b', regex1b)">Antwort prüfen</button>
+                    <div id="solBtn1b" class="hidden mt-2"><button class="text-sm text-blue-600 underline" onclick="showSolution('sol1b')">Musterlösung anzeigen</button></div>
+                    <div id="sol1b" class="hidden mt-2 p-3 bg-green-100 text-green-800 border border-green-300 rounded font-serif italic">
+                        Musterlösung: "Es ist warm" beschreibt den aktuellen Zustand der Luft. Physikalisch bedeutet dies, dass die Luft eine hohe Temperatur besitzt. Die Temperatur ist hierbei eine Zustandsgröße.
+                    </div>
+                </div>
+
+                <!-- 1c -->
+                <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+                    <p class="font-semibold mb-2">c) „Die Suppe ist heiß, aber hier draußen kühlt sie schnell ab.“</p>
+                    <textarea id="text1c" data-attempts="0" class="w-full p-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-physicAccent resize-none" rows="3" placeholder="Physikalische Erklärung..."></textarea>
+                    <div id="feedback1c" class="text-sm mt-2 font-semibold min-h-[1.5rem]"></div>
+                    <button class="mt-2 bg-physicAccent text-white px-4 py-1 rounded shadow hover:bg-yellow-600 transition" onclick="validateText('text1c', regex1c)">Antwort prüfen</button>
+                    <div id="solBtn1c" class="hidden mt-2"><button class="text-sm text-blue-600 underline" onclick="showSolution('sol1c')">Musterlösung anzeigen</button></div>
+                    <div id="sol1c" class="hidden mt-2 p-3 bg-green-100 text-green-800 border border-green-300 rounded font-serif italic">
+                        Musterlösung: "Die Suppe ist heiß" beschreibt den Zustand einer hohen Temperatur bzw. einer hohen inneren Energie der Suppe (Zustandsgröße). "Kühlt ab" beschreibt den Prozess des Wärmetransports (Prozessgröße): Aufgrund der Temperaturdifferenz fließt Energie in Form von Wärme von der Suppe an die kältere Umgebungsluft ab.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Aufgabe 2: Dropdowns Arbeit vs. Wärme -->
+        <section class="bg-white rounded-2xl shadow-lg p-6 border-t-4 border-indigo-500">
+            <h2 class="text-2xl font-bold mb-4 text-physicBlue">Aufgabe 2: Prozessgrößen unterscheiden</h2>
+            <p class="mb-4 text-gray-600">Wird in den folgenden Situationen primär mechanische Arbeit ($W$) verrichtet oder thermisch Wärme ($Q$) übertragen, um die innere Energie/Temperatur zu ändern?</p>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700">
+                            <th class="p-3 border-b-2">Vorgang</th>
+                            <th class="p-3 border-b-2 w-48 text-center">Arbeit ($W$) oder Wärme ($Q$)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableA2">
+                        <!-- Generiert via JS -->
+                    </tbody>
+                </table>
+            </div>
+            <button class="mt-6 bg-indigo-600 text-white px-6 py-2 rounded-lg shadow-lg hover:bg-indigo-700 w-full font-bold text-lg" onclick="checkTableA2()">Tabelle Auswerten</button>
+            <div id="tableFeedback" class="mt-3 text-center font-bold text-lg hidden"></div>
+        </section>
+
+        <!-- Aufgabe 3: Heftaufgabe (Transfer) -->
+        <section class="bg-white rounded-2xl shadow-lg p-6 border-t-4 border-slate-800">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="bg-slate-800 text-white p-2 rounded-lg">✍️</span>
+                <h2 class="text-2xl font-bold text-physicBlue">Aufgabe 3: Heftaufgabe / Transfer</h2>
+            </div>
+            
+            <p class="text-gray-600 mb-6">Nimm zu folgenden umgangssprachlichen Aussagen aus physikalischer Sicht Stellung. Schreibe eine saubere Begründung in dein Heft.</p>
+
+            <div class="space-y-4" id="a3-container">
+                <!-- Werden via JS generiert -->
+            </div>
+        </section>
+
+        <!-- Gamification: Endlos Trainer (Blitz-Trainer nach ganz unten verschoben) -->
+        <section class="bg-gradient-to-br from-purple-600 to-indigo-800 rounded-2xl shadow-xl p-6 text-white text-center">
+            <h2 class="text-2xl font-bold mb-2">🔥 Blitz-Trainer: Begriffserkennung</h2>
+            <p class="text-purple-200 mb-6 text-sm">Entscheide blitzschnell: Steht der Begriff im Satz physikalisch für <b>Arbeit (W)</b>, <b>Wärme (Q)</b> oder den <b>Zustand (Temperatur/Innere Energie)</b>?</p>
+            
+            <div class="bg-white/10 p-8 rounded-xl backdrop-blur-sm border border-white/20 min-h-[150px] flex flex-col justify-center items-center">
+                <p id="trainerStatement" class="text-xl font-bold mb-6 italic">"Das Teewasser kocht bei 100°C."</p>
+                <div class="flex flex-wrap justify-center gap-3">
+                    <button class="bg-white text-indigo-900 font-bold py-2 px-4 rounded hover:bg-indigo-100 transform hover:scale-105 transition" onclick="answerTrainer('W')">Mechanische Arbeit (W)</button>
+                    <button class="bg-white text-indigo-900 font-bold py-2 px-4 rounded hover:bg-indigo-100 transform hover:scale-105 transition" onclick="answerTrainer('Q')">Wärmeübertragung (Q)</button>
+                    <button class="bg-white text-indigo-900 font-bold py-2 px-4 rounded hover:bg-indigo-100 transform hover:scale-105 transition" onclick="answerTrainer('T')">Zustand (T / E_i)</button>
+                </div>
+            </div>
+            
+            <div class="mt-4 flex justify-between px-4 text-purple-200 font-mono">
+                <span>Punkte: <span id="trainerScore" class="font-bold text-white text-lg">0</span></span>
+                <span>Streak: <span id="trainerStreak" class="font-bold text-orange-400 text-lg">0</span> 🔥</span>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // ==========================================
+        // 1. Simulation Logic (Temperatur vs Wärme)
+        // ==========================================
+        let simInterval;
+        
+        function updateSimUI() {
+            const tA = parseInt(document.getElementById('tempA').value);
+            const tB = parseInt(document.getElementById('tempB').value);
+            
+            document.getElementById('valA').innerText = tA + "°C";
+            document.getElementById('valB').innerText = tB + "°C";
+            
+            // Visual height based on temp (min 20px, max 150px)
+            document.getElementById('fillA').style.height = tA + "%";
+            document.getElementById('fillB').style.height = tB + "%";
+            
+            // Color mapping: 0 = blue, 100 = red
+            document.getElementById('blockA').style.backgroundColor = getTempColor(tA);
+            document.getElementById('blockB').style.backgroundColor = getTempColor(tB);
+        }
+
+        function getTempColor(temp) {
+            // Simple mapping from blue to red
+            let r = Math.min(255, Math.max(0, temp * 2.55));
+            let b = Math.min(255, Math.max(0, 255 - (temp * 2.55)));
+            return `rgb(${r}, 50, ${b})`;
+        }
+
+        function runSimulation() {
+            clearInterval(simInterval);
+            let tA = parseFloat(document.getElementById('tempA').value);
+            let tB = parseFloat(document.getElementById('tempB').value);
+            const heatBox = document.getElementById('heatFlowBox');
+            const arrow = document.getElementById('heatArrow');
+            const resultMsg = document.getElementById('simResult');
+            
+            if(Math.abs(tA - tB) < 1) {
+                resultMsg.classList.remove('hidden');
+                heatBox.classList.remove('heat-wave');
+                heatBox.style.opacity = 0;
+                return;
+            }
+
+            resultMsg.classList.add('hidden');
+            heatBox.style.opacity = 1;
+            heatBox.classList.add('heat-wave');
+            
+            if(tA > tB) {
+                arrow.innerText = "→";
+            } else {
+                arrow.innerText = "←";
+            }
+
+            simInterval = setInterval(() => {
+                if(Math.abs(tA - tB) < 1) {
+                    clearInterval(simInterval);
+                    heatBox.classList.remove('heat-wave');
+                    heatBox.style.opacity = 0;
+                    resultMsg.classList.remove('hidden');
+                    
+                    // MathJax re-render for dynamic content if needed
+                    if(window.MathJax) MathJax.typesetPromise();
+                    return;
+                }
+                
+                // Heat flow (simple numerical approximation)
+                let diff = (tA - tB) * 0.05; 
+                tA -= diff;
+                tB += diff;
+                
+                document.getElementById('tempA').value = Math.round(tA);
+                document.getElementById('tempB').value = Math.round(tB);
+                updateSimUI();
+            }, 100);
+        }
+
+        // Initialize simulation colors
+        updateSimUI();
+
+
+        // ==========================================
+        // 2. Sokratische Text-Validierung (Aufgabe 1)
+        // ==========================================
+        
+        // Regex Arrays (Lookaheads für Kausalität und Kombinationen)
+        const regex1a = [
+            { 
+                regex: /(?=.*(prozess|transport|übertrag|fließt|strömt|abgeb|abgabe|fluss|strom|wechselwirkung|austausch))/i, 
+                hint: "💡 Tipp: Handelt es sich bei diesem Vorgang um einen Zustand oder einen laufenden Prozess? Beschreibe den Energie-Transfer (z. B. durch Wörter wie 'Prozess', 'Wärmetransport' oder 'übertragen')."
+            },
+            { 
+                regex: /(?=.*(stein|mauer))(?=.*(mich|mensch|körper|person|mir|uns|haut))/i, 
+                hint: "💡 Tipp: Wer überträgt hier Energie an wen? Nenne explizit den Sender (z. B. Stein/Mauer) und den Empfänger (z. B. Körper/mich/uns)."
+            },
+            { 
+                regex: /(?=.*(wärme|energie))/i, 
+                hint: "💡 Tipp: Welche physikalische Größe wird hier zwischen den Körpern übertragen? Nutze den Begriff für die Prozessgröße."
+            }
+        ];
+
+        const regex1b = [
+            { 
+                regex: /(?=.*(temperatur|grad|innere.*energie))/i, 
+                hint: "💡 Tipp: 'Warm' ist Alltagssprache. Welche physikalische Größe wird hier eigentlich gemessen?"
+            },
+            { 
+                regex: /(?=.*(zustand|zustandsgröße))/i, 
+                hint: "💡 Tipp: Handelt es sich bei 'warm sein' um einen Prozess oder einen physikalischen Zustand der Luft? Verwende das Wort 'Zustand' oder 'Zustandsgröße'."
+            }
+        ];
+
+        const regex1c = [
+            { 
+                regex: /(?=.*(temperatur|energie))(?=.*zustand)/i, 
+                hint: "💡 Tipp 1: Was bedeutet 'heiß' physikalisch für den aktuellen Zustand der Suppe? Nenne die Zustandsgröße (z. B. Temperatur/innere Energie) und das Wort 'Zustand'."
+            },
+            { 
+                regex: /(?=.*(wärme|prozess|transport|übertrag|abgeb|abgabe|fluss|fließt))/i, 
+                hint: "💡 Tipp 2: Was passiert beim 'Abkühlen'? Ist das ein Zustand oder ein physikalischer Prozess? Nutze Begriffe wie 'Wärmetransport', 'Prozess' oder 'Wärmeabgabe'."
+            },
+             { 
+                regex: /(?=.*(umgebung|luft|draußen|raum|atmosphäre|umwelt))/i, 
+                hint: "💡 Tipp 3: Wohin fließt die Energie? Wer gibt hier an wen ab? Nenne auch den Empfänger (z. B. Umgebung oder Luft)."
+            }
+        ];
+
+        function validateText(inputId, rules) {
+            const inputElement = document.getElementById(inputId);
+            const feedbackElement = document.getElementById(`feedback${inputId.replace('text', '')}`);
+            const text = inputElement.value;
+            let attempts = parseInt(inputElement.getAttribute('data-attempts')) + 1;
+            inputElement.setAttribute('data-attempts', attempts);
+
+            if(text.trim().length < 10) {
+                showFeedback(inputElement, feedbackElement, "Bitte schreibe einen vollständigen physikalischen Satz.", "error");
+                return;
+            }
+
+            let allPassed = true;
+            let missingHint = "";
+
+            for(let rule of rules) {
+                if(!rule.regex.test(text)) {
+                    allPassed = false;
+                    missingHint = rule.hint;
+                    break; // Stop at first failed rule to give sequential hints
+                }
+            }
+
+            if(allPassed) {
+                showFeedback(inputElement, feedbackElement, "✅ Hervorragend! Du hast alle wichtigen physikalischen Konzepte genannt.", "success");
+                triggerConfetti();
+            } else {
+                showFeedback(inputElement, feedbackElement, missingHint, "error");
+                
+                // Show solution button if struggling
+                if(attempts >= 2 && text.length > 20) {
+                    document.getElementById(`solBtn${inputId.replace('text', '')}`).classList.remove('hidden');
+                }
+            }
+        }
+
+        function showFeedback(inputEl, feedbackEl, msg, type) {
+            feedbackEl.innerHTML = msg;
+            inputEl.classList.remove('border-red-500', 'border-green-500', 'ring-red-500', 'ring-green-500', 'error-shake');
+            
+            if(type === 'error') {
+                inputEl.classList.add('border-red-500', 'ring-red-500');
+                // trigger reflow for animation
+                void inputEl.offsetWidth;
+                inputEl.classList.add('error-shake');
+                feedbackEl.classList.remove('text-green-600');
+                feedbackEl.classList.add('text-red-600');
+            } else {
+                inputEl.classList.add('border-green-500', 'ring-green-500');
+                feedbackEl.classList.remove('text-red-600');
+                feedbackEl.classList.add('text-green-600');
+            }
+        }
+
+        function showSolution(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+
+        // ==========================================
+        // 4. Dropdowns (Aufgabe 2)
+        // ==========================================
+        const a2Data = [
+            { q: "Beim Bremsen nimmt die Temperatur der Bremsbeläge zu.", a: "W" },
+            { q: "Du lässt dich am Kletterseil ohne Handschuhe nach unten gleiten.", a: "W" },
+            { q: "Das Badewasser ist zu heiß; du lässt noch kaltes Wasser einlaufen.", a: "Q" },
+            { q: "Beim Bohren mit der Bohrmaschine wird der Bohrer sehr heiß.", a: "W" },
+            { q: "Der Kolben einer Luftpumpe wird schnell in die Pumpe gedrückt.", a: "W" },
+            { q: "Wasser wird mit einem Wasserkocher erhitzt.", a: "Q" },
+            { q: "Getränke werden im Kühlschrank abgekühlt.", a: "Q" },
+            { q: "Eine Kugel Knetmasse schlägt auf dem Boden auf.", a: "W" },
+            { q: "In einem Solarkollektor erwärmt die Sonnenstrahlung Brauchwasser.", a: "Q" },
+            { q: "Eiswürfel schmelzen im Getränkeglas.", a: "Q" }
+        ];
+
+        function renderTableA2() {
+            const tbody = document.getElementById('tableA2');
+            a2Data.forEach((item, index) => {
+                const tr = document.createElement('tr');
+                tr.className = index % 2 === 0 ? "bg-white" : "bg-slate-50";
+                tr.innerHTML = `
+                    <td class="p-3 border-b border-slate-200">${item.q}</td>
+                    <td class="p-3 border-b border-slate-200 text-center">
+                        <select id="a2_sel_${index}" class="p-2 border rounded border-slate-300 focus:ring-2 focus:ring-indigo-500 bg-white">
+                            <option value="-">---</option>
+                            <option value="W">Arbeit (W)</option>
+                            <option value="Q">Wärme (Q)</option>
+                        </select>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+        renderTableA2();
+
+        function checkTableA2() {
+            let correctCount = 0;
+            a2Data.forEach((item, index) => {
+                const sel = document.getElementById(`a2_sel_${index}`);
+                sel.classList.remove('bg-red-100', 'bg-green-100', 'border-red-500', 'border-green-500');
+                
+                if(sel.value === item.a) {
+                    sel.classList.add('bg-green-100', 'border-green-500');
+                    correctCount++;
+                } else if(sel.value !== "-") {
+                    sel.classList.add('bg-red-100', 'border-red-500');
+                }
+            });
+
+            const fb = document.getElementById('tableFeedback');
+            fb.classList.remove('hidden');
+            if(correctCount === a2Data.length) {
+                fb.innerHTML = "✅ Perfekt! Alle Zuordnungen sind korrekt.";
+                fb.className = "mt-3 text-center font-bold text-lg text-green-600 block";
+                triggerConfetti();
+            } else {
+                fb.innerHTML = `Du hast ${correctCount} von ${a2Data.length} richtig. Korrigiere die roten Felder.`;
+                fb.className = "mt-3 text-center font-bold text-lg text-red-500 block error-shake";
+            }
+        }
+
+
+        // ==========================================
+        // 5. Gamification Trainer
+        // ==========================================
+        const trainerQuestions = [
+            { text: "Die Herdplatte hat eine Temperatur von 200°C.", type: "T" },
+            { text: "Ein Heizkörper gibt Energie an die kältere Raumluft ab.", type: "Q" },
+            { text: "Reiben der Hände aneinander im Winter.", type: "W" },
+            { text: "Das Teewasser hat 100°C erreicht.", type: "T" },
+            { text: "Ein Meteorit verglüht beim Eintritt in die Atmosphäre durch Reibung.", type: "W" },
+            { text: "Ein Eiswürfel kühlt das Cola-Getränk.", type: "Q" },
+            { text: "Der dunkle Asphalt strahlt in der Nacht Energie ab.", type: "Q" },
+            { text: "Das Gas in der Flasche hat eine hohe innere Energie.", type: "T" },
+            { text: "Ein Gas wird mit einem Kolben stark zusammengepresst.", type: "W" },
+            { text: "Die Sonne scheint auf die Solarzelle auf dem Dach.", type: "Q" },
+            { text: "Ein Fahrradventil wird beim kräftigen Aufpumpen warm.", type: "W" },
+            { text: "Die heiße Teetasse wärmt deine kalten Hände.", type: "Q" },
+            { text: "Das Außenthermometer zeigt exakt -5°C an.", type: "T" },
+            { text: "Ein Nagel wird durch das Einschlagen in die Wand heiß.", type: "W" },
+            { text: "Ein Tauchsieder erhitzt das kalte Badewasser.", type: "Q" },
+            { text: "Das viele Wasser im Schwimmbecken besitzt viel innere Energie.", type: "T" },
+            { text: "Biegen einer dicken Büroklammer hin und her, bis sie heiß wird.", type: "W" },
+            { text: "Ein glühendes Stück Metall wird in kaltem Wasser abgeschreckt.", type: "Q" },
+            { text: "Der glühende Draht einer Lampe besitzt eine sehr hohe innere Energie.", type: "T" },
+            { text: "Ein Kühlpack liegt unberührt im Eisfach bei -18°C.", type: "T" }
+        ];
+
+        let currentTrainerObj = null;
+        let score = 0;
+        let streak = 0;
+        let recentQuestions = []; // Speichert die zuletzt gestellten Fragen
+
+        function nextTrainer() {
+            let randIdx;
+            // Suche solange eine zufällige Zahl, bis sie NICHT in den letzten Fragen vorkam
+            do {
+                randIdx = Math.floor(Math.random() * trainerQuestions.length);
+            } while (recentQuestions.includes(randIdx));
+
+            // Füge die neue Frage dem Speicher hinzu
+            recentQuestions.push(randIdx);
+
+            // Merke dir immer nur die letzten 8 Fragen, damit der Speicher nicht vollläuft
+            if (recentQuestions.length > 8) {
+                recentQuestions.shift(); 
+            }
+
+            currentTrainerObj = trainerQuestions[randIdx];
+            document.getElementById('trainerStatement').innerText = `"${currentTrainerObj.text}"`;
+        }
+
+        function answerTrainer(ans) {
+            if(!currentTrainerObj) return;
+
+            if(ans === currentTrainerObj.type) {
+                score += 10;
+                streak++;
+                updateTrainerStats();
+                document.getElementById('trainerStatement').classList.add('text-green-300');
+                setTimeout(() => {
+                    document.getElementById('trainerStatement').classList.remove('text-green-300');
+                    nextTrainer();
+                }, 300);
+
+                if(streak > 0 && streak % 5 === 0) {
+                    triggerConfetti();
+                }
+            } else {
+                streak = 0;
+                updateTrainerStats();
+                const textEl = document.getElementById('trainerStatement');
+                textEl.classList.add('text-red-400', 'error-shake');
+                setTimeout(() => {
+                    textEl.classList.remove('text-red-400', 'error-shake');
+                }, 400);
+            }
+        }
+
+        function updateTrainerStats() {
+            document.getElementById('trainerScore').innerText = score;
+            document.getElementById('trainerStreak').innerText = streak;
+        }
+
+        // Init Trainer
+        nextTrainer();
+
+
+        // ==========================================
+        // 6. Heftaufgabe (Gestuftes Hilfesystem)
+        // ==========================================
+        const a3Tasks = [
+            {
+                id: 'a',
+                text: "a) Ein kalter Eiswürfel kann keine Energie in Form von Wärme abgeben.",
+                hints: [
+                    "Tipp 1: Überlege, ob es Gegenstände gibt, die noch kälter sind als ein Eiswürfel (z.B. flüssiger Stickstoff oder ein kälterer Eisklotz).",
+                    "Tipp 2: Unter welcher Bedingung fließt Wärme? (Immer von ... nach ...)"
+                ],
+                sol: "Wenn der Eiswürfel in Kontakt zu einem kälteren Eisklotz gebracht wird, dann wird aufgrund der Temperaturdifferenz Energie vom Eiswürfel zum Eisklotz übertragen, d. h. es fließt Wärme. Von alleine fließt Wärme stets vom Körper mit höherer Temperatur zum Körper mit niedrigerer Temperatur."
+            },
+            {
+                id: 'b',
+                text: "b) Max schließt das Fenster, damit die Wärme drinnen bleibt.",
+                hints: [
+                    "Tipp 1: Ist Wärme ein Gegenstand, den man einsperren kann?",
+                    "Tipp 2: Wärme ist eine Prozessgröße (Transport). Was befindet sich stattdessen im Zimmer? (Zustandsgröße)"
+                ],
+                sol: "Die Wärme ist nicht im Zimmer vorhanden und kann daher nicht <i>drinnen bleiben</i>. Man könnte aber sagen, dass bei geschlossenem Fenster nur wenig Wärme aufgrund der Temperaturdifferenz zwischen Innen- und Außenraum nach außen fließt."
+            },
+            {
+                id: 'c',
+                text: "c) Wenn das Fenster im Winter offensteht, kommt es kalt herein.",
+                hints: [
+                    "Tipp 1: Gibt es die physikalische Größe 'Kälte' überhaupt?",
+                    "Tipp 2: Ein Körper kühlt ab, weil er etwas abgibt, nicht weil er 'Kälte' aufnimmt."
+                ],
+                sol: "<i>Kalt</i> meint in der Alltagssprache das Gegenteil von <i>warm</i>. <i>Kälte</i> ist aber keine physikalische Größe; sie kann daher nicht fließen (bzw. <i>hereinkommen</i>). Ein Körper kühlt ab, wenn er Wärme an seine Umgebung abgibt. Wenn das Fenster geschlossen wird, kann also weniger Wärme mit der warmen Innenluft zusammen nach außen fließen. Allerdings gelangt beim Öffnen des Fensters natürlich Luft mit einer geringeren Temperatur ins Zimmer."
+            },
+            {
+                id: 'd',
+                text: "d) Das ist heute wieder eine Wärme draußen!",
+                hints: [
+                    "Tipp 1: 'Wärme' ist hier umgangssprachlich gemeint. Welche physikalische Zustandsgröße ist gemeint, wenn es draußen 'heiß' ist?"
+                ],
+                sol: "Damit wird in der Alltagssprache ausgedrückt, dass die Außentemperatur hoch ist."
+            },
+            {
+                id: 'e',
+                text: "e) Der dunkle Straßenbelag wird tagsüber von der Sonne beschienen. Abends gibt er seine Wärme wieder ab.",
+                hints: [
+                    "Tipp 1: Was speichert die Straße tagsüber? (Zustandsgröße)",
+                    "Tipp 2: Was gibt die Straße abends an die kältere Umgebung ab? (Prozessgröße)"
+                ],
+                sol: "Der Straßenbelag nimmt durch die Sonneneinstrahlung Wärme auf, wodurch sich seine innere Energie erhöht. Im Gegensatz zur inneren Energie kann Wärme jedoch nicht gespeichert werden. Abends hat die Straße eine höhere Temperatur als die Umgebung, so dass aufgrund dieses Temperaturunterschieds Energie fließt: Die Straße gibt innere Energie in Form von Wärme an die Umgebung ab."
+            }
+        ];
+
+        function renderA3() {
+            const container = document.getElementById('a3-container');
+            a3Tasks.forEach(task => {
+                const taskDiv = document.createElement('div');
+                taskDiv.className = "bg-slate-50 p-4 border border-slate-200 rounded-lg";
+                
+                let hintsHtml = '';
+                task.hints.forEach((hint, idx) => {
+                    hintsHtml += `<button class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-1 rounded text-sm transition mr-2 mb-2" onclick="document.getElementById('hint_${task.id}_${idx}').classList.remove('hidden')">💡 Tipp ${idx+1}</button>`;
+                    hintsHtml += `<div id="hint_${task.id}_${idx}" class="hidden p-3 mt-2 mb-3 bg-blue-50 text-blue-900 border border-blue-200 rounded text-sm">${hint}</div>`;
+                });
+
+                taskDiv.innerHTML = `
+                    <p class="font-bold text-lg text-slate-800 mb-3">${task.text}</p>
+                    <div class="flex flex-wrap items-center">
+                        ${hintsHtml}
+                        <button class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-1.5 rounded-lg text-sm transition font-semibold shadow-sm mb-2 ml-auto" onclick="document.getElementById('sol_${task.id}').classList.remove('hidden')">Musterlösung einblenden</button>
+                    </div>
+                    <div id="sol_${task.id}" class="hidden mt-3 p-4 bg-green-50 text-green-900 border border-green-300 rounded font-serif">
+                        <span class="font-bold text-green-800">Musterlösung:</span><br>
+                        ${task.sol}
+                    </div>
+                `;
+                container.appendChild(taskDiv);
+            });
+        }
+        renderA3();
+
+        // ==========================================
+        // Helper: Confetti
+        // ==========================================
+        function triggerConfetti() {
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#1e3a8a', '#f59e0b', '#ef4444', '#10b981']
+            });
+        }
+
+    </script>
+</body>
+</html>

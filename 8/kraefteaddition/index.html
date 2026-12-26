@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kräfteaddition - Interaktive Lerneinheit</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- MathJax für Formeln -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            touch-action: pan-y; 
+            background-color: #f8fafc;
+        }
+        .canvas-container {
+            background-color: #ffffff;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 25px 25px;
+            background-position: center center;
+        }
+        canvas {
+            touch-action: none;
+            cursor: grab;
+        }
+        canvas:active {
+            cursor: grabbing;
+        }
+        
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; margin: 0; 
+        }
+        input[type=number] { -moz-appearance: textfield; }
+
+        /* Lückentext Styles */
+        .blank-drop {
+            display: inline-block;
+            min-width: 120px;
+            height: 28px;
+            border-bottom: 2px solid #94a3b8;
+            margin: 0 4px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            vertical-align: bottom;
+            font-weight: 600;
+        }
+        .blank-drop.filled {
+            border: 2px solid #6366f1;
+            border-radius: 4px;
+            background-color: #e0e7ff;
+            color: #3730a3;
+            padding: 0 8px;
+            height: auto;
+        }
+        .word-btn {
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s;
+        }
+        details > summary {
+            list-style: none;
+        }
+        details > summary::-webkit-details-marker {
+            display: none;
+        }
+
+        /* Modal Animation */
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-800 p-2 sm:p-4 md:p-8">
+
+<!-- 10-Aufgaben-Modal (Versteckt bis Score erreicht) -->
+<div id="success-modal" class="fixed inset-0 bg-slate-900/60 hidden flex-col justify-center items-center z-50 px-4 backdrop-blur-sm">
+    <div class="bg-white p-8 rounded-3xl shadow-2xl max-w-md text-center animate-pop border-4 border-indigo-500">
+        <div class="text-6xl mb-4">🏆</div>
+        <h3 class="text-3xl font-extrabold text-indigo-900 mb-2">Meisterhaft!</h3>
+        <p class="text-slate-700 mb-6 text-lg">Du hast 10 Aufgaben in Folge gelöst. Du hast das Prinzip der Kräfteaddition vollkommen verstanden!<br><br>Bist du bereit für die <strong>Übungen in deinem Heft</strong>?</p>
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+            <button onclick="closeModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-3 px-6 rounded-xl transition-colors">Weiter am PC</button>
+            <a href="#heft-section" onclick="closeModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-xl transition-colors shadow-lg shadow-indigo-600/30">Zum Physikheft</a>
+        </div>
+    </div>
+</div>
+
+<div class="max-w-6xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
+    
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-blue-700 to-indigo-800 p-6 md:p-8 text-white text-center shadow-inner">
+        <h1 class="text-3xl md:text-5xl font-extrabold mb-4 tracking-tight drop-shadow-md">Zeichnerische Kräfteaddition</h1>
+        <p class="text-blue-100 text-lg md:text-xl max-w-3xl mx-auto font-light">
+            Wenn mehrere Kräfte an einem Körper angreifen, können sie zu einer einzigen <strong>resultierenden Kraft</strong> \(\vec{F}_{res}\) zusammengefasst werden.
+        </p>
+    </div>
+
+    <!-- 1. Motivation (Reines SVG) -->
+    <div class="p-6 md:p-10 border-b border-slate-200 bg-slate-50">
+        <div class="flex flex-col lg:flex-row gap-8 items-center">
+            <div class="flex-1">
+                <h2 class="text-2xl font-bold text-slate-800 mb-4 flex items-center gap-3">
+                    <span class="bg-blue-100 p-2 rounded-full">⚓</span> Ein Praxisbeispiel
+                </h2>
+                <p class="text-slate-700 mb-4 leading-relaxed text-lg">
+                    Ein großes Containerschiff hat einen Motorschaden und muss in den Hafen gezogen werden. Zwei starke Schlepper-Boote ziehen über dicke Stahlseile am Schiff.
+                </p>
+                <p class="text-slate-700 leading-relaxed text-lg">
+                    Schlepper 1 zieht mit der Kraft \(\vec{F}_1\) nach schräg oben. Schlepper 2 zieht mit \(\vec{F}_2\) nach schräg unten. Das Schiff bewegt sich nicht in Richtung eines einzelnen Schleppers, sondern in Richtung der gemeinsamen, <strong>resultierenden Kraft \(\vec{F}_{res}\)</strong>.
+                </p>
+            </div>
+            <div class="w-full lg:w-1/2 flex justify-center">
+                <svg viewBox="0 0 500 280" class="w-full max-w-lg h-auto bg-white rounded-xl shadow-md border border-slate-200">
+                    <defs>
+                        <marker id="arrB" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#2563eb"/></marker>
+                        <marker id="arrG" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#16a34a"/></marker>
+                        <marker id="arrR" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#dc2626"/></marker>
+                        <pattern id="water" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
+                            <path d="M0 20 Q 10 10 20 20 T 40 20" fill="none" stroke="#e0f2fe" stroke-width="2"/>
+                        </pattern>
+                    </defs>
+                    <rect width="500" height="280" fill="url(#water)" />
+                    <rect x="30" y="115" width="120" height="50" rx="10" fill="#64748b" stroke="#334155" stroke-width="3"/>
+                    <text x="90" y="145" font-size="16" text-anchor="middle" fill="white" font-weight="bold">Schiff</text>
+                    <line x1="150" y1="140" x2="260" y2="70" stroke="#94a3b8" stroke-width="3" stroke-dasharray="6"/>
+                    <line x1="150" y1="140" x2="260" y2="210" stroke="#94a3b8" stroke-width="3" stroke-dasharray="6"/>
+                    <polygon points="250 60, 280 70, 250 80" fill="#334155"/>
+                    <polygon points="250 200, 280 210, 250 220" fill="#334155"/>
+                    <line x1="265" y1="70" x2="385" y2="30" stroke="#2563eb" stroke-width="5" marker-end="url(#arrB)"/>
+                    <text x="330" y="35" font-size="18" fill="#2563eb" font-weight="bold" font-family="sans-serif">F₁</text>
+                    <line x1="265" y1="210" x2="385" y2="250" stroke="#16a34a" stroke-width="5" marker-end="url(#arrG)"/>
+                    <text x="330" y="260" font-size="18" fill="#16a34a" font-weight="bold" font-family="sans-serif">F₂</text>
+                    <line x1="150" y1="140" x2="390" y2="140" stroke="#dc2626" stroke-width="5" marker-end="url(#arrR)"/>
+                    <text x="250" y="125" font-size="18" fill="#dc2626" font-weight="bold" font-family="sans-serif">F_res</text>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Interaktive Haupt-Simulation -->
+    <div class="p-6 md:p-10 border-b border-slate-200">
+        <h2 class="text-2xl font-bold text-slate-800 mb-3 flex items-center gap-3">
+            <span class="bg-indigo-100 text-indigo-700 p-2 rounded-full">🔍</span> Erkunden: Das Kräfteparallelogramm
+        </h2>
+        <p class="text-slate-700 mb-6 text-lg">
+            Verändere die Kräfte \(F_1\) und \(F_2\), indem du ihre <strong>Pfeilspitzen ziehst</strong>. Das Programm zeichnet automatisch die Hilfslinien. Die Diagonale dieses Parallelogramms ist die resultierende Kraft \(F_{res}\).
+        </p>
+
+        <div class="flex justify-center w-full">
+            <div class="canvas-container relative shadow-lg rounded-xl border border-slate-300 overflow-hidden w-full max-w-[600px]">
+                <canvas id="simCanvas" width="600" height="400" class="w-full h-auto block"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Endlos-Trainer -->
+    <div class="p-6 md:p-10 bg-indigo-50/50 border-b border-slate-200">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+            <h2 class="text-2xl font-bold text-indigo-900 flex items-center gap-3">
+                <span class="bg-indigo-200 text-indigo-800 p-2 rounded-full">🏋️</span> Endlos-Trainer: Verschieben & Addieren
+            </h2>
+            <!-- Score Display -->
+            <div class="bg-amber-100 border border-amber-300 text-amber-800 font-bold px-5 py-2 rounded-full text-lg shadow-sm flex items-center gap-2">
+                ⭐ <span id="score-val">0</span> Punkte
+            </div>
+        </div>
+        
+        <p class="text-slate-700 text-lg leading-relaxed mb-4 max-w-4xl" id="task-instruction">
+            Lade die Aufgabe...
+        </p>
+
+        <details class="bg-white border border-indigo-200 rounded-lg p-3 mb-6 max-w-4xl cursor-pointer hover:bg-indigo-50 transition-colors">
+            <summary class="font-bold text-indigo-700 flex items-center gap-2 outline-none">
+                <span class="bg-indigo-100 rounded-full w-6 h-6 flex items-center justify-center text-sm">💡</span> Tipp zur Vorgehensweise anzeigen
+            </summary>
+            <div class="mt-3 text-slate-600 pl-8 leading-relaxed text-sm">
+                <strong>Regel zum Aneinanderhängen (Spitze an Anfang):</strong><br>
+                1. Hänge alle gegebenen Pfeile nacheinander an (den Anfang eines Pfeils exakt an die Spitze des vorherigen).<br>
+                2. Wenn \(F_{res}\) gesucht ist: Der orange Pfeil startet ganz am Anfang (Ursprung) und endet an der Spitze des allerletzten Pfeils.<br>
+                3. Wenn eine Teilkraft fehlt: Hänge den orangen Pfeil so in die Kette ein, dass die gesamte Kette exakt an der Spitze der roten Resultierenden endet!
+            </div>
+        </details>
+
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-8 items-start max-w-6xl mx-auto">
+            <!-- Linke Seite: Canvas -->
+            <div class="flex flex-col w-full items-center">
+                <div class="canvas-container relative shadow-lg rounded-xl border-2 border-indigo-300 overflow-hidden w-full max-w-[500px]">
+                    <canvas id="trainCanvas" width="500" height="500" class="w-full h-auto block"></canvas>
+                </div>
+            </div>
+
+            <!-- Rechte Seite: Controls & Feedback -->
+            <div class="flex flex-col gap-6 w-full max-w-[500px] mx-auto xl:mx-0">
+                <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200">
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <button onclick="checkAbstractTrainer()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 px-4 rounded-lg shadow-md transition-all active:scale-95 text-lg flex justify-center items-center gap-2">
+                            <span>✅</span> Zeichnung prüfen
+                        </button>
+                        <button onclick="newAbstractTask()" class="flex-1 bg-slate-600 hover:bg-slate-700 text-white font-bold py-4 px-4 rounded-lg shadow-md transition-all active:scale-95 text-lg">
+                            Neue Kräfte
+                        </button>
+                    </div>
+                </div>
+
+                <div id="abstract-feedback" class="bg-white p-6 rounded-xl border-2 border-dashed border-slate-300 min-h-[160px] text-slate-700 flex flex-col justify-center transition-colors text-lg">
+                    Bearbeite die Aufgabe im Koordinatensystem und klicke dann auf "Zeichnung prüfen"!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Übungen fürs Heft (Maßstabstraining) -->
+    <div id="heft-section" class="p-6 md:p-10 bg-white border-b border-slate-200 scroll-mt-10">
+        <h2 class="text-2xl font-bold text-slate-800 mb-4 flex items-center gap-3">
+            <span class="bg-slate-100 p-2 rounded-full border border-slate-300">📝</span> Übungen für dein Heft
+        </h2>
+        
+        <p class="text-slate-700 text-lg mb-8 max-w-4xl">
+            Zeichne die folgenden Situationen maßstabsgetreu in dein Heft. Miss danach die resultierende Kraft und trage deinen berechneten Wert hier ein.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-6xl mx-auto">
+            <!-- Aufgabe 1 -->
+            <div class="bg-slate-50 border border-slate-200 p-6 rounded-xl shadow-sm flex flex-col justify-between">
+                <div>
+                    <h3 class="font-bold text-xl text-blue-800 mb-2">Aufgabe 1: Hunde am Tau</h3>
+                    <p class="text-slate-700 mb-4">Hund 1 zieht mit <strong>40 N waagrecht nach rechts</strong>. Hund 2 zieht mit <strong>30 N senkrecht nach oben (90° Winkel)</strong>.</p>
+                    <div class="bg-blue-100 text-blue-800 font-semibold px-3 py-2 rounded inline-block mb-4">Maßstab: \(1 \text{ cm} \mathrel{\widehat{=}} 10 \text{ N}\)</div>
+                    <details class="bg-white border border-slate-300 rounded p-3 mb-6 cursor-pointer text-sm">
+                        <summary class="font-bold text-slate-600 outline-none">💡 Tipp anzeigen</summary>
+                        <p class="mt-2 text-slate-600">Zeichne den ersten Pfeil (4 cm lang) nach rechts. Lege an dessen Spitze exakt einen 90° Winkel an und zeichne den zweiten Pfeil (3 cm lang) nach oben. Verbinde Start und Ende!</p>
+                    </details>
+                </div>
+                <div class="bg-white p-4 rounded border border-slate-200 flex items-center gap-3 mt-4">
+                    <label class="font-bold text-slate-700">Resultierende Kraft:</label>
+                    <input type="number" id="in-heft-1" class="w-24 p-2 border-2 border-slate-300 rounded text-center font-mono focus:border-blue-500 outline-none" placeholder="0">
+                    <span class="font-bold text-slate-600">N</span>
+                    <button onclick="checkHeftTask(1)" class="ml-auto bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded font-bold transition-all active:scale-95">Prüfen</button>
+                </div>
+                <div id="fb-heft-1" class="mt-2 text-sm font-semibold hidden"></div>
+            </div>
+
+            <!-- Aufgabe 2 -->
+            <div class="bg-slate-50 border border-slate-200 p-6 rounded-xl shadow-sm flex flex-col justify-between">
+                <div>
+                    <h3 class="font-bold text-xl text-blue-800 mb-2">Aufgabe 2: Schlittenfahrt</h3>
+                    <p class="text-slate-700 mb-4">Kind A zieht mit <strong>50 N (45° nach oben rechts)</strong>. Kind B zieht mit <strong>50 N (45° nach unten rechts)</strong>.</p>
+                    
+                    <div class="bg-blue-100 border border-blue-300 p-3 rounded mb-4">
+                        <label class="font-bold text-blue-900 block mb-1">1. Wähle einen Maßstab:</label>
+                        <div class="flex items-center gap-2 text-sm font-bold text-blue-900">
+                            1 cm \(\mathrel{\widehat{=}}\) <input type="number" id="t2-scale" class="w-16 p-1 text-center border border-white rounded shadow-inner outline-none"> N
+                            <button onclick="checkScale(2)" class="bg-blue-600 text-white px-3 py-1 rounded">Prüfen</button>
+                        </div>
+                        <div id="t2-scale-fb" class="text-sm mt-2 hidden"></div>
+                    </div>
+
+                    <details class="bg-white border border-slate-300 rounded p-3 mb-6 cursor-pointer text-sm">
+                        <summary class="font-bold text-slate-600 outline-none">💡 Tipp anzeigen</summary>
+                        <p class="mt-2 text-slate-600">Zeichne eine dünne waagrechte Hilfslinie. Trage von dort 45° nach oben ab. Hänge an die Spitze den zweiten Pfeil: Dieser geht im 45° Winkel zur Waagrechten nach unten.</p>
+                    </details>
+                </div>
+                
+                <div id="t2-result-box" class="bg-white p-4 rounded border border-slate-200 flex items-center gap-3 mt-4 hidden">
+                    <label class="font-bold text-slate-700">Dein Ergebnis:</label>
+                    <input type="number" id="in-heft-2" class="w-24 p-2 border-2 border-slate-300 rounded text-center font-mono focus:border-blue-500 outline-none" placeholder="0">
+                    <span class="font-bold text-slate-600">N</span>
+                    <button onclick="checkHeftTask(2)" class="ml-auto bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded font-bold transition-all active:scale-95">Prüfen</button>
+                </div>
+                <div id="fb-heft-2" class="mt-2 text-sm font-semibold hidden"></div>
+            </div>
+
+            <!-- Aufgabe 3 (Dynamischer Maßstab) -->
+            <div class="bg-slate-50 border border-slate-200 p-6 rounded-xl shadow-sm md:col-span-2 flex flex-col justify-between">
+                <div>
+                    <h3 class="font-bold text-xl text-blue-800 mb-2 flex items-center gap-2">Aufgabe 3: Schiffe im Kanal <span class="bg-amber-100 text-amber-800 text-xs px-2 py-1 rounded uppercase tracking-wide">Schwer</span></h3>
+                    <p class="text-slate-700 mb-4">Ein Frachtschiff wird von zwei Schleppern gezogen. Schlepper 1 zieht exakt geradeaus mit <strong>100 N</strong>. Schlepper 2 muss einem Hindernis ausweichen und zieht mit <strong>80 N in einem engen Winkel von 20°</strong> zur Fahrtrichtung.</p>
+                    
+                    <!-- Maßstab Schritt 1 -->
+                    <div class="bg-blue-100 border border-blue-300 p-4 rounded-lg mb-4">
+                        <label class="font-bold text-blue-900 block mb-2 text-lg">1. Finde einen passenden Maßstab!</label>
+                        <div class="flex items-center gap-2 text-blue-900 font-bold">
+                            <span>1 cm \(\mathrel{\widehat{=}}\)</span>
+                            <input type="number" id="t3-scale" class="w-20 p-2 text-center border-2 border-white rounded shadow-inner outline-none focus:border-blue-500" placeholder="?">
+                            <span>N</span>
+                            <button onclick="checkScale(3)" class="ml-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded transition-all active:scale-95">Prüfen</button>
+                        </div>
+                        <div id="t3-scale-fb" class="text-sm mt-3 font-semibold hidden"></div>
+                    </div>
+
+                    <!-- Maßstab Schritt 2 (Rechnen) -->
+                    <div id="t3-conv-box" class="bg-indigo-50 border border-indigo-300 p-4 rounded-lg mb-4 hidden">
+                        <label id="t3-conv-title" class="font-bold text-indigo-900 block mb-3 text-lg">2. Rechne die Längen aus:</label>
+                        <div class="space-y-3 text-indigo-900 font-bold">
+                            <div class="flex items-center gap-2">
+                                100 N Pfeil \(\rightarrow\)
+                                <input type="number" id="t3-l1" step="0.1" class="w-20 p-1 text-center border-2 border-white rounded shadow-inner outline-none focus:border-indigo-500"> cm
+                            </div>
+                            <div class="flex items-center gap-2">
+                                80 N Pfeil \(\rightarrow\)
+                                <input type="number" id="t3-l2" step="0.1" class="w-20 p-1 text-center border-2 border-white rounded shadow-inner outline-none focus:border-indigo-500"> cm
+                            </div>
+                            <button onclick="checkConversion3()" class="mt-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded transition-all active:scale-95">Längen prüfen</button>
+                        </div>
+                        <div id="t3-conv-fb" class="text-sm mt-3 font-semibold hidden"></div>
+                    </div>
+
+                    <details class="bg-white border border-slate-300 rounded p-3 mb-6 cursor-pointer text-sm">
+                        <summary class="font-bold text-slate-600 outline-none">💡 Konstruktions-Tipp anzeigen</summary>
+                        <p class="mt-2 text-slate-600">1. Zeichne den ersten Vektor waagrecht in dein Heft.<br>2. Verlängere die Linie gedanklich dünn nach rechts.<br>3. Lege dein Geodreieck an die Spitze des Pfeils, trage einen Winkel von 20° zu dieser Linie ab und zeichne den zweiten Vektor.<br>4. Verbinde den Start von Pfeil 1 mit der Spitze von Pfeil 2.</p>
+                    </details>
+                </div>
+
+                <!-- Schritt 3: Ergebnis -->
+                <div id="t3-result-box" class="bg-white p-4 rounded border border-slate-200 flex items-center gap-3 mt-4 md:w-2/3 hidden">
+                    <label class="font-bold text-slate-700">Dein Ergebnis:</label>
+                    <input type="number" id="in-heft-3" class="w-24 p-2 border-2 border-slate-300 rounded text-center font-mono focus:border-blue-500 outline-none" placeholder="0">
+                    <span class="font-bold text-slate-600">N</span>
+                    <button onclick="checkHeftTask(3)" class="ml-auto bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded font-bold transition-all active:scale-95">Ergebnis prüfen</button>
+                </div>
+                <div id="fb-heft-3" class="mt-2 text-sm font-semibold hidden md:w-2/3"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Wissens-Check: Aussagen prüfen (Lückentext) -->
+    <div class="p-6 md:p-10 bg-indigo-50">
+        <h2 class="text-2xl font-bold text-indigo-900 mb-4 flex items-center gap-3">
+            <span class="bg-indigo-200 p-2 rounded-full border border-indigo-300">🧠</span> Wissens-Check: Aussagen bewerten
+        </h2>
+        
+        <p class="text-slate-700 text-lg mb-6 max-w-4xl">
+            Lies die Aussagen durch und fülle die Lücken! Klicke auf ein Wort im blauen Kasten und danach auf die passende Lücke. <strong>Tipp: Du kannst jedes Wort beliebig oft verwenden! Es sind auch Fallen (falsche Wörter) dabei.</strong>
+        </p>
+
+        <!-- Dynamischer Wort Pool -->
+        <div class="bg-white p-5 rounded-xl border-2 border-indigo-200 shadow-inner mb-8 flex flex-wrap gap-3 justify-center" id="word-pool">
+            <!-- Wird per JS gefüllt -->
+        </div>
+
+        <div class="grid grid-cols-1 gap-6 max-w-5xl mx-auto">
+            <!-- Aussage 1 -->
+            <div class="bg-white border-l-4 border-indigo-500 p-6 rounded shadow-sm">
+                <h3 class="font-bold text-xl text-slate-800 mb-2">1. "Der Betrag der resultierenden Kraft ist immer genau so groß wie die Zahlenwerte der Einzelkräfte zusammen (z.B. 30N + 40N = 70N)."</h3>
+                <p class="text-lg leading-loose text-slate-700">Diese Behauptung ist <span class="blank-drop text-transparent bg-slate-100" data-expected="falsch" onclick="handleBlankClick(this)">__________</span>. Kräfte wirken auch in eine bestimmte <span class="blank-drop text-transparent bg-slate-100" data-expected="Richtung" onclick="handleBlankClick(this)">__________</span>. Nur wenn beide in exakt die gleiche Richtung ziehen, darf man die Zahlenwerte <span class="blank-drop text-transparent bg-slate-100" data-expected="addieren" onclick="handleBlankClick(this)">__________</span>.</p>
+            </div>
+
+            <!-- Aussage 2 -->
+            <div class="bg-white border-l-4 border-indigo-500 p-6 rounded shadow-sm">
+                <h3 class="font-bold text-xl text-slate-800 mb-2">2. "Die resultierende Gesamtkraft kann sogar kleiner sein, als jede der Einzelkräfte."</h3>
+                <p class="text-lg leading-loose text-slate-700">Das ist <span class="blank-drop text-transparent bg-slate-100" data-expected="richtig" onclick="handleBlankClick(this)">__________</span>! Wenn zwei Kräfte fast in <span class="blank-drop text-transparent bg-slate-100" data-expected="entgegengesetzte" onclick="handleBlankClick(this)">__________</span> Richtungen ziehen, heben sie sich teilweise auf. Die resultierende Kraft ist dann <span class="blank-drop text-transparent bg-slate-100" data-expected="kleiner" onclick="handleBlankClick(this)">__________</span>.</p>
+            </div>
+
+            <!-- Aussage 3 -->
+            <div class="bg-white border-l-4 border-indigo-500 p-6 rounded shadow-sm">
+                <h3 class="font-bold text-xl text-slate-800 mb-2">3. Ziehen in die gleiche Richtung</h3>
+                <p class="text-lg leading-loose text-slate-700">Wenn zwei gleich große Kräfte in die exakt <span class="blank-drop text-transparent bg-slate-100" data-expected="gleiche" onclick="handleBlankClick(this)">__________</span> Richtung ziehen, dann <span class="blank-drop text-transparent bg-slate-100" data-expected="verdoppelt" onclick="handleBlankClick(this)">__________</span> sich die Gesamtkraft.</p>
+            </div>
+
+            <!-- Aussage 4 (Länge/Richtung flexibel) -->
+            <div class="bg-white border-l-4 border-indigo-500 p-6 rounded shadow-sm">
+                <h3 class="font-bold text-xl text-slate-800 mb-2">4. Die Regeln beim Zeichnen</h3>
+                <p class="text-lg leading-loose text-slate-700">Kraftpfeile kann man im Koordinatensystem beliebig verschieben, solange sich ihre <span id="q4-1" class="blank-drop text-transparent bg-slate-100" data-expected="Länge" onclick="handleBlankClick(this)">__________</span> und ihre <span id="q4-2" class="blank-drop text-transparent bg-slate-100" data-expected="Richtung" onclick="handleBlankClick(this)">__________</span> dabei absolut nicht ändern.</p>
+            </div>
+
+            <!-- Aussage 5 -->
+            <div class="bg-white border-l-4 border-indigo-500 p-6 rounded shadow-sm">
+                <h3 class="font-bold text-xl text-slate-800 mb-2">5. Die geschlossene Kette</h3>
+                <p class="text-lg leading-loose text-slate-700">Wenn mehrere Kräfte an einem Punkt ziehen und die aneinandergehängten Kraftpfeile eine geschlossene Kette bilden (Anfang und Ende fallen zusammen), ist die resultierende Kraft <span class="blank-drop text-transparent bg-slate-100" data-expected="null" onclick="handleBlankClick(this)">__________</span>. Ein ruhender Körper bewegt sich dann <span class="blank-drop text-transparent bg-slate-100" data-expected="nicht" onclick="handleBlankClick(this)">__________</span>.</p>
+            </div>
+
+            <!-- Aussage 6 -->
+            <div class="bg-white border-l-4 border-indigo-500 p-6 rounded shadow-sm">
+                <h3 class="font-bold text-xl text-slate-800 mb-2">6. Parallelogramm vs. Kette</h3>
+                <p class="text-lg leading-loose text-slate-700">Die Diagonale im Parallelogramm zeigt immer die <span class="blank-drop text-transparent bg-slate-100" data-expected="resultierende" onclick="handleBlankClick(this)">__________</span> Kraft. Man kann sie genauso gut durch einfaches Aneinanderhängen (Spitze an <span class="blank-drop text-transparent bg-slate-100" data-expected="Anfang" onclick="handleBlankClick(this)">__________</span>) herausfinden.</p>
+            </div>
+
+            <!-- Aussage 7 -->
+            <div class="bg-white border-l-4 border-indigo-500 p-6 rounded shadow-sm">
+                <h3 class="font-bold text-xl text-slate-800 mb-2">7. Kräfte, die sich aufheben</h3>
+                <p class="text-lg leading-loose text-slate-700">Zieht man mit 50 N nach links und 50 N nach rechts, heben sich die Kräfte gegenseitig auf. Das nennt man in der Physik ein <span class="blank-drop text-transparent bg-slate-100" data-expected="Kräftegleichgewicht" onclick="handleBlankClick(this)">__________</span>.</p>
+            </div>
+            
+            <button onclick="checkClozeText()" class="mt-4 w-full sm:w-auto mx-auto bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 px-10 rounded-lg shadow-md transition-all active:scale-95 text-lg">
+                Antworten überprüfen
+            </button>
+            <div id="cloze-feedback" class="text-center font-bold text-xl mt-2 hidden"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // ALLGEMEINE HILFSFUNKTIONEN
+    // ==========================================
+    const CELL_SIZE = 25; 
+
+    function getMousePos(canvas, evt) {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        let clientX = evt.clientX; let clientY = evt.clientY;
+        if (evt.touches && evt.touches.length > 0) {
+            clientX = evt.touches[0].clientX; clientY = evt.touches[0].clientY;
+        }
+        return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
+    }
+
+    function dist(p1, p2) { return Math.sqrt(Math.pow(p1.x - p2.x, 2) + Math.pow(p1.y - p2.y, 2)); }
+
+    function distToSegment(p, v, w) {
+        let l2 = Math.pow(v.x - w.x, 2) + Math.pow(v.y - w.y, 2);
+        if (l2 === 0) return dist(p, v);
+        let t = ((p.x - v.x) * (w.x - v.x) + (p.y - v.y) * (w.y - v.y)) / l2;
+        t = Math.max(0, Math.min(1, t));
+        let proj = { x: v.x + t * (w.x - v.x), y: v.y + t * (w.y - v.y) };
+        return dist(p, proj);
+    }
+
+    function gridToPx(gx, gy, w, h) { return { x: w/2 + gx * CELL_SIZE, y: h/2 - gy * CELL_SIZE }; }
+    function pxToGrid(px, py, w, h) { return { x: (px - w/2) / CELL_SIZE, y: (h/2 - py) / CELL_SIZE }; }
+
+    function drawGridAxes(ctx, w, h) {
+        ctx.beginPath(); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+        ctx.moveTo(w/2, 0); ctx.lineTo(w/2, h);
+        ctx.moveTo(0, h/2); ctx.lineTo(w, h/2); ctx.stroke();
+    }
+
+    function drawArrow(ctx, startPx, endPx, color, lineWidth=3, label="", isDashed=false) {
+        const headlen = 14; 
+        const dx = endPx.x - startPx.x; const dy = endPx.y - startPx.y;
+        const angle = Math.atan2(dy, dx); const len = Math.sqrt(dx*dx + dy*dy);
+        
+        ctx.beginPath();
+        ctx.moveTo(startPx.x, startPx.y); ctx.lineTo(endPx.x, endPx.y);
+        ctx.strokeStyle = color; ctx.lineWidth = lineWidth;
+        if(isDashed) ctx.setLineDash([8, 8]);
+        ctx.stroke(); ctx.setLineDash([]);
+        
+        ctx.beginPath();
+        ctx.moveTo(endPx.x, endPx.y);
+        ctx.lineTo(endPx.x - headlen * Math.cos(angle - Math.PI / 7), endPx.y - headlen * Math.sin(angle - Math.PI / 7));
+        ctx.lineTo(endPx.x - headlen * Math.cos(angle + Math.PI / 7), endPx.y - headlen * Math.sin(angle + Math.PI / 7));
+        ctx.lineTo(endPx.x, endPx.y);
+        ctx.fillStyle = color; ctx.fill();
+
+        if (label && len > 0) {
+            let mx = startPx.x + dx * 0.5; let my = startPx.y + dy * 0.5;
+            let nx = -dy / len * 20; let ny = dx / len * 20;
+            ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+            ctx.strokeText(label, mx + nx, my + ny);
+            ctx.fillStyle = color; ctx.fillText(label, mx + nx, my + ny);
+        }
+    }
+
+    function drawHandle(ctx, p, color) {
+        ctx.beginPath(); ctx.arc(p.x, p.y, 8, 0, 2 * Math.PI);
+        ctx.fillStyle = 'white'; ctx.fill();
+        ctx.lineWidth = 3; ctx.strokeStyle = color; ctx.stroke();
+    }
+    
+    function drawCross(ctx, p, color) {
+        ctx.beginPath();
+        ctx.moveTo(p.x - 7, p.y - 7); ctx.lineTo(p.x + 7, p.y + 7);
+        ctx.moveTo(p.x - 7, p.y + 7); ctx.lineTo(p.x + 7, p.y - 7);
+        ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.stroke();
+    }
+
+    // ==========================================
+    // LOGIK 1: SIMULATIONSCAnvas (Erkunden)
+    // ==========================================
+    const simCanvas = document.getElementById('simCanvas');
+    const simCtx = simCanvas.getContext('2d');
+    
+    let simF1 = { sx: 0, sy: 0, ex: 5, ey: 2 }; 
+    let simF2 = { sx: 0, sy: 0, ex: 2, ey: -4 };
+    let simDragObj = null; 
+
+    function drawSim() {
+        simCtx.clearRect(0, 0, simCanvas.width, simCanvas.height);
+        drawGridAxes(simCtx, simCanvas.width, simCanvas.height);
+        
+        let p1s = gridToPx(simF1.sx, simF1.sy, simCanvas.width, simCanvas.height);
+        let p1e = gridToPx(simF1.ex, simF1.ey, simCanvas.width, simCanvas.height);
+        let p2s = gridToPx(simF2.sx, simF2.sy, simCanvas.width, simCanvas.height);
+        let p2e = gridToPx(simF2.ex, simF2.ey, simCanvas.width, simCanvas.height);
+        
+        let resX = (simF1.ex - simF1.sx) + (simF2.ex - simF2.sx);
+        let resY = (simF1.ey - simF1.sy) + (simF2.ey - simF2.sy);
+        let resP = gridToPx(resX, resY, simCanvas.width, simCanvas.height);
+        let origin = gridToPx(0, 0, simCanvas.width, simCanvas.height);
+
+        if (simF1.sx === 0 && simF1.sy === 0 && simF2.sx === 0 && simF2.sy === 0) {
+            simCtx.beginPath(); simCtx.setLineDash([6, 6]);
+            simCtx.moveTo(p1e.x, p1e.y); simCtx.lineTo(resP.x, resP.y);
+            simCtx.moveTo(p2e.x, p2e.y); simCtx.lineTo(resP.x, resP.y);
+            simCtx.strokeStyle = '#cbd5e1'; simCtx.lineWidth = 2; simCtx.stroke(); simCtx.setLineDash([]);
+        }
+
+        drawArrow(simCtx, origin, resP, '#ef4444', 4, 'F_res');
+        drawArrow(simCtx, p1s, p1e, '#3b82f6', 3, 'F₁'); 
+        drawArrow(simCtx, p2s, p2e, '#22c55e', 3, 'F₂'); 
+
+        drawHandle(simCtx, p1e, '#1d4ed8'); drawHandle(simCtx, p2e, '#15803d');
+    }
+
+    function handleSimDown(e) {
+        let pos = getMousePos(simCanvas, e);
+        let p1e = gridToPx(simF1.ex, simF1.ey, simCanvas.width, simCanvas.height);
+        let p2e = gridToPx(simF2.ex, simF2.ey, simCanvas.width, simCanvas.height);
+        
+        if (dist(pos, p1e) < 20) { simDragObj = { id: 'F1_tip' }; e.preventDefault(); } 
+        else if (dist(pos, p2e) < 20) { simDragObj = { id: 'F2_tip' }; e.preventDefault(); }
+    }
+
+    function handleSimMove(e) {
+        if (!simDragObj) return;
+        e.preventDefault();
+        let pos = getMousePos(simCanvas, e);
+        let gridPos = pxToGrid(pos.x, pos.y, simCanvas.width, simCanvas.height);
+        if (simDragObj.id === 'F1_tip') { simF1.ex = gridPos.x; simF1.ey = gridPos.y; } 
+        else if (simDragObj.id === 'F2_tip') { simF2.ex = gridPos.x; simF2.ey = gridPos.y; }
+        drawSim();
+    }
+
+    function handleSimUp() {
+        if (simDragObj) {
+            if (simDragObj.id === 'F1_tip') { simF1.ex = Math.round(simF1.ex); simF1.ey = Math.round(simF1.ey); } 
+            else if (simDragObj.id === 'F2_tip') { simF2.ex = Math.round(simF2.ex); simF2.ey = Math.round(simF2.ey); }
+            simDragObj = null; drawSim();
+        }
+    }
+
+    simCanvas.addEventListener('mousedown', handleSimDown); simCanvas.addEventListener('mousemove', handleSimMove); window.addEventListener('mouseup', handleSimUp);
+    simCanvas.addEventListener('touchstart', handleSimDown, {passive: false}); simCanvas.addEventListener('touchmove', handleSimMove, {passive: false}); window.addEventListener('touchend', handleSimUp);
+
+
+    // ==========================================
+    // LOGIK 2: ENDLOS-TRAINER (Score + Modi)
+    // ==========================================
+    const trainCanvas = document.getElementById('trainCanvas');
+    const trainCtx = trainCanvas.getContext('2d');
+    const FORCE_COLORS = ['#3b82f6', '#22c55e', '#a855f7', '#06b6d4']; 
+    const SUBSCRIPTS = ['₁', '₂', '₃', '₄'];
+    
+    let tForces = []; 
+    let tStaticRes = null; 
+    let tUser = { id: 'user', sx: -8, sy: 8, ex: -5, ey: 8 }; 
+    let trainDragObj = null;
+    
+    let tMode = 'find_res'; 
+    let currentScore = 0;
+    let solvedCount = 0;
+    let taskAlreadySolved = false;
+    let hasShownModal = false;
+
+    function newAbstractTask() {
+        taskAlreadySolved = false;
+        tMode = Math.random() < 0.5 ? 'find_res' : 'find_missing';
+        let numForces = Math.floor(Math.random() * 2) + 2; 
+        
+        let valid = false;
+        while (!valid) {
+            tForces = [];
+            let resX = 0, resY = 0;
+            for (let i = 0; i < numForces; i++) {
+                let fx, fy;
+                do {
+                    fx = Math.floor(Math.random() * 9) - 4; 
+                    fy = Math.floor(Math.random() * 9) - 4;
+                } while (fx === 0 && fy === 0);
+                
+                tForces.push({ id: `f${i}`, label: `F${SUBSCRIPTS[i]}`, color: FORCE_COLORS[i], sx: 0, sy: 0, ex: fx, ey: fy });
+                resX += fx; resY += fy;
+            }
+            if (Math.abs(resX) <= 8 && Math.abs(resY) <= 8 && (resX !== 0 || resY !== 0)) valid = true;
+        }
+
+        if (tMode === 'find_res') {
+            tStaticRes = null;
+            document.getElementById('task-instruction').innerHTML = "Alle Teilkräfte sind gegeben. Finde durch Aneinanderhängen die <strong>resultierende Kraft</strong> \(\\vec{F}_{res}\) (oranger Pfeil).";
+        } else {
+            let missingF = tForces.pop(); 
+            let trueResX = tForces.reduce((s, f) => s + f.ex, 0) + missingF.ex;
+            let trueResY = tForces.reduce((s, f) => s + f.ey, 0) + missingF.ey;
+            tStaticRes = { sx: 0, sy: 0, ex: trueResX, ey: trueResY };
+            
+            document.getElementById('task-instruction').innerHTML = `Die resultierende Kraft \(\\vec{F}_{res}\) ist als <span class="text-red-600 font-bold">rot-gestrichelter Pfeil</span> vorgegeben. Hänge den orangen Pfeil so in die Kette ein, dass er die <strong>fehlende Kraft</strong> darstellt!`;
+        }
+
+        tUser = { id: 'user', sx: -9, sy: 9, ex: -7, ey: 9 };
+        
+        let fb = document.getElementById('abstract-feedback');
+        fb.className = "bg-white p-6 rounded-xl border-2 border-dashed border-slate-300 min-h-[160px] text-slate-700 flex flex-col justify-center transition-colors text-lg";
+        fb.innerHTML = "Bearbeite die Aufgabe im Koordinatensystem und klicke dann auf 'Zeichnung prüfen'!";
+        
+        MathJax.typesetPromise();
+        drawTrain();
+    }
+
+    function drawTrain() {
+        trainCtx.clearRect(0, 0, trainCanvas.width, trainCanvas.height);
+        drawGridAxes(trainCtx, trainCanvas.width, trainCanvas.height);
+        
+        tForces.forEach(f => {
+            let ps = gridToPx(f.sx, f.sy, trainCanvas.width, trainCanvas.height);
+            let pe = gridToPx(f.ex, f.ey, trainCanvas.width, trainCanvas.height);
+            drawArrow(trainCtx, ps, pe, f.color, 3, f.label);
+        });
+
+        if (tStaticRes) {
+            let ps = gridToPx(tStaticRes.sx, tStaticRes.sy, trainCanvas.width, trainCanvas.height);
+            let pe = gridToPx(tStaticRes.ex, tStaticRes.ey, trainCanvas.width, trainCanvas.height);
+            drawArrow(trainCtx, ps, pe, '#dc2626', 4, 'F_res', true); 
+        }
+
+        let rS = gridToPx(tUser.sx, tUser.sy, trainCanvas.width, trainCanvas.height);
+        let rE = gridToPx(tUser.ex, tUser.ey, trainCanvas.width, trainCanvas.height);
+        let label = tMode === 'find_res' ? 'F_res' : 'F_?';
+        drawArrow(trainCtx, rS, rE, '#f59e0b', 5, label); 
+        drawCross(trainCtx, rS, '#b45309');
+        drawHandle(trainCtx, rE, '#d97706');
+    }
+
+    function handleTrainDown(e) {
+        let pos = getMousePos(trainCanvas, e);
+        let pxRs = gridToPx(tUser.sx, tUser.sy, trainCanvas.width, trainCanvas.height);
+        let pxRe = gridToPx(tUser.ex, tUser.ey, trainCanvas.width, trainCanvas.height);
+        trainDragObj = null;
+
+        if (dist(pos, pxRs) < 20) { trainDragObj = { type: 'res_start' }; }
+        else if (dist(pos, pxRe) < 20) { trainDragObj = { type: 'res_end' }; }
+        else if (distToSegment(pos, pxRs, pxRe) < 15) {
+            let gPos = pxToGrid(pos.x, pos.y, trainCanvas.width, trainCanvas.height);
+            trainDragObj = { type: 'res_body', offS: {x: tUser.sx - gPos.x, y: tUser.sy - gPos.y}, dx: tUser.ex - tUser.sx, dy: tUser.ey - tUser.sy };
+        } else {
+            for (let i = tForces.length - 1; i >= 0; i--) {
+                let f = tForces[i];
+                let ps = gridToPx(f.sx, f.sy, trainCanvas.width, trainCanvas.height);
+                let pe = gridToPx(f.ex, f.ey, trainCanvas.width, trainCanvas.height);
+                if (distToSegment(pos, ps, pe) < 20) {
+                    let gPos = pxToGrid(pos.x, pos.y, trainCanvas.width, trainCanvas.height);
+                    trainDragObj = { type: 'force_body', index: i, offS: {x: f.sx - gPos.x, y: f.sy - gPos.y}, dx: f.ex - f.sx, dy: f.ey - f.sy };
+                    break;
+                }
+            }
+        }
+        if (trainDragObj) { e.preventDefault(); trainCanvas.style.cursor = 'grabbing'; }
+    }
+
+    function handleTrainMove(e) {
+        if (!trainDragObj) return;
+        e.preventDefault();
+        let pos = getMousePos(trainCanvas, e);
+        let gPos = pxToGrid(pos.x, pos.y, trainCanvas.width, trainCanvas.height);
+        
+        if (trainDragObj.type === 'res_start') { tUser.sx = gPos.x; tUser.sy = gPos.y; }
+        else if (trainDragObj.type === 'res_end') { tUser.ex = gPos.x; tUser.ey = gPos.y; }
+        else if (trainDragObj.type === 'res_body') {
+            tUser.sx = gPos.x + trainDragObj.offS.x; tUser.sy = gPos.y + trainDragObj.offS.y;
+            tUser.ex = tUser.sx + trainDragObj.dx; tUser.ey = tUser.sy + trainDragObj.dy;
+        } else if (trainDragObj.type === 'force_body') {
+            let f = tForces[trainDragObj.index];
+            f.sx = gPos.x + trainDragObj.offS.x; f.sy = gPos.y + trainDragObj.offS.y;
+            f.ex = f.sx + trainDragObj.dx; f.ey = f.sy + trainDragObj.dy;
+        }
+        drawTrain();
+    }
+
+    function handleTrainUp() {
+        if (trainDragObj) {
+            if (trainDragObj.type === 'force_body') {
+                let f = tForces[trainDragObj.index];
+                f.sx = Math.round(f.sx); f.sy = Math.round(f.sy);
+                f.ex = Math.round(f.ex); f.ey = Math.round(f.ey);
+            } else {
+                tUser.sx = Math.round(tUser.sx); tUser.sy = Math.round(tUser.sy);
+                tUser.ex = Math.round(tUser.ex); tUser.ey = Math.round(tUser.ey);
+            }
+            trainDragObj = null; trainCanvas.style.cursor = 'grab'; drawTrain();
+        }
+    }
+
+    trainCanvas.addEventListener('mousedown', handleTrainDown); trainCanvas.addEventListener('mousemove', handleTrainMove); window.addEventListener('mouseup', handleTrainUp);
+    trainCanvas.addEventListener('touchstart', handleTrainDown, {passive: false}); trainCanvas.addEventListener('touchmove', handleTrainMove, {passive: false}); window.addEventListener('touchend', handleTrainUp);
+
+    function checkChain(elements) {
+        let originElements = elements.filter(e => e.sx === 0 && e.sy === 0);
+        if (originElements.length === 0) return { valid: false, msg: "Es muss mindestens ein Kraftpfeil exakt im Ursprung (0|0) beginnen." };
+        if (originElements.length > 1 && elements.length > 1) return { valid: false, msg: "Es dürfen nicht mehrere Pfeile im Ursprung starten! Du musst sie zu einer Kette aneinanderhängen (Spitze an Anfang)." };
+
+        let currentTip = { x: originElements[0].ex, y: originElements[0].ey };
+        let usedIds = new Set([originElements[0].id]);
+
+        for (let i = 1; i < elements.length; i++) {
+            let next = elements.find(e => !usedIds.has(e.id) && e.sx === currentTip.x && e.sy === currentTip.y);
+            if (!next) return { valid: false, msg: "Die Pfeilkette ist unterbrochen. Lege den Anfang des nächsten Pfeils exakt an die Spitze des vorherigen." };
+            usedIds.add(next.id); currentTip = { x: next.ex, y: next.ey };
+        }
+        return { valid: true, finalTip: currentTip };
+    }
+
+    function checkAbstractTrainer() {
+        let fb = document.getElementById('abstract-feedback');
+        let isChainCorrect = false; let chainMsg = "";
+        let isResCorrect = false; let resMsg = "";
+
+        if (tMode === 'find_res') {
+            let chainStatus = checkChain(tForces);
+            isChainCorrect = chainStatus.valid;
+            chainMsg = chainStatus.msg;
+
+            if (isChainCorrect) {
+                if (tUser.sx === 0 && tUser.sy === 0 && tUser.ex === chainStatus.finalTip.x && tUser.ey === chainStatus.finalTip.y) {
+                    isResCorrect = true;
+                } else if (tUser.ex - tUser.sx === chainStatus.finalTip.x && tUser.ey - tUser.sy === chainStatus.finalTip.y) {
+                    resMsg = "Richtung und Länge deines orangen Pfeils stimmen, aber er muss vom Ursprung (0|0) ausgehen!";
+                } else {
+                    resMsg = "Der orange Pfeil muss vom allerersten Startpunkt zur allerletzten Pfeilspitze zeigen.";
+                }
+            } else {
+                resMsg = "Bilde zuerst eine korrekte Kette, bevor die resultierende Kraft beurteilt werden kann.";
+            }
+        } else {
+            let allElements = [...tForces, tUser];
+            let chainStatus = checkChain(allElements);
+            isChainCorrect = chainStatus.valid;
+            chainMsg = chainStatus.msg;
+
+            if (isChainCorrect) {
+                if (chainStatus.finalTip.x === tStaticRes.ex && chainStatus.finalTip.y === tStaticRes.ey) {
+                    isResCorrect = true;
+                } else {
+                    resMsg = "Deine Kette ist lückenlos, aber sie endet nicht exakt an der Spitze der roten resultierenden Kraft!";
+                }
+            } else {
+                resMsg = "Der orange Pfeil muss so in die Kette eingefügt werden, dass es keine Lücken gibt.";
+            }
+        }
+
+        let html = "<ul class='list-disc pl-5 space-y-2 mt-2'>";
+        html += `<li class='${isChainCorrect ? 'text-emerald-700' : 'text-rose-600'} font-bold'>Aneinanderhängen: ${isChainCorrect ? 'Perfekte Kette!' : chainMsg}</li>`;
+        html += `<li class='${isResCorrect ? 'text-emerald-700' : 'text-rose-600'} font-bold'>Ergebnis: ${isResCorrect ? 'Vollkommen richtig!' : resMsg}</li></ul>`;
+
+        if (isChainCorrect && isResCorrect) {
+            fb.className = "bg-emerald-50 p-6 rounded-xl border-2 border-emerald-400 text-emerald-900 shadow-lg transition-colors text-lg";
+            fb.innerHTML = `<div class='text-2xl font-bold flex items-center gap-2'><span>🎉</span> Ausgezeichnet!</div>${html}`;
+            confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
+            
+            if (!taskAlreadySolved) {
+                taskAlreadySolved = true;
+                currentScore += 10;
+                solvedCount++;
+                document.getElementById('score-val').innerText = currentScore;
+                
+                let sDiv = document.getElementById('score-val').parentElement;
+                sDiv.classList.add('scale-110', 'bg-amber-200');
+                setTimeout(() => sDiv.classList.remove('scale-110', 'bg-amber-200'), 300);
+
+                if (solvedCount === 10 && !hasShownModal) {
+                    showModal();
+                    hasShownModal = true;
+                }
+            }
+        } else {
+            fb.className = "bg-rose-50 p-6 rounded-xl border-2 border-rose-300 text-rose-900 shadow-md transition-colors text-lg";
+            fb.innerHTML = `<div class='text-xl font-bold flex items-center gap-2'><span>🚧</span> Da fehlt noch was:</div>${html}`;
+        }
+    }
+
+    function showModal() {
+        document.getElementById('success-modal').classList.remove('hidden');
+        document.getElementById('success-modal').classList.add('flex');
+        confetti({ particleCount: 300, spread: 120, origin: { y: 0.4 } });
+    }
+    function closeModal() {
+        document.getElementById('success-modal').classList.add('hidden');
+        document.getElementById('success-modal').classList.remove('flex');
+    }
+
+    // ==========================================
+    // LOGIK 3: HEFT-AUFGABEN & MASSSTÄBE 
+    // ==========================================
+    let currentScale3 = 20;
+
+    function checkScale(taskId) {
+        let scaleVal = parseFloat(document.getElementById(`t${taskId}-scale`).value);
+        let fb = document.getElementById(`t${taskId}-scale-fb`);
+        fb.classList.remove('hidden', 'text-rose-600', 'text-emerald-600', 'text-amber-600');
+
+        if (isNaN(scaleVal) || scaleVal <= 0) {
+            fb.textContent = "Bitte eine gültige Zahl eingeben.";
+            fb.classList.add('text-amber-600');
+            return;
+        }
+
+        if (taskId === 2) {
+            if (scaleVal === 10 || scaleVal === 20 || scaleVal === 25 || scaleVal === 50) {
+                fb.innerHTML = `✅ Guter Maßstab! Zeichne nun die Pfeile in dein Heft.`;
+                fb.classList.add('text-emerald-600');
+                document.getElementById('t2-result-box').classList.remove('hidden');
+            } else if (scaleVal < 10) {
+                fb.innerHTML = `❌ Dieser Maßstab ist sehr klein (Pfeile > 5 cm). Nimm besser 10 N oder 20 N pro cm.`;
+                fb.classList.add('text-rose-600');
+            } else {
+                fb.innerHTML = `❌ Bei diesem Maßstab werden die Pfeile winzig. Nimm besser 10 N, 20 N oder 25 N pro cm.`;
+                fb.classList.add('text-rose-600');
+            }
+        } 
+        else if (taskId === 3) {
+            if (scaleVal === 10) {
+                fb.innerHTML = `❌ 1 cm = 10 N ist hier ungünstig. Der 100 N Pfeil wäre 10 cm, der 80 N Pfeil 8 cm lang. Das sprengt fast dein Heft!`;
+                fb.classList.add('text-rose-600');
+            } else if (scaleVal === 20 || scaleVal === 25) {
+                fb.innerHTML = `✅ Perfekt! Ein Maßstab von 1 cm ≙ ${scaleVal} N passt optimal ins Heft.`;
+                fb.classList.add('text-emerald-600');
+                currentScale3 = scaleVal;
+                document.getElementById('t3-conv-title').innerHTML = `2. Rechne die Längen aus (für \(1 \\text{ cm} \\mathrel{\\widehat{=}} ${scaleVal} \\text{ N}\)):`;
+                MathJax.typesetPromise([document.getElementById('t3-conv-title')]);
+                document.getElementById('t3-conv-box').classList.remove('hidden');
+            } else if (scaleVal < 20) {
+                fb.innerHTML = `❌ Die Zeichnung wird zu groß fürs Heft. Wähle einen Maßstab, bei dem 1 cm mehr Newton entspricht (z.B. 20 N).`;
+                fb.classList.add('text-rose-600');
+            } else {
+                fb.innerHTML = `❌ Die Pfeile werden etwas klein, aber es geht. Ein Maßstab von 20 N pro cm wäre optimaler.`;
+                fb.classList.add('text-amber-600');
+                currentScale3 = scaleVal;
+                document.getElementById('t3-conv-title').innerHTML = `2. Rechne die Längen aus (für \(1 \\text{ cm} \\mathrel{\\widehat{=}} ${scaleVal} \\text{ N}\)):`;
+                MathJax.typesetPromise([document.getElementById('t3-conv-title')]);
+                document.getElementById('t3-conv-box').classList.remove('hidden');
+            }
+        }
+    }
+
+    function checkConversion3() {
+        let l1 = parseFloat(document.getElementById('t3-l1').value);
+        let l2 = parseFloat(document.getElementById('t3-l2').value);
+        let fb = document.getElementById('t3-conv-fb');
+        fb.classList.remove('hidden', 'text-rose-600', 'text-emerald-600');
+
+        let expL1 = 100 / currentScale3;
+        let expL2 = 80 / currentScale3;
+
+        // Toleranz bei Kommazahlen (zB bei 25 N -> 4 und 3.2)
+        if (Math.abs(l1 - expL1) < 0.1 && Math.abs(l2 - expL2) < 0.1) {
+            fb.innerHTML = `✅ Richtig gerechnet! Zeichne jetzt die Pfeile (${expL1} cm und ${expL2} cm) mit 20° Winkel ins Heft.`;
+            fb.classList.add('text-emerald-600');
+            document.getElementById('t3-result-box').classList.remove('hidden');
+        } else {
+            fb.innerHTML = `❌ Rechenfehler. Teile die Kraft (N) durch deinen Maßstab (${currentScale3} N/cm).`;
+            fb.classList.add('text-rose-600');
+        }
+    }
+
+    const HEFT_TASKS = {
+        1: { exp: 50, tol: 2, sum: 70 }, 
+        2: { exp: 71, tol: 3, sum: 100 }, 
+        3: { exp: 177, tol: 5, sum: 180 } 
+    };
+
+    function checkHeftTask(id) {
+        let inputEl = document.getElementById(`in-heft-${id}`);
+        let fbEl = document.getElementById(`fb-heft-${id}`);
+        let val = parseFloat(inputEl.value);
+        
+        fbEl.classList.remove('hidden', 'text-emerald-600', 'text-rose-600', 'text-amber-600');
+        if (isNaN(val)) {
+            fbEl.textContent = "Bitte gib eine Zahl ein!";
+            fbEl.classList.add('text-amber-600');
+            return;
+        }
+
+        let task = HEFT_TASKS[id];
+        if (Math.abs(val - task.sum) <= 1) {
+            fbEl.textContent = "Achtung: Du hast die Zahlen einfach addiert. Zeichne es im Heft und miss nach!";
+            fbEl.classList.add('text-rose-600');
+            inputEl.classList.add('border-rose-500', 'bg-rose-50');
+            return;
+        }
+
+        if (Math.abs(val - task.exp) <= task.tol) {
+            fbEl.innerHTML = `✅ Stark! Dein Wert <strong>${val} N</strong> ist korrekt (Erwartet: ca. ${task.exp} N).`;
+            fbEl.classList.add('text-emerald-600');
+            inputEl.classList.remove('border-rose-500', 'bg-rose-50');
+            inputEl.classList.add('border-emerald-500', 'bg-emerald-50');
+            confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 }, colors: ['#10b981'] });
+        } else {
+            fbEl.innerHTML = `❌ Das stimmt leider noch nicht (Toleranz: ±${task.tol} N). Hast du den Maßstab beachtet und ordentlich gemessen?`;
+            fbEl.classList.add('text-rose-600');
+            inputEl.classList.remove('border-emerald-500', 'bg-emerald-50');
+            inputEl.classList.add('border-rose-500', 'bg-rose-50');
+        }
+    }
+
+
+    // ==========================================
+    // LOGIK 4: LÜCKENTEXT WISSENS-CHECK
+    // ==========================================
+    const EXPECTED_WORDS = ['falsch', 'Richtung', 'addieren', 'richtig', 'entgegengesetzte', 'kleiner', 'gleiche', 'verdoppelt', 'Länge', 'null', 'nicht', 'resultierende', 'Anfang', 'Kräftegleichgewicht'];
+    const DISTRACTORS = ['Geschwindigkeit', 'größer', 'Masse', 'Kraftmesser', 'Kreis', 'unendlich'];
+    
+    let activeWord = null;
+
+    function initCloze() {
+        let pool = document.getElementById('word-pool');
+        let allWords = [...new Set([...EXPECTED_WORDS, ...DISTRACTORS])];
+        allWords.sort(() => Math.random() - 0.5); 
+
+        allWords.forEach((word) => {
+            let btn = document.createElement('div');
+            btn.className = 'word-btn bg-indigo-600 text-white px-4 py-2 rounded-full font-bold shadow hover:bg-indigo-700 transition-transform active:scale-95';
+            btn.dataset.word = word;
+            btn.innerText = word;
+            btn.onclick = () => handleWordClick(btn);
+            pool.appendChild(btn);
+        });
+    }
+
+    function handleWordClick(btn) {
+        document.querySelectorAll('.word-btn').forEach(b => b.classList.remove('ring-4', 'ring-indigo-400', 'scale-110'));
+        activeWord = btn.dataset.word;
+        btn.classList.add('ring-4', 'ring-indigo-400', 'scale-110');
+    }
+
+    function handleBlankClick(blank) {
+        if (activeWord) {
+            blank.textContent = activeWord;
+            blank.dataset.currentWord = activeWord;
+            blank.classList.remove('text-transparent', 'bg-slate-100');
+            blank.classList.add('filled');
+            
+            document.querySelectorAll('.word-btn').forEach(b => b.classList.remove('ring-4', 'ring-indigo-400', 'scale-110'));
+            activeWord = null;
+        } 
+        else if (blank.dataset.currentWord) {
+            blank.textContent = '__________';
+            blank.dataset.currentWord = '';
+            blank.classList.remove('filled');
+            blank.classList.add('text-transparent', 'bg-slate-100');
+        }
+    }
+
+    function checkClozeText() {
+        // Sonderbehandlung für Frage 4 (Länge und Richtung sind vertauschbar)
+        let q4_1 = document.getElementById('q4-1');
+        let q4_2 = document.getElementById('q4-2');
+        if (q4_1 && q4_2 && q4_1.dataset.currentWord && q4_2.dataset.currentWord) {
+            let w1 = q4_1.dataset.currentWord;
+            let w2 = q4_2.dataset.currentWord;
+            if ((w1 === 'Länge' && w2 === 'Richtung') || (w1 === 'Richtung' && w2 === 'Länge')) {
+                q4_1.dataset.expected = w1;
+                q4_2.dataset.expected = w2;
+            } else {
+                // Zurücksetzen für korrekte Fehlermeldung
+                q4_1.dataset.expected = 'Länge';
+                q4_2.dataset.expected = 'Richtung';
+            }
+        }
+
+        let allBlanks = document.querySelectorAll('.blank-drop');
+        let allCorrect = true;
+        let filledCount = 0;
+
+        allBlanks.forEach(blank => {
+            if (blank.dataset.currentWord) filledCount++;
+            
+            if (blank.dataset.currentWord === blank.dataset.expected) {
+                blank.style.borderColor = '#10b981'; 
+                blank.style.backgroundColor = '#ecfdf5';
+                blank.style.color = '#047857';
+            } else {
+                allCorrect = false;
+                if (blank.dataset.currentWord) {
+                    blank.style.borderColor = '#ef4444'; 
+                    blank.style.backgroundColor = '#fef2f2';
+                    blank.style.color = '#b91c1c';
+                }
+            }
+        });
+
+        let fb = document.getElementById('cloze-feedback');
+        fb.classList.remove('hidden', 'text-emerald-600', 'text-rose-600', 'text-amber-600');
+
+        if (filledCount < allBlanks.length) {
+            fb.textContent = "Bitte fülle erst alle Lücken aus!";
+            fb.classList.add('text-amber-600');
+            return;
+        }
+
+        if (allCorrect) {
+            fb.innerHTML = "🎉 Alle Begründungen sind vollkommen richtig!";
+            fb.classList.add('text-emerald-600');
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.95 } });
+        } else {
+            fb.textContent = "Da sind noch Fehler drin (rot markiert). Klicke auf falsche Wörter in den Lücken, um sie zu leeren!";
+            fb.classList.add('text-rose-600');
+        }
+    }
+
+    window.addEventListener('resize', () => { drawSim(); drawTrain(); });
+    window.onload = () => { 
+        drawSim(); 
+        newAbstractTask(); 
+        initCloze();
+    };
+
+</script>
+</body>
+</html>

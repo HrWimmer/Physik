@@ -1,0 +1,2155 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wasser als Wärmespeicher - Physik 9. Klasse</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome für Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- MathJax für LaTeX-Formeln -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        .tab-btn.active {
+            border-color: #3b82f6;
+            color: #3b82f6;
+            background-color: #eff6ff;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white shadow-lg">
+        <div class="max-w-6xl mx-auto px-4 py-6 md:py-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <span class="bg-blue-500/30 text-blue-200 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">
+                        Physik Klasse 9 • Wärmelehre (Gymnasium Bayern)
+                    </span>
+                    <h1 class="text-3xl md:text-4xl font-extrabold mt-1 tracking-tight">Wasser als Wärmespeicher</h1>
+                    <p class="text-blue-100 mt-2 text-sm md:text-base max-w-2xl">
+                        Finde heraus, warum Wasser ein so genialer Energiespeicher ist, warum Plastikgeschirr nass aus der Spülmaschine kommt und was die „spezifische Wärmekapazität“ bedeutet.
+                    </p>
+                </div>
+                <div class="flex items-center gap-3 self-start md:self-center">
+                    <div class="p-3 bg-white/10 rounded-xl backdrop-blur-sm">
+                        <i class="fa-solid fa-temperature-half text-3xl text-orange-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="bg-white border-b border-slate-200 sticky top-0 z-10 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4">
+            <nav class="flex overflow-x-auto no-scrollbar gap-2 py-2" aria-label="Tabs">
+                <button onclick="switchTab('tab-grundlagen')" id="btn-tab-grundlagen" class="tab-btn active whitespace-nowrap px-4 py-2.5 text-sm font-medium border-b-2 border-transparent rounded-t-lg transition-all duration-200 hover:text-blue-600 flex items-center gap-2">
+                    <i class="fa-solid fa-book-open"></i> 1. Grundlagen & Infotext
+                </button>
+                <button onclick="switchTab('tab-aufgabe1')" id="btn-tab-aufgabe1" class="tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-medium border-b-2 border-transparent rounded-t-lg transition-all duration-200 hover:text-blue-600 flex items-center gap-2">
+                    <i class="fa-solid fa-solar-panel"></i> 2. Solarspeicher (A1)
+                </button>
+                <button onclick="switchTab('tab-aufgabe2')" id="btn-tab-aufgabe2" class="tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-medium border-b-2 border-transparent rounded-t-lg transition-all duration-200 hover:text-blue-600 flex items-center gap-2">
+                    <i class="fa-solid fa-sink"></i> 3. Spülmaschinen-Rätsel (A2)
+                </button>
+                <button onclick="switchTab('tab-aufgabe3')" id="btn-tab-aufgabe3" class="tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-medium border-b-2 border-transparent rounded-t-lg transition-all duration-200 hover:text-blue-600 flex items-center gap-2">
+                    <i class="fa-solid fa-chart-line"></i> 4. Wärmekapazität (A3)
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <main class="max-w-6xl mx-auto px-4 py-8 flex-grow w-full">
+
+        <!-- TAB 1: GRUNDLAGEN & INFOTEXT -->
+        <section id="tab-grundlagen" class="tab-content block space-y-8 animate-fadeIn">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Text Column -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-slate-100">
+                        <h2 class="text-2xl font-bold text-slate-900 mb-4 flex items-center gap-2 border-b pb-3 border-slate-100">
+                            <span class="text-blue-600"><i class="fa-solid fa-droplet"></i></span>
+                            Infotext: Wasser als Wärmespeicher
+                        </h2>
+                        
+                        <div class="prose prose-slate max-w-none text-slate-600 leading-relaxed space-y-4">
+                            <p>
+                                Die Energie der Sonne kann man auf zwei verschiedene Arten nutzen. 
+                                <strong class="text-slate-900">Photovoltaikanlagen</strong> wandeln die Energie der Sonne direkt in elektrische Energie (Strom) um. 
+                                Bei der <strong class="text-slate-900">Solarthermie</strong> wird die Energie der Sonne dagegen dazu verwendet, direkt Wasser zu erwärmen.
+                            </p>
+                            <p>
+                                Bei einem <strong class="text-blue-600">Sonnenkollektor</strong> auf dem Dach wird durch feine Röhren eine Flüssigkeit gepumpt, die durch die Energie der Sonne stark erhitzt wird. Diese heiße Flüssigkeit fließt in den Keller und erwärmt dort über einen Wärmetauscher einen großen <strong class="text-blue-600">Wasserspeicher</strong>. Das gespeicherte warme Wasser kann dann zum Baden, Duschen und Heizen im ganzen Haus genutzt werden.
+                            </p>
+                            <div class="bg-blue-50 border-l-4 border-blue-500 p-4 my-4 rounded-r-lg">
+                                <p class="text-sm text-blue-800 font-semibold mb-1">💡 Schon gewusst?</p>
+                                <p class="text-xs text-blue-700 leading-relaxed">
+                                    In manchen Häusern fasst dieser Wasserspeicher bis zu <strong>$20\,000 \text{ Liter}$</strong> Wasser. Dieser riesige Tank wird während der sonnenreichen Sommermonate extrem aufgeheizt. Im Winter entnimmt man dann Schritt für Schritt die gespeicherte Energie. Ein solcher Speicher kann bis zu <strong>$1200 \text{ kWh}$</strong> Wärmeenergie in den Winter retten!
+                                </p>
+                            </div>
+                            
+                            <h3 class="text-lg font-bold text-slate-900 pt-2">Wärmespeicherung im Alltag: Die Spülmaschine</h3>
+                            <p>
+                                Auch bei Haushaltsgeräten wird die Wärmespeicherung clever ausgenutzt. Moderne <strong class="text-slate-900">Geschirrspülmaschinen</strong> haben oft weder ein aktives Heizgebläse (einen „Föhn“) noch eine Heizspirale am Boden, um das Geschirr am Ende zu trocknen.
+                            </p>
+                            <p>
+                                Man nutzt stattdessen geschickt die <strong class="text-orange-600">gespeicherte Wärme</strong> der Teller und Tassen: Beim letzten Klarspülgang wird sehr heißes Wasser mit ca. <strong>$60^\circ\text{C}$</strong> verwendet. Dieses Wasser heizt das massive Geschirr stark auf. Nach dem Abpumpen verdunstet der hauchdünne Wasserfilm auf dem heißen Geschirr wie von selbst, da das Geschirr die Wärme lange hält.
+                            </p>
+                            <p class="bg-amber-50 border-l-4 border-amber-500 p-4 text-xs text-amber-800 rounded-r-lg">
+                                <strong>⚠️ Das Problem mit Plastik:</strong> Leichte Geschirrteile aus Plastik, die nur ein sehr geringes Gewicht (Masse) besitzen, kühlen im Vergleich zu schweren, dicken Keramiktellern extrem schnell ab. Sie können kaum Wärmeenergie speichern – deshalb verdunstet das restliche Wasser auf ihnen kaum und sie bleiben nass.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Sidebar -->
+                <div class="space-y-6">
+                    <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-md relative overflow-hidden">
+                        <div class="absolute -right-12 -bottom-12 w-40 h-40 bg-blue-600/30 rounded-full blur-3xl"></div>
+                        <div class="absolute -left-12 -top-12 w-40 h-40 bg-orange-600/20 rounded-full blur-3xl"></div>
+
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-2 text-orange-400">
+                            <i class="fa-solid fa-circle-info"></i> Kernkonzepte
+                        </h3>
+                        <p class="text-sm text-slate-300 mb-6">
+                            Klicke auf die Konzepte, um eine schnelle Vorschau und die physikalischen Hintergründe anzuzeigen!
+                        </p>
+                        <div class="space-y-3">
+                            <button onclick="showConcept('concept-solar')" class="w-full text-left p-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition duration-150 flex justify-between items-center group">
+                                <span class="text-sm font-semibold text-slate-200 group-hover:text-white"><i class="fa-solid fa-solar-panel text-orange-400 mr-2"></i> Solarthermie vs. PV</span>
+                                <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                            </button>
+                            <button onclick="showConcept('concept-speicher')" class="w-full text-left p-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition duration-150 flex justify-between items-center group">
+                                <span class="text-sm font-semibold text-slate-200 group-hover:text-white"><i class="fa-solid fa-droplet text-blue-400 mr-2"></i> Wärme speichern</span>
+                                <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                            </button>
+                            <button onclick="showConcept('concept-restwaerme')" class="w-full text-left p-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition duration-150 flex justify-between items-center group">
+                                <span class="text-sm font-semibold text-slate-200 group-hover:text-white"><i class="fa-solid fa-sink text-emerald-400 mr-2"></i> Das Trocknungs-Prinzip</span>
+                                <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                            </button>
+                        </div>
+
+                        <!-- Dynamic Display Box for Concepts -->
+                        <div id="concept-display-box" class="mt-6 p-4 rounded-xl bg-slate-800/80 border border-slate-700 text-xs text-slate-300 hidden"></div>
+                    </div>
+
+                    <!-- Task Quick Navigation -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+                        <h3 class="text-lg font-bold text-slate-900 mb-3">Deine Lern-Missionen</h3>
+                        <p class="text-xs text-slate-500 mb-4">Bearbeite die drei interaktiven Module nacheinander und trage die Ergebnisse anschließend in dein Heft ein.</p>
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer" onclick="switchTab('tab-aufgabe1')">
+                                <span class="w-7 h-7 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-xs">1</span>
+                                <div class="text-xs">
+                                    <p class="font-bold text-slate-800">Warmwasserspeicher erkunden</p>
+                                    <p class="text-slate-400">Kann Wasser 1200 kWh speichern?</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer" onclick="switchTab('tab-aufgabe2')">
+                                <span class="w-7 h-7 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center font-bold text-xs">2</span>
+                                <div class="text-xs">
+                                    <p class="font-bold text-slate-800">Spülmaschinen-Simulator</p>
+                                    <p class="text-slate-400">Keramik vs. Plastik & ECO-Modus</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer" onclick="switchTab('tab-aufgabe3')">
+                                <span class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs">3</span>
+                                <div class="text-xs">
+                                    <p class="font-bold text-slate-800">Die Wärmekapazität umschreiben</p>
+                                    <p class="text-slate-400">Der große Stoffvergleich</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: AUFGABE 1 (WARMWASSERSPEICHER) -->
+        <section id="tab-aufgabe1" class="tab-content hidden space-y-6 animate-fadeIn">
+            <div class="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-slate-100">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b pb-4 border-slate-100">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-blue-600">Mission 1</span>
+                        <h2 class="text-2xl font-bold text-slate-900 mt-0.5">Abschätzung des Solarspeichers</h2>
+                    </div>
+                    <div class="bg-blue-50 text-blue-800 text-xs px-3 py-1.5 rounded-lg font-medium border border-blue-100">
+                        Ziel: Verstehe qualitativ, wie viel Energie ein großer Wasserspeicher aufnehmen kann.
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-6">
+                    <!-- Left: Explanation -->
+                    <div class="lg:col-span-5 space-y-4 text-sm text-slate-600 leading-relaxed">
+                        <p>
+                            Wasser besitzt im Vergleich zu fast allen anderen alltäglichen Stoffen eine ganz besondere Eigenschaft: Es kann beim Erhitzen <strong>enorm viel Wärmeenergie aufnehmen</strong>, ohne dass seine Temperatur sofort extrem ansteigt.
+                        </p>
+                        <p>
+                            Genauso gibt es beim Abkühlen diese riesige Energiemenge nur sehr langsam wieder ab. Man sagt auch: Wasser hat eine sehr große Fähigkeit, Wärme zu speichern.
+                        </p>
+                        
+                        <!-- Mini Guided Task -->
+                        <div class="bg-blue-50/50 rounded-xl p-4 border border-blue-100/50 text-xs">
+                            <h4 class="font-bold text-blue-900 uppercase tracking-wider mb-2">Deine Aufgabe:</h4>
+                            <p class="text-slate-700 leading-relaxed">
+                                Nutze den interaktiven Rechner rechts. Stelle das Wasservolumen auf die im Text beschriebenen <strong>$20\,000 \text{ Liter}$</strong> ein. 
+                                <br><br>
+                                Finde durch vorsichtiges Verändern der Temperaturänderung heraus, um wie viel Grad Celsius sich das Wasser im Speicher abkühlen muss, damit die im Text erwähnte Energie von etwa <strong>$1200 \text{ kWh}$</strong> abgegeben wird.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Right: Calculator Widget (Formula-free for student view) -->
+                    <div class="lg:col-span-7 bg-slate-50 rounded-2xl p-6 border border-slate-200 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900 mb-6 flex items-center gap-2">
+                                <i class="fa-solid fa-calculator text-blue-600"></i> Interaktiver Solarspeicher-Erkundungstool
+                            </h3>
+
+                            <!-- Slider 1: Volume -->
+                            <div class="space-y-2 mb-6">
+                                <div class="flex justify-between items-center">
+                                    <label class="text-xs font-semibold text-slate-700">Wassermenge im Speicher:</label>
+                                    <span class="text-sm font-mono font-bold text-blue-600" id="val-volumen">10.000 Liter</span>
+                                </div>
+                                <input type="range" id="slider-volumen" min="1000" max="30000" step="500" value="10000" oninput="calculateStorageEnergy()" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
+                                <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+                                    <span>1.000 L</span>
+                                    <span>15.000 L</span>
+                                    <span>30.000 L</span>
+                                </div>
+                            </div>
+
+                            <!-- Slider 2: Temp Change -->
+                            <div class="space-y-2 mb-6">
+                                <div class="flex justify-between items-center">
+                                    <label class="text-xs font-semibold text-slate-700">Abkühlung des Wassers im Winter (Temperaturunterschied):</label>
+                                    <span class="text-sm font-mono font-bold text-orange-600" id="val-temp">50 °C</span>
+                                </div>
+                                <input type="range" id="slider-temp" min="5" max="90" step="1" value="50" oninput="calculateStorageEnergy()" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-orange-500">
+                                <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+                                    <span>5 °C (gering)</span>
+                                    <span>45 °C</span>
+                                    <span>90 °C (hoch)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Energy Output Display -->
+                        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+                            <div>
+                                <p class="text-[11px] uppercase tracking-wider text-slate-500 font-bold">Freigesetzte Wärmeenergie:</p>
+                                <div class="flex items-baseline gap-1.5 mt-1">
+                                    <span class="text-3xl font-mono font-black text-slate-900" id="calc-result-wh">580</span>
+                                    <span class="text-lg font-bold text-slate-600">kWh</span>
+                                </div>
+                            </div>
+                            <div id="target-status" class="px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Text-Based Student Answer Input Area -->
+                <div class="mt-8 pt-6 border-t border-slate-100 space-y-4">
+                    <h3 class="text-lg font-bold text-slate-900">Deine schriftliche Bearbeitung</h3>
+                    <p class="text-xs text-slate-600">
+                        <strong>Aufgabe 1:</strong> Beschreibe mithilfe des Textes und deiner Erkundungen mit dem Rechner, wie und warum Wasser als Wärmespeicher im Haus eingesetzt wird.
+                    </p>
+                    <textarea id="input-task1" rows="3" placeholder="Schreibe deine physikalische Begründung hier auf..." class="w-full p-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition duration-150"></textarea>
+                    
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="checkTask1()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs px-4 py-2.5 rounded-lg transition duration-150 flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-check"></i> Antwort prüfen
+                        </button>
+                        <button onclick="toggleHint('hint-task1')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs px-4 py-2.5 rounded-lg transition duration-150 flex items-center gap-1.5">
+                            <i class="fa-solid fa-lightbulb text-amber-500"></i> Musterlösung anzeigen
+                        </button>
+                    </div>
+
+                    <!-- Task 1 Hints/Solutions (Formula-free!) -->
+                    <div id="hint-task1" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-5 text-xs text-slate-700 leading-relaxed space-y-3">
+                        <p class="font-bold text-emerald-800 text-sm">✅ Musterlösung für dein Heft:</p>
+                        <p>
+                            <strong>Wie und warum Wasser als Wärmespeicher eingesetzt wird:</strong>
+                            <br>
+                            Wasser wird in Solaranlagen (Solarthermie) auf dem Dach durch die Sonne stark erwärmt. Über Rohre wird diese Wärme in einen großen, isolierten Wassertank im Keller geleitet. Dort wird das heiße Wasser gespeichert und bei Bedarf zum Duschen oder Heizen im ganzen Haus verteilt.
+                        </p>
+                        <p>
+                            Wasser eignet sich hervorragend als Wärmespeicher, weil es eine <strong>außergewöhnlich hohe Fähigkeit zur Wärmespeicherung</strong> besitzt. Es kann im Vergleich zu anderen Stoffen extrem viel Wärmeenergie aufnehmen, ohne übermäßig heiß zu werden. Beim Abkühlen gibt es diese enorme Energie wieder sehr langsam ab. 
+                        </p>
+                        <p>
+                            Unsere Erkundung mit dem Rechner zeigt: Kühlt sich ein sehr großer Speicher mit $20\,000 \text{ Litern}$ Wasser im Winter um etwa $52^\circ\text{C}$ ab, gibt er die enorme Menge von rund $1200 \text{ kWh}$ Heizenergie ab. Das reicht aus, um ein gut gedämmtes Haus über viele kalte Tage hinweg warmzuhalten.
+                        </p>
+                    </div>
+
+                    <!-- Heftübernahme-Kasten -->
+                    <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl mt-4 flex items-start gap-3">
+                        <span class="text-amber-600 text-lg"><i class="fa-solid fa-pen-to-square"></i></span>
+                        <div class="text-xs text-amber-950 space-y-1">
+                            <p class="font-bold">📝 WICHTIG: Übernahme in dein Heft!</p>
+                            <p>Sobald du deine eigene Antwort formuliert und mit der Musterlösung verglichen hast, schreibe die Überschrift <strong>„Wasser als Wärmespeicher“</strong> sowie die vollständige, korrigierte Antwort zu Aufgabe 1 sauber in dein Physikheft auf!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: AUFGABE 2 (SPÜLMASCHINEN-SIMULATION) -->
+        <section id="tab-aufgabe2" class="tab-content hidden space-y-6 animate-fadeIn">
+            <div class="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-slate-100">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b pb-4 border-slate-100">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-orange-600">Mission 2</span>
+                        <h2 class="text-2xl font-bold text-slate-900 mt-0.5">Das Spülmaschinen-Rätsel & ECO-Modus</h2>
+                    </div>
+                    <div class="bg-orange-50 text-orange-800 text-xs px-3 py-1.5 rounded-lg font-medium border border-orange-100">
+                        Warum bleibt Plastik nass und warum spart der ECO-Modus Energie?
+                    </div>
+                </div>
+
+                <!-- Simulation Playground -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-6">
+                    
+                    <!-- Left Control Panel -->
+                    <div class="lg:col-span-4 bg-slate-50 p-5 rounded-2xl border border-slate-200 flex flex-col justify-between space-y-4">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900 mb-3"><i class="fa-solid fa-sliders text-orange-600 mr-1.5"></i> Simulationsparameter</h3>
+                            <p class="text-[11px] text-slate-500 mb-4 leading-relaxed">
+                                Vergleiche einen dicken, schweren Keramikteller mit einem leichten Plastikbecher. Wähle die Temperatur des Klarspülgangs und starte den Abkühl- und Trocknungsprozess!
+                            </p>
+
+                            <!-- Mode Selector -->
+                            <div class="space-y-2 mb-4">
+                                <label class="text-xs font-semibold text-slate-700">Klarspül-Programm:</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button id="btn-mode-normal" onclick="setSpuelmodus('normal')" class="p-2 text-xs font-bold rounded-lg border-2 border-orange-500 bg-orange-50 text-orange-700 transition">
+                                        Standard ($60^\circ\text{C}$)
+                                    </button>
+                                    <button id="btn-mode-eco" onclick="setSpuelmodus('eco')" class="p-2 text-xs font-bold rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition">
+                                        ECO ($40^\circ\text{C}$)
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Spec parameters overview -->
+                            <div class="bg-white p-3 rounded-lg border border-slate-200 space-y-2 text-[10.5px] text-slate-600 leading-relaxed">
+                                <p class="font-bold text-[11px] text-slate-800 mb-1">Eigenschaften der Geschirrteile:</p>
+                                <div class="flex justify-between border-b pb-1">
+                                    <span>🍽️ Keramikteller:</span>
+                                    <span class="font-bold text-slate-950">Masse: $400\,\text{g}$ (schwer)</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>🥤 Plastikbecher:</span>
+                                    <span class="font-bold text-slate-950">Masse: $40\,\text{g}$ (sehr leicht)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="space-y-2 pt-2">
+                            <button id="btn-start-sim" onclick="startDishwasherSimulation()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs py-2.5 rounded-lg transition duration-150 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-play"></i> Trocknungsphase starten
+                            </button>
+                            <button onclick="resetDishwasherSimulation()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs py-2 rounded-lg transition duration-150 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-rotate-left"></i> Zurücksetzen
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right Visual Simulation Area -->
+                    <div class="lg:col-span-8 bg-slate-900 rounded-2xl p-6 text-white relative overflow-hidden flex flex-col justify-between min-h-[350px]">
+                        <!-- Title/Status -->
+                        <div class="flex justify-between items-center z-10">
+                            <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Echtzeit-Spülmaschinensimulator</span>
+                            <span id="sim-timer" class="text-xs font-mono bg-slate-800 px-2 py-1 rounded border border-slate-700 text-amber-400">Zeit: t = 0 min</span>
+                        </div>
+
+                        <!-- Main Screen showing plate and plastic cup -->
+                        <div class="grid grid-cols-2 gap-4 my-6">
+                            <!-- Ceramics Column -->
+                            <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700/50 flex flex-col items-center justify-center relative">
+                                <div class="text-[10px] text-slate-400 font-bold uppercase mb-2">Keramikteller</div>
+                                <!-- Visual Dish -->
+                                <div class="w-24 h-24 rounded-full border-4 border-slate-300 bg-slate-100 flex items-center justify-center relative transition-all duration-500 shadow-md" id="visual-keramik">
+                                    <i class="fa-solid fa-plate-wheat text-4xl text-slate-400"></i>
+                                    <!-- Heat Glow (Opacity based on temp) -->
+                                    <div id="glow-keramik" class="absolute inset-0 rounded-full bg-red-500 opacity-20 blur-md transition-all duration-300"></div>
+                                    <!-- Water Drops -->
+                                    <div id="drops-keramik" class="absolute inset-0 flex flex-wrap p-4 items-center justify-center gap-2 transition-all duration-500">
+                                        <div class="w-2 h-2 rounded-full bg-blue-400 opacity-80 animate-bounce"></div>
+                                        <div class="w-1.5 h-1.5 rounded-full bg-blue-400 opacity-80 animate-bounce delay-100"></div>
+                                        <div class="w-2.5 h-2.5 rounded-full bg-blue-400 opacity-80 animate-bounce delay-200"></div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 text-center space-y-1">
+                                    <p class="text-sm font-bold font-mono text-orange-400" id="temp-keramik">60.0°C</p>
+                                    <p class="text-[10px] text-slate-300" id="status-keramik">Klarspülgang...</p>
+                                </div>
+                            </div>
+
+                            <!-- Plastic Column -->
+                            <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700/50 flex flex-col items-center justify-center relative">
+                                <div class="text-[10px] text-slate-400 font-bold uppercase mb-2">Plastikbecher</div>
+                                <!-- Visual Cup -->
+                                <div class="w-24 h-24 rounded-lg border-4 border-blue-400 bg-blue-100/20 flex items-center justify-center relative transition-all duration-500 shadow-md" id="visual-plastik">
+                                    <i class="fa-solid fa-glass-water text-4xl text-blue-300"></i>
+                                    <!-- Heat Glow -->
+                                    <div id="glow-plastik" class="absolute inset-0 rounded-lg bg-red-500 opacity-20 blur-md transition-all duration-300"></div>
+                                    <!-- Water Drops -->
+                                    <div id="drops-plastik" class="absolute inset-0 flex flex-wrap p-4 items-center justify-center gap-2 transition-all duration-500">
+                                        <div class="w-2.5 h-2.5 rounded-full bg-blue-400 opacity-80 animate-bounce"></div>
+                                        <div class="w-2 h-2 rounded-full bg-blue-400 opacity-80 animate-bounce delay-75"></div>
+                                        <div class="w-2 h-2 rounded-full bg-blue-400 opacity-80 animate-bounce delay-150"></div>
+                                        <div class="w-1.5 h-1.5 rounded-full bg-blue-400 opacity-80 animate-bounce delay-300"></div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 text-center space-y-1">
+                                    <p class="text-sm font-bold font-mono text-blue-400" id="temp-plastik">60.0°C</p>
+                                    <p class="text-[10px] text-slate-300" id="status-plastik">Klarspülgang...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Real-time Thermal energy visualization Bar (Intuitive) -->
+                        <div class="bg-slate-800 p-3 rounded-xl border border-slate-700 space-y-1 text-xs">
+                            <div class="flex justify-between text-[10px] text-slate-400 font-bold uppercase">
+                                <span>Menge der gespeicherten Wärmeenergie</span>
+                            </div>
+                            <div class="space-y-2 mt-1.5">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-16 text-[10px] text-slate-400">Keramik:</span>
+                                    <div class="flex-grow bg-slate-700 h-2.5 rounded-full overflow-hidden">
+                                        <div id="bar-keramik" class="bg-orange-500 h-full w-full transition-all duration-300"></div>
+                                    </div>
+                                    <span id="energy-val-keramik" class="text-[10px] font-mono w-16 text-right">Sehr viel</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="w-16 text-[10px] text-slate-400">Plastik:</span>
+                                    <div class="flex-grow bg-slate-700 h-2.5 rounded-full overflow-hidden">
+                                        <div id="bar-plastik" class="bg-blue-400 h-full w-1/5 transition-all duration-300"></div>
+                                    </div>
+                                    <span id="energy-val-plastik" class="text-[10px] font-mono w-16 text-right">Sehr wenig</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Text Answers for Spülmaschine -->
+                <div class="mt-8 pt-6 border-t border-slate-100 space-y-6">
+                    <h3 class="text-lg font-bold text-slate-900">Deine Analyse der Spülmaschine</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
+                        <div class="space-y-2">
+                            <label class="font-bold text-slate-700 text-sm">Aufgabe 2a: Das Plastik-Rätsel</label>
+                            <p class="text-slate-500 leading-relaxed mb-1">Erkläre mithilfe des Textes und der Simulation, warum dicke Keramikteller nach dem Spülgang trocken sind, leichte Plastikbecher dagegen nass bleiben. (Beziehe dich auf die Masse und die gespeicherte Wärme!)</p>
+                            <textarea id="input-task2a" rows="4" placeholder="Schreibe deine physikalische Erklärung hier auf..." class="w-full p-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm"></textarea>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="font-bold text-slate-700 text-sm">Aufgabe 2b: Der ECO-Modus</label>
+                            <p class="text-slate-500 leading-relaxed mb-1">Im ECO-Modus wird das Geschirr beim letzten Spülgang nur auf $40^\circ\text{C}$ statt auf $60^\circ\text{C}$ erwärmt. Welche Vor- und Nachteile hat dieser Modus (z.B. Energieverbrauch vs. Trocknung)?</p>
+                            <textarea id="input-task2b" rows="4" placeholder="Schreibe deine Gedanken hier auf..." class="w-full p-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <button onclick="checkTask2()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs px-4 py-2.5 rounded-lg transition duration-150">
+                            Antworten prüfen
+                        </button>
+                        <button onclick="toggleHint('hint-task2-all')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs px-4 py-2.5 rounded-lg transition duration-150">
+                            Musterlösungen einblenden
+                        </button>
+                    </div>
+
+                    <!-- Task 2 Musterlösungen (Formula-free & without Gesamtwärmekapazität) -->
+                    <div id="hint-task2-all" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-5 text-xs text-slate-700 space-y-4 leading-relaxed">
+                        <div>
+                            <p class="font-bold text-emerald-800 text-sm">✅ Musterlösung zu 2a: Das Plastik-Rätsel</p>
+                            <p class="mt-1">
+                                Schwere Keramikteller haben eine etwa zehnmal so große Masse wie leichte Plastikbecher. Durch diese große Masse kann die Keramik beim heißen Klarspülgang bei $60^\circ\text{C}$ sehr viel mehr Wärmeenergie speichern. 
+                            </p>
+                            <p class="mt-1.5">
+                                Nach dem Abpumpen des Wassers reicht diese in der Keramik gespeicherte Wärme vollkommen aus, um den feinen Wasserfilm auf der Oberfläche komplett zu verdampfen. Der extrem leichte Plastikbecher hingegen besitzt zu wenig Masse und kann somit kaum Wärmeenergie speichern. Er kühlt innerhalb kürzester Zeit ab, bevor das Wasser verdunsten kann. Das Wasser bleibt als Tröpfchen auf dem Plastik zurück.
+                            </p>
+                        </div>
+                        <div class="border-t border-emerald-200/60 pt-3">
+                            <p class="font-bold text-emerald-800 text-sm">✅ Musterlösung zu 2b: Der ECO-Modus</p>
+                            <ul class="list-disc pl-4 mt-1 space-y-1.5">
+                                <li><strong>Vorteil:</strong> Durch die niedrigere Temperatur ($40^\circ\text{C}$ statt $60^\circ\text{C}$) muss das Wasser in der Spülmaschine weit weniger stark aufgeheizt werden. Da das Aufheizen des Wassers den größten Teil des elektrischen Stroms einer Spülmaschine verbraucht, spart der ECO-Modus enorme Mengen an elektrischer Energie und schont die Umwelt.</li>
+                                <li><strong>Nachteil:</strong> Weil das Geschirr am Ende nur auf $40^\circ\text{C}$ erwärmt ist, speichert es weit weniger Wärmeenergie. Der Trocknungsprozess dauert daher deutlich länger und das Geschirr (insbesondere Teller und Gläser) ist oft nicht ganz so trocken wie im Standard-Programm. Außerdem müssen die Programme länger laufen, damit die Spülmittel-Tabs auch bei niedrigeren Temperaturen Schmutz chemisch lösen können.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Heftübernahme-Kasten -->
+                    <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl mt-4 flex items-start gap-3">
+                        <span class="text-amber-600 text-lg"><i class="fa-solid fa-pen-to-square"></i></span>
+                        <div class="text-xs text-amber-950 space-y-1">
+                            <p class="font-bold">📝 WICHTIG: Übernahme in dein Heft!</p>
+                            <p>Übernimm die Überschrift <strong>„Das Spülmaschinen-Rätsel“</strong> sowie die fertigen, korrigierten Antworten zu Aufgabe 2a und 2b (Masse-Einfluss auf die Trocknung und Bewertung des ECO-Modus) in dein Physikheft!</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- TAB 4: AUFGABE 3 (SPEZIFISCHE WÄRMEKAPAZITÄT) -->
+        <section id="tab-aufgabe3" class="tab-content hidden space-y-6 animate-fadeIn">
+            <div class="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-slate-100">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b pb-4 border-slate-100">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Mission 3</span>
+                        <h2 class="text-2xl font-bold text-slate-900 mt-0.5">Begriffsentdecker: Spezifische Wärmekapazität $c$</h2>
+                    </div>
+                    <div class="bg-emerald-50 text-emerald-800 text-xs px-3 py-1.5 rounded-lg font-medium border border-emerald-100">
+                        Wie umschreibt man diese stoffspezifische Eigenschaft anschaulich?
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-6">
+                    <!-- Text and Concept Definition -->
+                    <div class="lg:col-span-5 space-y-4 text-sm text-slate-600 leading-relaxed">
+                        <p>
+                            Warum erwärmen sich manche Stoffe extrem schnell, während andere dafür sehr lange brauchen? Das liegt an einer besonderen Eigenschaft des jeweiligen Materials: der <strong>spezifischen Wärmekapazität $c$</strong>.
+                        </p>
+                        <p class="bg-emerald-50/50 p-4 rounded-xl border border-emerald-100 text-xs text-slate-700 leading-relaxed space-y-2">
+                            <strong>Was bedeutet das physikalisch?</strong>
+                            <br>
+                            Man kann sich die spezifische Wärmekapazität wie eine Art <strong>„Wärmeträgheit“</strong> eines Stoffes vorstellen:
+                            <br>
+                            • Ein Stoff mit <strong>hoher spezifischer Wärmekapazität</strong> (wie Wasser) hat eine große Wärmeträgheit. Er „wehrt sich“ stark gegen Temperaturänderungen. Er braucht sehr viel Energie, um warm zu werden, speichert diese dann aber auch extrem gut.
+                            <br>
+                            • Ein Stoff mit <strong>geringer spezifischer Wärmekapazität</strong> (wie Metalle) hat eine kleine Wärmeträgheit. Er lässt sich mit wenig Energie blitzschnell aufheizen, kühlt aber ebenso rasant wieder ab.
+                        </p>
+                        <div class="bg-slate-100 p-3 rounded-lg text-xs border border-slate-200">
+                            <span class="font-bold">Einfache Definition für dein Heft:</span>
+                            <p class="mt-1 italic">
+                                Die spezifische Wärmekapazität gibt an, wie viel Wärmeenergie man zuführen muss, um genau $1\text{ kg}$ eines bestimmten Stoffes um $1^\circ\text{C}$ (bzw. $1\text{ K}$) zu erwärmen.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Drag/Value Comparison Lab -->
+                    <div class="lg:col-span-7 bg-slate-50 p-5 rounded-2xl border border-slate-200 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900 mb-2 flex items-center gap-1.5">
+                                <i class="fa-solid fa-flask text-emerald-600"></i> Interaktives Labor: Der Stoffvergleich
+                            </h3>
+                            <p class="text-[11px] text-slate-500 mb-4 leading-relaxed">
+                                Stelle die <strong>Masse des Stoffes</strong> sowie die <strong>Leistung der Herdplatte</strong> ein. Schalte die Herdplatte ein und beobachte, wie schnell sich die unterschiedlichen Materialien erwärmen. Die Simulation läuft physikalisch exakt ab!
+                            </p>
+
+                            <!-- Substance Radio Selectors -->
+                            <div class="space-y-2 mb-4">
+                                <label class="text-xs font-bold text-slate-700">1. Wähle den Stoff:</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button id="btn-sub-water" onclick="selectSubstance('water')" class="p-2.5 text-xs font-bold rounded-lg border-2 border-emerald-600 bg-emerald-50 text-emerald-800 transition text-left flex justify-between items-center">
+                                        <span>💧 Wasser</span>
+                                        <span class="font-mono text-[9px] bg-emerald-100 px-1.5 py-0.5 rounded text-emerald-800">4182 J/(kg·K)</span>
+                                    </button>
+                                    <button id="btn-sub-oil" onclick="selectSubstance('oil')" class="p-2.5 text-xs font-bold rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition text-left flex justify-between items-center">
+                                        <span>🌻 Rapsöl</span>
+                                        <span class="font-mono text-[9px] bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">2000 J/(kg·K)</span>
+                                    </button>
+                                    <button id="btn-sub-ceramic" onclick="selectSubstance('ceramic')" class="p-2.5 text-xs font-bold rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition text-left flex justify-between items-center">
+                                        <span>🧱 Ton/Keramik</span>
+                                        <span class="font-mono text-[9px] bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">800 J/(kg·K)</span>
+                                    </button>
+                                    <button id="btn-sub-iron" onclick="selectSubstance('iron')" class="p-2.5 text-xs font-bold rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition text-left flex justify-between items-center">
+                                        <span>🍳 Eisen/Stahl</span>
+                                        <span class="font-mono text-[9px] bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">450 J/(kg·K)</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- SLIDER: MASS -->
+                            <div class="space-y-1 mb-3">
+                                <div class="flex justify-between items-center">
+                                    <label class="text-xs font-bold text-slate-700">2. Masse des Stoffes ($m$):</label>
+                                    <span class="text-xs font-mono font-bold text-emerald-600" id="val-sim-mass">1.0 kg</span>
+                                </div>
+                                <input type="range" id="slider-sim-mass" min="0.5" max="5.0" step="0.5" value="1.0" oninput="updateSimParams()" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600">
+                                <div class="flex justify-between text-[9px] text-slate-400 font-mono">
+                                    <span>0.5 kg</span>
+                                    <span>2.5 kg</span>
+                                    <span>5.0 kg</span>
+                                </div>
+                            </div>
+
+                            <!-- SLIDER: HEATING POWER -->
+                            <div class="space-y-1 mb-4">
+                                <div class="flex justify-between items-center">
+                                    <label class="text-xs font-bold text-slate-700">3. Leistung der Herdplatte ($P$):</label>
+                                    <span class="text-xs font-mono font-bold text-red-500" id="val-sim-power">2000 Watt</span>
+                                </div>
+                                <input type="range" id="slider-sim-power" min="500" max="3000" step="100" value="2000" oninput="updateSimParams()" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-red-500">
+                                <div class="flex justify-between text-[9px] text-slate-400 font-mono">
+                                    <span>500 W (schwach)</span>
+                                    <span>1500 W</span>
+                                    <span>3000 W (stark)</span>
+                                </div>
+                            </div>
+
+                            <!-- Interactive Thermo display -->
+                            <div class="bg-slate-900 text-white rounded-xl p-4 flex items-center justify-between gap-4">
+                                <div class="space-y-1">
+                                    <span class="text-[10px] text-slate-400 font-bold uppercase" id="sim-substance-name">💧 Wasser</span>
+                                    <div class="flex items-baseline gap-1.5">
+                                        <span class="text-3xl font-mono font-bold text-emerald-400 animate-pulse" id="sim-substance-temp">20.0 °C</span>
+                                        <span class="text-xs text-slate-400">Temperatur</span>
+                                    </div>
+                                    <p class="text-[9px] text-slate-300" id="sim-substance-desc">Braucht am längsten, um warm zu werden.</p>
+                                </div>
+                                <div class="w-8 h-20 bg-slate-800 rounded-full p-1 border border-slate-700 relative flex flex-col justify-end overflow-hidden">
+                                    <!-- Thermometer liquid -->
+                                    <div id="thermo-liquid" class="w-full bg-red-500 rounded-full transition-all duration-300" style="height: 20%;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Experiment controls -->
+                        <div class="grid grid-cols-2 gap-2 mt-4">
+                            <button id="btn-heat-sub" onclick="startHeatingExperiment()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2 rounded-lg transition">
+                                <i class="fa-solid fa-fire-burner"></i> Herdplatte einschalten
+                            </button>
+                            <button onclick="resetHeatingExperiment()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs py-2 rounded-lg transition">
+                                <i class="fa-solid fa-rotate-left"></i> Zurücksetzen
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Text-Based Student definition Builder -->
+                <div class="mt-8 pt-6 border-t border-slate-100 space-y-4">
+                    <h3 class="text-lg font-bold text-slate-900">Umschreibe den Begriff</h3>
+                    <p class="text-xs text-slate-600">
+                        <strong>Aufgabe 3:</strong> Versuche nun, den Begriff der spezifischen Wärmekapazität eines Stoffes mit eigenen Worten zu umschreiben. Beziehe dich dabei auf deine Beobachtungen aus dem Simulator (Masse, Leistung, Stoffart).
+                    </p>
+                    <textarea id="input-task3" rows="4" placeholder="Schreibe deine eigene Definition auf..." class="w-full p-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition duration-150"></textarea>
+                    
+                    <div class="flex gap-2">
+                        <button onclick="checkTask3()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs px-4 py-2.5 rounded-lg transition duration-150">
+                            Definition prüfen
+                        </button>
+                        <button onclick="toggleHint('hint-task3')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs px-4 py-2.5 rounded-lg transition duration-150">
+                            Musterformulierung anzeigen
+                        </button>
+                    </div>
+
+                    <div id="hint-task3" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-5 text-xs text-slate-700 leading-relaxed space-y-2">
+                        <p class="font-bold text-emerald-800 text-sm">✅ Formulierungshilfe für dein Heft:</p>
+                        <p>
+                            „Die <strong>spezifische Wärmekapazität</strong> ist eine Eigenschaft von Stoffen (z. B. Wasser, Öl, Eisen). Sie gibt an, wie viel Wärmeenergie man benötigt, um ein Kilogramm eines bestimmten Stoffes um ein Grad Celsius zu erwärmen.“
+                        </p>
+                        <p>
+                            „Im Experiment haben wir gesehen:
+                            <br>
+                            1. <strong>Stoffart:</strong> Wasser braucht wegen seiner extrem hohen spezifischen Wärmekapazität viel länger zum Erwärmen als Rapsöl, Keramik oder Eisen (bei gleicher Leistung und Masse). Wasser ist also thermisch sehr 'träge'.
+                            <br>
+                            2. <strong>Masse:</strong> Je mehr Masse (Gewicht) wir erhitzen, desto langsamer steigt die Temperatur an, da mehr Teilchen erwärmt werden müssen.
+                            <br>
+                            3. <strong>Leistung:</strong> Je höher die Leistung der Herdplatte, desto schneller wird Energie zugeführt und desto schneller steigt die Temperatur.“
+                        </p>
+                    </div>
+
+                    <!-- Heftübernahme-Kasten -->
+                    <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl mt-4 flex items-start gap-3">
+                        <span class="text-amber-600 text-lg"><i class="fa-solid fa-pen-to-square"></i></span>
+                        <div class="text-xs text-amber-950 space-y-1">
+                            <p class="font-bold">📝 WICHTIG: Übernahme in dein Heft!</p>
+                            <p>Übernimm die Überschrift <strong>„Die spezifische Wärmekapazität“</strong>, die einfache Definition (aus dem Kasten oben links) sowie die drei Kern-Erkenntnisse aus dem Laborversuch (Einfluss von Stoffart, Masse und Leistung) ordentlich in dein Physikheft!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dynamic Success/Error Notification Box (Not using alert) -->
+        <div id="custom-notification" class="fixed bottom-6 right-6 p-4 rounded-xl shadow-lg border text-xs max-w-sm hidden transition-all duration-300 z-50">
+            <div class="flex items-center gap-3">
+                <span id="notif-icon" class="text-lg"></span>
+                <div>
+                    <p id="notif-title" class="font-bold"></p>
+                    <p id="notif-desc" class="text-[11px] text-slate-500 mt-0.5"></p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-6 border-t border-slate-800 text-xs">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4">
+            <p>© 2026 Interaktiver Physik-Lernbegleiter | Gymnasium Bayern (LehrplanPLUS)</p>
+            <div class="flex gap-4">
+                <a href="#" class="hover:text-white transition">Datenschutz</a>
+                <a href="#" class="hover:text-white transition">Impressum</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Controller -->
+    <script>
+        // Tab switching logic
+        function switchTab(tabId) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+                tab.classList.remove('block');
+            });
+            // Remove active classes from tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show current tab
+            const activeTab = document.getElementById(tabId);
+            if (activeTab) {
+                activeTab.classList.remove('hidden');
+                activeTab.classList.add('block');
+            }
+            const activeBtn = document.getElementById('btn-' + tabId);
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+            }
+        }
+
+        // Toggle solution hints
+        function toggleHint(hintId) {
+            const hint = document.getElementById(hintId);
+            if (hint) {
+                hint.classList.toggle('hidden');
+            }
+        }
+
+        // Custom friendly notifications
+        function showNotification(title, desc, type) {
+            const notif = document.getElementById('custom-notification');
+            const icon = document.getElementById('notif-icon');
+            const titleEl = document.getElementById('notif-title');
+            const descEl = document.getElementById('notif-desc');
+
+            titleEl.innerText = title;
+            descEl.innerText = desc;
+
+            if (type === 'success') {
+                notif.className = 'fixed bottom-6 right-6 p-4 rounded-xl shadow-lg border text-xs max-w-sm transition-all duration-300 z-50 bg-emerald-50 border-emerald-200 text-emerald-900';
+                icon.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600"></i>';
+            } else if (type === 'error') {
+                notif.className = 'fixed bottom-6 right-6 p-4 rounded-xl shadow-lg border text-xs max-w-sm transition-all duration-300 z-50 bg-red-50 border-red-200 text-red-900';
+                icon.innerHTML = '<i class="fa-solid fa-circle-exclamation text-red-600"></i>';
+            } else {
+                notif.className = 'fixed bottom-6 right-6 p-4 rounded-xl shadow-lg border text-xs max-w-sm transition-all duration-300 z-50 bg-blue-50 border-blue-200 text-blue-900';
+                icon.innerHTML = '<i class="fa-solid fa-circle-info text-blue-600"></i>';
+            }
+
+            notif.classList.remove('hidden');
+            setTimeout(() => {
+                notif.classList.add('hidden');
+            }, 4000);
+        }
+
+        // Concept Explorer logic
+        const concepts = {
+            'concept-solar': '<strong>Solarthermie vs. Photovoltaik (PV):</strong> Photovoltaik erzeugt mithilfe von Halbleitern elektrischen Strom aus Sonnenlicht. Solarthermie fängt die reine Wärme der Sonnenstrahlung mit dunklen Kollektoren auf dem Dach ein und erwärmt damit direkt das Nutzwasser im Haus.',
+            'concept-speicher': '<strong>Wärme speichern:</strong> Große Wassermengen können extrem viel thermische Energie (Wärme) festhalten. Kühlt sich ein Speicher im Keller ab, gibt er diese gespeicherte Wärme an die Heizung ab und wärmt so das Haus.',
+            'concept-restwaerme': '<strong>Das Spülmaschinen-Prinzip:</strong> Beim heißen Klarspülen nehmen Teller und Tassen viel Wärme auf. Nach dem Abpumpen verdampft das Wasser auf der heißen Oberfläche von selbst.'
+        };
+
+        function showConcept(conceptId) {
+            const box = document.getElementById('concept-display-box');
+            if (box) {
+                box.innerHTML = concepts[conceptId];
+                box.classList.remove('hidden');
+            }
+        }
+
+        // --- TASK 1: SOLARSPEICHER CALCULATOR ---
+        function calculateStorageEnergy() {
+            const volumen = parseFloat(document.getElementById('slider-volumen').value);
+            const deltaT = parseFloat(document.getElementById('slider-temp').value);
+
+            // Calculation still physically correct: 1.16 Wh/(kg*K)
+            const c_Wh = 1.16; 
+            const energyWh = volumen * c_Wh * deltaT;
+            const energyKwh = Math.round(energyWh / 1000);
+
+            document.getElementById('val-volumen').innerText = volumen.toLocaleString('de-DE') + ' Liter';
+            document.getElementById('val-temp').innerText = deltaT + ' °C';
+            document.getElementById('calc-result-wh').innerText = energyKwh;
+
+            const target = 1200;
+            const deviation = Math.abs(energyKwh - target);
+            const badge = document.getElementById('target-status');
+
+            if (deviation < 50) {
+                badge.className = "px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-emerald-100 text-emerald-800 border border-emerald-200 animate-bounce";
+                badge.innerHTML = '<i class="fa-solid fa-circle-check"></i> Ziel getroffen (~1200 kWh)!';
+            } else if (energyKwh > target) {
+                badge.className = "px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-blue-100 text-blue-800 border border-blue-200";
+                badge.innerHTML = '<i class="fa-solid fa-circle-info"></i> Über 1200 kWh';
+            } else {
+                badge.className = "px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-slate-200 text-slate-700 border border-slate-300";
+                badge.innerHTML = '<i class="fa-solid fa-temperature-low"></i> Zu wenig Energie';
+            }
+        }
+
+        function checkTask1() {
+            const input = document.getElementById('input-task1').value.trim();
+            if (input.length < 15) {
+                showNotification("Zu kurz!", "Bitte versuche, deine Antwort ausführlicher zu formulieren, um die Funktionsweise physikalisch gut zu erklären.", "error");
+            } else {
+                showNotification("Eingabe gesichert!", "Deine Erklärung wurde erfasst. Vergleiche sie jetzt mit der Musterlösung und trage sie in dein Heft ein!", "success");
+            }
+        }
+
+        // --- TASK 2: DISHWASHER SIMULATION ---
+        let spuelTemperatur = 60; // default 60
+        let simInterval = null;
+        let simTime = 0;
+        let keramikTemp = 60;
+        let plastikTemp = 60;
+
+        // Visual simulation params
+        const keramikWeight = 400; // 400g
+        const plastikWeight = 40;  // 40g
+
+        function setSpuelmodus(mode) {
+            const btnNormal = document.getElementById('btn-mode-normal');
+            const btnEco = document.getElementById('btn-mode-eco');
+
+            if (mode === 'eco') {
+                spuelTemperatur = 40;
+                btnEco.className = "p-2 text-xs font-bold rounded-lg border-2 border-emerald-500 bg-emerald-50 text-emerald-700 transition";
+                btnNormal.className = "p-2 text-xs font-bold rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition";
+                showNotification("ECO-Modus gewählt", "Klarspül-Temperatur auf 40°C herabgesetzt. Sparsam, aber weniger Trocknungswärme!", "info");
+            } else {
+                spuelTemperatur = 60;
+                btnNormal.className = "p-2 text-xs font-bold rounded-lg border-2 border-orange-500 bg-orange-50 text-orange-700 transition";
+                btnEco.className = "p-2 text-xs font-bold rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition";
+                showNotification("Standard-Modus gewählt", "Klarspül-Temperatur auf 60°C eingestellt. Optimal für passive Trocknung.", "info");
+            }
+            resetDishwasherSimulation();
+        }
+
+        function resetDishwasherSimulation() {
+            clearInterval(simInterval);
+            simInterval = null;
+            simTime = 0;
+            keramikTemp = spuelTemperatur;
+            plastikTemp = spuelTemperatur;
+
+            document.getElementById('sim-timer').innerText = "Zeit: t = 0 min";
+            document.getElementById('temp-keramik').innerText = keramikTemp.toFixed(1) + " °C";
+            document.getElementById('temp-plastik').innerText = plastikTemp.toFixed(1) + " °C";
+
+            document.getElementById('temp-keramik').className = "text-sm font-bold font-mono text-orange-400";
+            document.getElementById('temp-plastik').className = "text-sm font-bold font-mono text-orange-400";
+
+            document.getElementById('glow-keramik').style.opacity = (spuelTemperatur - 20) / 100;
+            document.getElementById('glow-plastik').style.opacity = (spuelTemperatur - 20) / 100;
+
+            document.getElementById('drops-keramik').classList.remove('opacity-0');
+            document.getElementById('drops-plastik').classList.remove('opacity-0');
+
+            document.getElementById('status-keramik').innerText = "Klarspülgang...";
+            document.getElementById('status-plastik').innerText = "Klarspülgang...";
+
+            updateEnergyBars();
+            document.getElementById('btn-start-sim').disabled = false;
+        }
+
+        function updateEnergyBars() {
+            const ambientTemp = 20;
+            // Display qualitative bar sizes depending on mass & temperature
+            const kE = Math.max(0, keramikWeight * (keramikTemp - ambientTemp));
+            const pE = Math.max(0, plastikWeight * (plastikTemp - ambientTemp));
+
+            const maxVal = 400 * 40; // Max visual scalar
+            const kPerc = Math.min(100, (kE / maxVal) * 100);
+            const pPerc = Math.min(100, (pE / maxVal) * 100);
+
+            document.getElementById('bar-keramik').style.width = kPerc + "%";
+            document.getElementById('bar-plastik').style.width = pPerc + "%";
+
+            document.getElementById('energy-val-keramik').innerText = kE > 5000 ? "Sehr viel" : (kE > 1000 ? "Mittel" : "Wenig");
+            document.getElementById('energy-val-plastik').innerText = pE > 1000 ? "Mittel" : (pE > 100 ? "Sehr wenig" : "Keine");
+        }
+
+        function startDishwasherSimulation() {
+            if (simInterval) return;
+            document.getElementById('btn-start-sim').disabled = true;
+
+            showNotification("Trocknung läuft", "Das Wasser wurde abgepumpt. Die Restwärme trocknet nun das Geschirr.", "info");
+
+            simInterval = setInterval(() => {
+                simTime += 1;
+                document.getElementById('sim-timer').innerText = `Zeit: t = ${simTime} min`;
+
+                const rKeramik = 0.05; // slow cooling
+                const rPlastik = 0.25; // fast cooling
+                const ambientTemp = 20;
+
+                keramikTemp = keramikTemp - rKeramik * (keramikTemp - ambientTemp);
+                plastikTemp = plastikTemp - rPlastik * (plastikTemp - ambientTemp);
+
+                document.getElementById('temp-keramik').innerText = keramikTemp.toFixed(1) + " °C";
+                document.getElementById('temp-plastik').innerText = plastikTemp.toFixed(1) + " °C";
+
+                document.getElementById('glow-keramik').style.opacity = Math.max(0, (keramikTemp - 20) / 60);
+                document.getElementById('glow-plastik').style.opacity = Math.max(0, (plastikTemp - 20) / 60);
+
+                if (keramikTemp > 38) {
+                    document.getElementById('status-keramik').innerText = "Verdunstung läuft...";
+                } else {
+                    document.getElementById('status-keramik').innerText = "Zu kalt zum Verdunsten!";
+                }
+
+                if (plastikTemp > 38) {
+                    document.getElementById('status-plastik').innerText = "Verdunstung läuft...";
+                } else {
+                    document.getElementById('status-plastik').innerText = "Zu kalt!";
+                    document.getElementById('status-plastik').className = "text-[10px] text-red-400 font-semibold";
+                }
+
+                // Ceramic dried status depending on starting temp
+                if (spuelTemperatur === 60) {
+                    if (simTime >= 8) {
+                        document.getElementById('drops-keramik').classList.add('opacity-0');
+                        document.getElementById('status-keramik').innerText = "Trocken! ✨";
+                        document.getElementById('status-keramik').className = "text-[10px] text-emerald-400 font-bold";
+                    }
+                } else { // ECO 40°C
+                    if (simTime >= 12) {
+                        document.getElementById('drops-keramik').style.opacity = "0.4"; // partially wet
+                        document.getElementById('status-keramik').innerText = "Klamm geblieben!";
+                        document.getElementById('status-keramik').className = "text-[10px] text-orange-400 font-semibold";
+                    }
+                }
+
+                // Plastic remains wet
+                if (simTime >= 5) {
+                    document.getElementById('status-plastik').innerText = "Nass geblieben! 💧";
+                }
+
+                updateEnergyBars();
+
+                if (simTime >= 15) {
+                    clearInterval(simInterval);
+                    simInterval = null;
+                    showNotification("Vorgang beendet", "Vergleiche die Trocknung der beiden Geschirrteile!", "success");
+                }
+            }, 400);
+        }
+
+        function checkTask2() {
+            const ansA = document.getElementById('input-task2a').value.trim();
+            const ansB = document.getElementById('input-task2b').value.trim();
+
+            if (ansA.length < 15 || ansB.length < 15) {
+                showNotification("Noch unvollständig", "Bitte beantworte beide Fragen ausführlicher, um sie prüfen zu lassen.", "error");
+            } else {
+                showNotification("Antworten gespeichert!", "Vergleiche dein Ergebnis mit der Musterlösung und schreibe sie in dein Heft!", "success");
+            }
+        }
+
+        // --- TASK 3: SPEZIFISCHE WÄRMEKAPAZITÄT ---
+        let selectedSubstanceKey = 'water';
+        let heatInterval = null;
+        let subTemp = 20.0;
+        let currentMass = 1.0;
+        let currentPower = 2000;
+
+        // Specific heat capacities in J/(kg*K)
+        const cValues = {
+            'water': 4182,
+            'oil': 2000,
+            'ceramic': 800,
+            'iron': 450
+        };
+
+        const substances = {
+            'water': { name: '💧 Wasser', desc: 'Extrem hohe spezifische Wärmekapazität. Reagiert thermisch extrem träge.', colorClass: 'text-emerald-400' },
+            'oil': { name: '🌻 Rapsöl', desc: 'Mittlere Wärmekapazität. Erhitzt sich etwa doppelt so schnell wie Wasser.', colorClass: 'text-amber-400' },
+            'ceramic': { name: '🧱 Ton/Keramik', desc: 'Niedrige Wärmekapazität. Wird sehr rasch heiß.', colorClass: 'text-orange-400' },
+            'iron': { name: '🍳 Eisen/Stahl', desc: 'Sehr niedrige spezifische Wärmekapazität. Wird extrem schnell glühend heiß.', colorClass: 'text-red-400' }
+        };
+
+        function updateSimParams() {
+            currentMass = parseFloat(document.getElementById('slider-sim-mass').value);
+            currentPower = parseInt(document.getElementById('slider-sim-power').value);
+
+            document.getElementById('val-sim-mass').innerText = currentMass.toFixed(1) + ' kg';
+            document.getElementById('val-sim-power').innerText = currentPower + ' Watt';
+
+            resetHeatingExperiment();
+        }
+
+        function selectSubstance(key) {
+            document.querySelectorAll('[id^="btn-sub-"]').forEach(btn => {
+                btn.className = "p-2.5 text-xs font-bold rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition text-left flex justify-between items-center";
+            });
+
+            const activeBtn = document.getElementById('btn-sub-' + key);
+            activeBtn.className = "p-2.5 text-xs font-bold rounded-lg border-2 border-emerald-600 bg-emerald-50 text-emerald-800 transition text-left flex justify-between items-center";
+
+            selectedSubstanceKey = key;
+            resetHeatingExperiment();
+
+            document.getElementById('sim-substance-name').innerText = substances[key].name;
+            document.getElementById('sim-substance-desc').innerText = substances[key].desc;
+            document.getElementById('sim-substance-temp').className = "text-3xl font-mono font-bold " + substances[key].colorClass;
+        }
+
+        function resetHeatingExperiment() {
+            clearInterval(heatInterval);
+            heatInterval = null;
+            subTemp = 20.0;
+            document.getElementById('sim-substance-temp').innerText = "20.0 °C";
+            document.getElementById('thermo-liquid').style.height = "20%";
+            document.getElementById('btn-heat-sub').disabled = false;
+        }
+
+        function startHeatingExperiment() {
+            if (heatInterval) return;
+            document.getElementById('btn-heat-sub').disabled = true;
+
+            const c = cValues[selectedSubstanceKey];
+            
+            // Physics Engine:
+            // Delta T = (P * dt) / (m * c)
+            // Let dt = 3 seconds of simulated time per step (every 100ms)
+            const dtSim = 3.0;
+
+            showNotification("Heizen gestartet", `Führe ${currentPower} Watt Leistung zu...`, "info");
+
+            heatInterval = setInterval(() => {
+                const energy = currentPower * dtSim; // Joules
+                const deltaTemp = energy / (currentMass * c);
+                subTemp += deltaTemp;
+
+                if (subTemp >= 100) {
+                    subTemp = 100;
+                    clearInterval(heatInterval);
+                    heatInterval = null;
+                    showNotification("Siedepunkt / Sicherheitsgrenze", "Temperatur hat 100°C erreicht.", "success");
+                }
+
+                document.getElementById('sim-substance-temp').innerText = subTemp.toFixed(1) + " °C";
+                
+                const heightPercent = 20 + ((subTemp - 20) / 80) * 80;
+                document.getElementById('thermo-liquid').style.height = heightPercent + "%";
+            }, 100);
+        }
+
+        function checkTask3() {
+            const input = document.getElementById('input-task3').value.trim();
+            if (input.length < 20) {
+                showNotification("Etwas kurz!", "Bitte versuche, deine Umschreibung noch etwas genauer zu fassen.", "error");
+            } else {
+                showNotification("Hervorragend formuliert!", "Vergleiche deine Umschreibung nun mit der Musterformulierung und trage sie in dein Physikheft ein!", "success");
+            }
+        }
+
+        // Initialize state
+        window.onload = function() {
+            calculateStorageEnergy();
+            resetDishwasherSimulation();
+            updateSimParams();
+        };
+    </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wasser als Wärmespeicher - Physik 9. Klasse</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome für Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- MathJax für LaTeX-Formeln -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        .tab-btn.active {
+            border-color: #3b82f6;
+            color: #3b82f6;
+            background-color: #eff6ff;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white shadow-lg">
+        <div class="max-w-6xl mx-auto px-4 py-6 md:py-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <span class="bg-blue-500/30 text-blue-200 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">
+                        Physik Klasse 9 • Wärmelehre (Gymnasium Bayern)
+                    </span>
+                    <h1 class="text-3xl md:text-4xl font-extrabold mt-1 tracking-tight">Wasser als Wärmespeicher</h1>
+                    <p class="text-blue-100 mt-2 text-sm md:text-base max-w-2xl">
+                        Finde heraus, warum Wasser ein so genialer Energiespeicher ist, warum Plastikgeschirr nass aus der Spülmaschine kommt und was die „spezifische Wärmekapazität“ bedeutet.
+                    </p>
+                </div>
+                <div class="flex items-center gap-3 self-start md:self-center">
+                    <div class="p-3 bg-white/10 rounded-xl backdrop-blur-sm">
+                        <i class="fa-solid fa-temperature-half text-3xl text-orange-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="bg-white border-b border-slate-200 sticky top-0 z-10 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4">
+            <nav class="flex overflow-x-auto no-scrollbar gap-2 py-2" aria-label="Tabs">
+                <button onclick="switchTab('tab-grundlagen')" id="btn-tab-grundlagen" class="tab-btn active whitespace-nowrap px-4 py-2.5 text-sm font-medium border-b-2 border-transparent rounded-t-lg transition-all duration-200 hover:text-blue-600 flex items-center gap-2">
+                    <i class="fa-solid fa-book-open"></i> 1. Grundlagen & Infotext
+                </button>
+                <button onclick="switchTab('tab-aufgabe1')" id="btn-tab-aufgabe1" class="tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-medium border-b-2 border-transparent rounded-t-lg transition-all duration-200 hover:text-blue-600 flex items-center gap-2">
+                    <i class="fa-solid fa-solar-panel"></i> 2. Solarspeicher (A1)
+                </button>
+                <button onclick="switchTab('tab-aufgabe2')" id="btn-tab-aufgabe2" class="tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-medium border-b-2 border-transparent rounded-t-lg transition-all duration-200 hover:text-blue-600 flex items-center gap-2">
+                    <i class="fa-solid fa-sink"></i> 3. Spülmaschinen-Rätsel (A2)
+                </button>
+                <button onclick="switchTab('tab-aufgabe3')" id="btn-tab-aufgabe3" class="tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-medium border-b-2 border-transparent rounded-t-lg transition-all duration-200 hover:text-blue-600 flex items-center gap-2">
+                    <i class="fa-solid fa-chart-line"></i> 4. Wärmekapazität (A3)
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <main class="max-w-6xl mx-auto px-4 py-8 flex-grow w-full">
+
+        <!-- TAB 1: GRUNDLAGEN & INFOTEXT -->
+        <section id="tab-grundlagen" class="tab-content block space-y-8 animate-fadeIn">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Text Column -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-slate-100">
+                        <h2 class="text-2xl font-bold text-slate-900 mb-4 flex items-center gap-2 border-b pb-3 border-slate-100">
+                            <span class="text-blue-600"><i class="fa-solid fa-droplet"></i></span>
+                            Infotext: Wasser als Wärmespeicher
+                        </h2>
+                        
+                        <div class="prose prose-slate max-w-none text-slate-600 leading-relaxed space-y-4">
+                            <p>
+                                Die Energie der Sonne kann man auf zwei verschiedene Arten nutzen. 
+                                <strong class="text-slate-900">Photovoltaikanlagen</strong> wandeln die Energie der Sonne direkt in elektrische Energie (Strom) um. 
+                                Bei der <strong class="text-slate-900">Solarthermie</strong> wird die Energie der Sonne dagegen dazu verwendet, direkt Wasser zu erwärmen.
+                            </p>
+                            <p>
+                                Bei einem <strong class="text-blue-600">Sonnenkollektor</strong> auf dem Dach wird durch feine Röhren eine Flüssigkeit gepumpt, die durch die Energie der Sonne stark erhitzt wird. Diese heiße Flüssigkeit fließt in den Keller und erwärmt dort über einen Wärmetauscher einen großen <strong class="text-blue-600">Wasserspeicher</strong>. Das gespeicherte warme Wasser kann dann zum Baden, Duschen und Heizen im ganzen Haus genutzt werden.
+                            </p>
+                            <div class="bg-blue-50 border-l-4 border-blue-500 p-4 my-4 rounded-r-lg">
+                                <p class="text-sm text-blue-800 font-semibold mb-1">💡 Schon gewusst?</p>
+                                <p class="text-xs text-blue-700 leading-relaxed">
+                                    In manchen Häusern fasst dieser Wasserspeicher bis zu <strong>$20\,000 \text{ Liter}$</strong> Wasser. Dieser riesige Tank wird während der sonnenreichen Sommermonate extrem aufgeheizt. Im Winter entnimmt man dann Schritt für Schritt die gespeicherte Energie. Ein solcher Speicher kann bis zu <strong>$1200 \text{ kWh}$</strong> Wärmeenergie in den Winter retten!
+                                </p>
+                            </div>
+                            
+                            <h3 class="text-lg font-bold text-slate-900 pt-2">Wärmespeicherung im Alltag: Die Spülmaschine</h3>
+                            <p>
+                                Auch bei Haushaltsgeräten wird die Wärmespeicherung clever ausgenutzt. Moderne <strong class="text-slate-900">Geschirrspülmaschinen</strong> haben oft weder ein aktives Heizgebläse (einen „Föhn“) noch eine Heizspirale am Boden, um das Geschirr am Ende zu trocknen.
+                            </p>
+                            <p>
+                                Man nutzt stattdessen geschickt die <strong class="text-orange-600">gespeicherte Wärme</strong> der Teller und Tassen: Beim letzten Klarspülgang wird sehr heißes Wasser mit ca. <strong>$60^\circ\text{C}$</strong> verwendet. Dieses Wasser heizt das massive Geschirr stark auf. Nach dem Abpumpen verdunstet der hauchdünne Wasserfilm auf dem heißen Geschirr wie von selbst, da das Geschirr die Wärme lange hält.
+                            </p>
+                            <p class="bg-amber-50 border-l-4 border-amber-500 p-4 text-xs text-amber-800 rounded-r-lg">
+                                <strong>⚠️ Das Problem mit Plastik:</strong> Leichte Geschirrteile aus Plastik, die nur ein sehr geringes Gewicht (Masse) besitzen, kühlen im Vergleich zu schweren, dicken Keramiktellern extrem schnell ab. Sie können kaum Wärmeenergie speichern – deshalb verdunstet das restliche Wasser auf ihnen kaum und sie bleiben nass.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Sidebar -->
+                <div class="space-y-6">
+                    <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-md relative overflow-hidden">
+                        <div class="absolute -right-12 -bottom-12 w-40 h-40 bg-blue-600/30 rounded-full blur-3xl"></div>
+                        <div class="absolute -left-12 -top-12 w-40 h-40 bg-orange-600/20 rounded-full blur-3xl"></div>
+
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-2 text-orange-400">
+                            <i class="fa-solid fa-circle-info"></i> Kernkonzepte
+                        </h3>
+                        <p class="text-sm text-slate-300 mb-6">
+                            Klicke auf die Konzepte, um eine schnelle Vorschau und die physikalischen Hintergründe anzuzeigen!
+                        </p>
+                        <div class="space-y-3">
+                            <button onclick="showConcept('concept-solar')" class="w-full text-left p-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition duration-150 flex justify-between items-center group">
+                                <span class="text-sm font-semibold text-slate-200 group-hover:text-white"><i class="fa-solid fa-solar-panel text-orange-400 mr-2"></i> Solarthermie vs. PV</span>
+                                <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                            </button>
+                            <button onclick="showConcept('concept-speicher')" class="w-full text-left p-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition duration-150 flex justify-between items-center group">
+                                <span class="text-sm font-semibold text-slate-200 group-hover:text-white"><i class="fa-solid fa-droplet text-blue-400 mr-2"></i> Wärme speichern</span>
+                                <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                            </button>
+                            <button onclick="showConcept('concept-restwaerme')" class="w-full text-left p-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition duration-150 flex justify-between items-center group">
+                                <span class="text-sm font-semibold text-slate-200 group-hover:text-white"><i class="fa-solid fa-sink text-emerald-400 mr-2"></i> Das Trocknungs-Prinzip</span>
+                                <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                            </button>
+                        </div>
+
+                        <!-- Dynamic Display Box for Concepts -->
+                        <div id="concept-display-box" class="mt-6 p-4 rounded-xl bg-slate-800/80 border border-slate-700 text-xs text-slate-300 hidden"></div>
+                    </div>
+
+                    <!-- Task Quick Navigation -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+                        <h3 class="text-lg font-bold text-slate-900 mb-3">Deine Lern-Missionen</h3>
+                        <p class="text-xs text-slate-500 mb-4">Bearbeite die drei interaktiven Module nacheinander und trage die Ergebnisse anschließend in dein Heft ein.</p>
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer" onclick="switchTab('tab-aufgabe1')">
+                                <span class="w-7 h-7 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-xs">1</span>
+                                <div class="text-xs">
+                                    <p class="font-bold text-slate-800">Warmwasserspeicher erkunden</p>
+                                    <p class="text-slate-400">Kann Wasser 1200 kWh speichern?</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer" onclick="switchTab('tab-aufgabe2')">
+                                <span class="w-7 h-7 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center font-bold text-xs">2</span>
+                                <div class="text-xs">
+                                    <p class="font-bold text-slate-800">Spülmaschinen-Simulator</p>
+                                    <p class="text-slate-400">Keramik vs. Plastik & ECO-Modus</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer" onclick="switchTab('tab-aufgabe3')">
+                                <span class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs">3</span>
+                                <div class="text-xs">
+                                    <p class="font-bold text-slate-800">Die Wärmekapazität umschreiben</p>
+                                    <p class="text-slate-400">Der große Stoffvergleich</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: AUFGABE 1 (WARMWASSERSPEICHER) -->
+        <section id="tab-aufgabe1" class="tab-content hidden space-y-6 animate-fadeIn">
+            <div class="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-slate-100">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b pb-4 border-slate-100">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-blue-600">Mission 1</span>
+                        <h2 class="text-2xl font-bold text-slate-900 mt-0.5">Abschätzung des Solarspeichers</h2>
+                    </div>
+                    <div class="bg-blue-50 text-blue-800 text-xs px-3 py-1.5 rounded-lg font-medium border border-blue-100">
+                        Ziel: Verstehe qualitativ, wie viel Energie ein großer Wasserspeicher aufnehmen kann.
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-6">
+                    <!-- Left: Explanation -->
+                    <div class="lg:col-span-5 space-y-4 text-sm text-slate-600 leading-relaxed">
+                        <p>
+                            Wasser besitzt im Vergleich zu fast allen anderen alltäglichen Stoffen eine ganz besondere Eigenschaft: Es kann beim Erhitzen <strong>enorm viel Wärmeenergie aufnehmen</strong>, ohne dass seine Temperatur sofort extrem ansteigt.
+                        </p>
+                        <p>
+                            Genauso gibt es beim Abkühlen diese riesige Energiemenge nur sehr langsam wieder ab. Man sagt auch: Wasser hat eine sehr große Fähigkeit, Wärme zu speichern.
+                        </p>
+                        
+                        <!-- Mini Guided Task -->
+                        <div class="bg-blue-50/50 rounded-xl p-4 border border-blue-100/50 text-xs">
+                            <h4 class="font-bold text-blue-900 uppercase tracking-wider mb-2">Deine Aufgabe:</h4>
+                            <p class="text-slate-700 leading-relaxed">
+                                Nutze den interaktiven Rechner rechts. Stelle das Wasservolumen auf die im Text beschriebenen <strong>$20\,000 \text{ Liter}$</strong> ein. 
+                                <br><br>
+                                Finde durch vorsichtiges Verändern der Temperaturänderung heraus, um wie viel Grad Celsius sich das Wasser im Speicher abkühlen muss, damit die im Text erwähnte Energie von etwa <strong>$1200 \text{ kWh}$</strong> abgegeben wird.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Right: Calculator Widget (Formula-free for student view) -->
+                    <div class="lg:col-span-7 bg-slate-50 rounded-2xl p-6 border border-slate-200 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900 mb-6 flex items-center gap-2">
+                                <i class="fa-solid fa-calculator text-blue-600"></i> Interaktiver Solarspeicher-Erkundungstool
+                            </h3>
+
+                            <!-- Slider 1: Volume -->
+                            <div class="space-y-2 mb-6">
+                                <div class="flex justify-between items-center">
+                                    <label class="text-xs font-semibold text-slate-700">Wassermenge im Speicher:</label>
+                                    <span class="text-sm font-mono font-bold text-blue-600" id="val-volumen">10.000 Liter</span>
+                                </div>
+                                <input type="range" id="slider-volumen" min="1000" max="30000" step="500" value="10000" oninput="calculateStorageEnergy()" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
+                                <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+                                    <span>1.000 L</span>
+                                    <span>15.000 L</span>
+                                    <span>30.000 L</span>
+                                </div>
+                            </div>
+
+                            <!-- Slider 2: Temp Change -->
+                            <div class="space-y-2 mb-6">
+                                <div class="flex justify-between items-center">
+                                    <label class="text-xs font-semibold text-slate-700">Abkühlung des Wassers im Winter (Temperaturunterschied):</label>
+                                    <span class="text-sm font-mono font-bold text-orange-600" id="val-temp">50 °C</span>
+                                </div>
+                                <input type="range" id="slider-temp" min="5" max="90" step="1" value="50" oninput="calculateStorageEnergy()" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-orange-500">
+                                <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+                                    <span>5 °C (gering)</span>
+                                    <span>45 °C</span>
+                                    <span>90 °C (hoch)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Energy Output Display -->
+                        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+                            <div>
+                                <p class="text-[11px] uppercase tracking-wider text-slate-500 font-bold">Freigesetzte Wärmeenergie:</p>
+                                <div class="flex items-baseline gap-1.5 mt-1">
+                                    <span class="text-3xl font-mono font-black text-slate-900" id="calc-result-wh">580</span>
+                                    <span class="text-lg font-bold text-slate-600">kWh</span>
+                                </div>
+                            </div>
+                            <div id="target-status" class="px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Text-Based Student Answer Input Area -->
+                <div class="mt-8 pt-6 border-t border-slate-100 space-y-4">
+                    <h3 class="text-lg font-bold text-slate-900">Deine schriftliche Bearbeitung</h3>
+                    <p class="text-xs text-slate-600">
+                        <strong>Aufgabe 1:</strong> Beschreibe mithilfe des Textes und deiner Erkundungen mit dem Rechner, wie und warum Wasser als Wärmespeicher im Haus eingesetzt wird.
+                    </p>
+                    <textarea id="input-task1" rows="3" placeholder="Schreibe deine physikalische Begründung hier auf..." class="w-full p-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition duration-150"></textarea>
+                    
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="checkTask1()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs px-4 py-2.5 rounded-lg transition duration-150 flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-check"></i> Antwort prüfen
+                        </button>
+                        <button onclick="toggleHint('hint-task1')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs px-4 py-2.5 rounded-lg transition duration-150 flex items-center gap-1.5">
+                            <i class="fa-solid fa-lightbulb text-amber-500"></i> Musterlösung anzeigen
+                        </button>
+                    </div>
+
+                    <!-- Task 1 Hints/Solutions (Formula-free!) -->
+                    <div id="hint-task1" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-5 text-xs text-slate-700 leading-relaxed space-y-3">
+                        <p class="font-bold text-emerald-800 text-sm">✅ Musterlösung für dein Heft:</p>
+                        <p>
+                            <strong>Wie und warum Wasser als Wärmespeicher eingesetzt wird:</strong>
+                            <br>
+                            Wasser wird in Solaranlagen (Solarthermie) auf dem Dach durch die Sonne stark erwärmt. Über Rohre wird diese Wärme in einen großen, isolierten Wassertank im Keller geleitet. Dort wird das heiße Wasser gespeichert und bei Bedarf zum Duschen oder Heizen im ganzen Haus verteilt.
+                        </p>
+                        <p>
+                            Wasser eignet sich hervorragend als Wärmespeicher, weil es eine <strong>außergewöhnlich hohe Fähigkeit zur Wärmespeicherung</strong> besitzt. Es kann im Vergleich zu anderen Stoffen extrem viel Wärmeenergie aufnehmen, ohne übermäßig heiß zu werden. Beim Abkühlen gibt es diese enorme Energie wieder sehr langsam ab. 
+                        </p>
+                        <p>
+                            Unsere Erkundung mit dem Rechner zeigt: Kühlt sich ein sehr großer Speicher mit $20\,000 \text{ Litern}$ Wasser im Winter um etwa $52^\circ\text{C}$ ab, gibt er die enorme Menge von rund $1200 \text{ kWh}$ Heizenergie ab. Das reicht aus, um ein gut gedämmtes Haus über viele kalte Tage hinweg warmzuhalten.
+                        </p>
+                    </div>
+
+                    <!-- Heftübernahme-Kasten -->
+                    <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl mt-4 flex items-start gap-3">
+                        <span class="text-amber-600 text-lg"><i class="fa-solid fa-pen-to-square"></i></span>
+                        <div class="text-xs text-amber-950 space-y-1">
+                            <p class="font-bold">📝 WICHTIG: Übernahme in dein Heft!</p>
+                            <p>Sobald du deine eigene Antwort formuliert und mit der Musterlösung verglichen hast, schreibe die Überschrift <strong>„Wasser als Wärmespeicher“</strong> sowie die vollständige, korrigierte Antwort zu Aufgabe 1 sauber in dein Physikheft auf!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: AUFGABE 2 (SPÜLMASCHINEN-SIMULATION) -->
+        <section id="tab-aufgabe2" class="tab-content hidden space-y-6 animate-fadeIn">
+            <div class="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-slate-100">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b pb-4 border-slate-100">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-orange-600">Mission 2</span>
+                        <h2 class="text-2xl font-bold text-slate-900 mt-0.5">Das Spülmaschinen-Rätsel & ECO-Modus</h2>
+                    </div>
+                    <div class="bg-orange-50 text-orange-800 text-xs px-3 py-1.5 rounded-lg font-medium border border-orange-100">
+                        Warum bleibt Plastik nass und warum spart der ECO-Modus Energie?
+                    </div>
+                </div>
+
+                <!-- Simulation Playground -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-6">
+                    
+                    <!-- Left Control Panel -->
+                    <div class="lg:col-span-4 bg-slate-50 p-5 rounded-2xl border border-slate-200 flex flex-col justify-between space-y-4">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900 mb-3"><i class="fa-solid fa-sliders text-orange-600 mr-1.5"></i> Simulationsparameter</h3>
+                            <p class="text-[11px] text-slate-500 mb-4 leading-relaxed">
+                                Vergleiche einen dicken, schweren Keramikteller mit einem leichten Plastikbecher. Wähle die Temperatur des Klarspülgangs und starte den Abkühl- und Trocknungsprozess!
+                            </p>
+
+                            <!-- Mode Selector -->
+                            <div class="space-y-2 mb-4">
+                                <label class="text-xs font-semibold text-slate-700">Klarspül-Programm:</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button id="btn-mode-normal" onclick="setSpuelmodus('normal')" class="p-2 text-xs font-bold rounded-lg border-2 border-orange-500 bg-orange-50 text-orange-700 transition">
+                                        Standard ($60^\circ\text{C}$)
+                                    </button>
+                                    <button id="btn-mode-eco" onclick="setSpuelmodus('eco')" class="p-2 text-xs font-bold rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition">
+                                        ECO ($40^\circ\text{C}$)
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Spec parameters overview -->
+                            <div class="bg-white p-3 rounded-lg border border-slate-200 space-y-2 text-[10.5px] text-slate-600 leading-relaxed">
+                                <p class="font-bold text-[11px] text-slate-800 mb-1">Eigenschaften der Geschirrteile:</p>
+                                <div class="flex justify-between border-b pb-1">
+                                    <span>🍽️ Keramikteller:</span>
+                                    <span class="font-bold text-slate-950">Masse: $400\,\text{g}$ (schwer)</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>🥤 Plastikbecher:</span>
+                                    <span class="font-bold text-slate-950">Masse: $40\,\text{g}$ (sehr leicht)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="space-y-2 pt-2">
+                            <button id="btn-start-sim" onclick="startDishwasherSimulation()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs py-2.5 rounded-lg transition duration-150 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-play"></i> Trocknungsphase starten
+                            </button>
+                            <button onclick="resetDishwasherSimulation()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs py-2 rounded-lg transition duration-150 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-rotate-left"></i> Zurücksetzen
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right Visual Simulation Area -->
+                    <div class="lg:col-span-8 bg-slate-900 rounded-2xl p-6 text-white relative overflow-hidden flex flex-col justify-between min-h-[350px]">
+                        <!-- Title/Status -->
+                        <div class="flex justify-between items-center z-10">
+                            <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Echtzeit-Spülmaschinensimulator</span>
+                            <span id="sim-timer" class="text-xs font-mono bg-slate-800 px-2 py-1 rounded border border-slate-700 text-amber-400">Zeit: t = 0 min</span>
+                        </div>
+
+                        <!-- Main Screen showing plate and plastic cup -->
+                        <div class="grid grid-cols-2 gap-4 my-6">
+                            <!-- Ceramics Column -->
+                            <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700/50 flex flex-col items-center justify-center relative">
+                                <div class="text-[10px] text-slate-400 font-bold uppercase mb-2">Keramikteller</div>
+                                <!-- Visual Dish -->
+                                <div class="w-24 h-24 rounded-full border-4 border-slate-300 bg-slate-100 flex items-center justify-center relative transition-all duration-500 shadow-md" id="visual-keramik">
+                                    <i class="fa-solid fa-plate-wheat text-4xl text-slate-400"></i>
+                                    <!-- Heat Glow (Opacity based on temp) -->
+                                    <div id="glow-keramik" class="absolute inset-0 rounded-full bg-red-500 opacity-20 blur-md transition-all duration-300"></div>
+                                    <!-- Water Drops -->
+                                    <div id="drops-keramik" class="absolute inset-0 flex flex-wrap p-4 items-center justify-center gap-2 transition-all duration-500">
+                                        <div class="w-2 h-2 rounded-full bg-blue-400 opacity-80 animate-bounce"></div>
+                                        <div class="w-1.5 h-1.5 rounded-full bg-blue-400 opacity-80 animate-bounce delay-100"></div>
+                                        <div class="w-2.5 h-2.5 rounded-full bg-blue-400 opacity-80 animate-bounce delay-200"></div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 text-center space-y-1">
+                                    <p class="text-sm font-bold font-mono text-orange-400" id="temp-keramik">60.0°C</p>
+                                    <p class="text-[10px] text-slate-300" id="status-keramik">Klarspülgang...</p>
+                                </div>
+                            </div>
+
+                            <!-- Plastic Column -->
+                            <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700/50 flex flex-col items-center justify-center relative">
+                                <div class="text-[10px] text-slate-400 font-bold uppercase mb-2">Plastikbecher</div>
+                                <!-- Visual Cup -->
+                                <div class="w-24 h-24 rounded-lg border-4 border-blue-400 bg-blue-100/20 flex items-center justify-center relative transition-all duration-500 shadow-md" id="visual-plastik">
+                                    <i class="fa-solid fa-glass-water text-4xl text-blue-300"></i>
+                                    <!-- Heat Glow -->
+                                    <div id="glow-plastik" class="absolute inset-0 rounded-lg bg-red-500 opacity-20 blur-md transition-all duration-300"></div>
+                                    <!-- Water Drops -->
+                                    <div id="drops-plastik" class="absolute inset-0 flex flex-wrap p-4 items-center justify-center gap-2 transition-all duration-500">
+                                        <div class="w-2.5 h-2.5 rounded-full bg-blue-400 opacity-80 animate-bounce"></div>
+                                        <div class="w-2 h-2 rounded-full bg-blue-400 opacity-80 animate-bounce delay-75"></div>
+                                        <div class="w-2 h-2 rounded-full bg-blue-400 opacity-80 animate-bounce delay-150"></div>
+                                        <div class="w-1.5 h-1.5 rounded-full bg-blue-400 opacity-80 animate-bounce delay-300"></div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 text-center space-y-1">
+                                    <p class="text-sm font-bold font-mono text-blue-400" id="temp-plastik">60.0°C</p>
+                                    <p class="text-[10px] text-slate-300" id="status-plastik">Klarspülgang...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Real-time Thermal energy visualization Bar (Intuitive) -->
+                        <div class="bg-slate-800 p-3 rounded-xl border border-slate-700 space-y-1 text-xs">
+                            <div class="flex justify-between text-[10px] text-slate-400 font-bold uppercase">
+                                <span>Menge der gespeicherten Wärmeenergie</span>
+                            </div>
+                            <div class="space-y-2 mt-1.5">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-16 text-[10px] text-slate-400">Keramik:</span>
+                                    <div class="flex-grow bg-slate-700 h-2.5 rounded-full overflow-hidden">
+                                        <div id="bar-keramik" class="bg-orange-500 h-full w-full transition-all duration-300"></div>
+                                    </div>
+                                    <span id="energy-val-keramik" class="text-[10px] font-mono w-16 text-right">Sehr viel</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="w-16 text-[10px] text-slate-400">Plastik:</span>
+                                    <div class="flex-grow bg-slate-700 h-2.5 rounded-full overflow-hidden">
+                                        <div id="bar-plastik" class="bg-blue-400 h-full w-1/5 transition-all duration-300"></div>
+                                    </div>
+                                    <span id="energy-val-plastik" class="text-[10px] font-mono w-16 text-right">Sehr wenig</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Text Answers for Spülmaschine -->
+                <div class="mt-8 pt-6 border-t border-slate-100 space-y-6">
+                    <h3 class="text-lg font-bold text-slate-900">Deine Analyse der Spülmaschine</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
+                        <div class="space-y-2">
+                            <label class="font-bold text-slate-700 text-sm">Aufgabe 2a: Das Plastik-Rätsel</label>
+                            <p class="text-slate-500 leading-relaxed mb-1">Erkläre mithilfe des Textes und der Simulation, warum dicke Keramikteller nach dem Spülgang trocken sind, leichte Plastikbecher dagegen nass bleiben. (Beziehe dich auf die Masse und die gespeicherte Wärme!)</p>
+                            <textarea id="input-task2a" rows="4" placeholder="Schreibe deine physikalische Erklärung hier auf..." class="w-full p-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm"></textarea>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="font-bold text-slate-700 text-sm">Aufgabe 2b: Der ECO-Modus</label>
+                            <p class="text-slate-500 leading-relaxed mb-1">Im ECO-Modus wird das Geschirr beim letzten Spülgang nur auf $40^\circ\text{C}$ statt auf $60^\circ\text{C}$ erwärmt. Welche Vor- und Nachteile hat dieser Modus (z.B. Energieverbrauch vs. Trocknung)?</p>
+                            <textarea id="input-task2b" rows="4" placeholder="Schreibe deine Gedanken hier auf..." class="w-full p-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <button onclick="checkTask2()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs px-4 py-2.5 rounded-lg transition duration-150">
+                            Antworten prüfen
+                        </button>
+                        <button onclick="toggleHint('hint-task2-all')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs px-4 py-2.5 rounded-lg transition duration-150">
+                            Musterlösungen einblenden
+                        </button>
+                    </div>
+
+                    <!-- Task 2 Musterlösungen (Formula-free & without Gesamtwärmekapazität) -->
+                    <div id="hint-task2-all" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-5 text-xs text-slate-700 space-y-4 leading-relaxed">
+                        <div>
+                            <p class="font-bold text-emerald-800 text-sm">✅ Musterlösung zu 2a: Das Plastik-Rätsel</p>
+                            <p class="mt-1">
+                                Schwere Keramikteller haben eine etwa zehnmal so große Masse wie leichte Plastikbecher. Durch diese große Masse kann die Keramik beim heißen Klarspülgang bei $60^\circ\text{C}$ sehr viel mehr Wärmeenergie speichern. 
+                            </p>
+                            <p class="mt-1.5">
+                                Nach dem Abpumpen des Wassers reicht diese in der Keramik gespeicherte Wärme vollkommen aus, um den feinen Wasserfilm auf der Oberfläche komplett zu verdampfen. Der extrem leichte Plastikbecher hingegen besitzt zu wenig Masse und kann somit kaum Wärmeenergie speichern. Er kühlt innerhalb kürzester Zeit ab, bevor das Wasser verdunsten kann. Das Wasser bleibt als Tröpfchen auf dem Plastik zurück.
+                            </p>
+                        </div>
+                        <div class="border-t border-emerald-200/60 pt-3">
+                            <p class="font-bold text-emerald-800 text-sm">✅ Musterlösung zu 2b: Der ECO-Modus</p>
+                            <ul class="list-disc pl-4 mt-1 space-y-1.5">
+                                <li><strong>Vorteil:</strong> Durch die niedrigere Temperatur ($40^\circ\text{C}$ statt $60^\circ\text{C}$) muss das Wasser in der Spülmaschine weit weniger stark aufgeheizt werden. Da das Aufheizen des Wassers den größten Teil des elektrischen Stroms einer Spülmaschine verbraucht, spart der ECO-Modus enorme Mengen an elektrischer Energie und schont die Umwelt.</li>
+                                <li><strong>Nachteil:</strong> Weil das Geschirr am Ende nur auf $40^\circ\text{C}$ erwärmt ist, speichert es weit weniger Wärmeenergie. Der Trocknungsprozess dauert daher deutlich länger und das Geschirr (insbesondere Teller und Gläser) ist oft nicht ganz so trocken wie im Standard-Programm. Außerdem müssen die Programme länger laufen, damit die Spülmittel-Tabs auch bei niedrigeren Temperaturen Schmutz chemisch lösen können.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Heftübernahme-Kasten -->
+                    <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl mt-4 flex items-start gap-3">
+                        <span class="text-amber-600 text-lg"><i class="fa-solid fa-pen-to-square"></i></span>
+                        <div class="text-xs text-amber-950 space-y-1">
+                            <p class="font-bold">📝 WICHTIG: Übernahme in dein Heft!</p>
+                            <p>Übernimm die Überschrift <strong>„Das Spülmaschinen-Rätsel“</strong> sowie die fertigen, korrigierten Antworten zu Aufgabe 2a und 2b (Masse-Einfluss auf die Trocknung und Bewertung des ECO-Modus) in dein Physikheft!</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- TAB 4: AUFGABE 3 (SPEZIFISCHE WÄRMEKAPAZITÄT) -->
+        <section id="tab-aufgabe3" class="tab-content hidden space-y-6 animate-fadeIn">
+            <div class="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-slate-100">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b pb-4 border-slate-100">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Mission 3</span>
+                        <h2 class="text-2xl font-bold text-slate-900 mt-0.5">Begriffsentdecker: Spezifische Wärmekapazität $c$</h2>
+                    </div>
+                    <div class="bg-emerald-50 text-emerald-800 text-xs px-3 py-1.5 rounded-lg font-medium border border-emerald-100">
+                        Wie umschreibt man diese stoffspezifische Eigenschaft anschaulich?
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-6">
+                    <!-- Text and Concept Definition -->
+                    <div class="lg:col-span-5 space-y-4 text-sm text-slate-600 leading-relaxed">
+                        <p>
+                            Warum erwärmen sich manche Stoffe extrem schnell, während andere dafür sehr lange brauchen? Das liegt an einer besonderen Eigenschaft des jeweiligen Materials: der <strong>spezifischen Wärmekapazität $c$</strong>.
+                        </p>
+                        <p class="bg-emerald-50/50 p-4 rounded-xl border border-emerald-100 text-xs text-slate-700 leading-relaxed space-y-2">
+                            <strong>Was bedeutet das physikalisch?</strong>
+                            <br>
+                            Man kann sich die spezifische Wärmekapazität wie eine Art <strong>„Wärmeträgheit“</strong> eines Stoffes vorstellen:
+                            <br>
+                            • Ein Stoff mit <strong>hoher spezifischer Wärmekapazität</strong> (wie Wasser) hat eine große Wärmeträgheit. Er „wehrt sich“ stark gegen Temperaturänderungen. Er braucht sehr viel Energie, um warm zu werden, speichert diese dann aber auch extrem gut.
+                            <br>
+                            • Ein Stoff mit <strong>geringer spezifischer Wärmekapazität</strong> (wie Metalle) hat eine kleine Wärmeträgheit. Er lässt sich mit wenig Energie blitzschnell aufheizen, kühlt aber ebenso rasant wieder ab.
+                        </p>
+                        <div class="bg-slate-100 p-3 rounded-lg text-xs border border-slate-200">
+                            <span class="font-bold">Einfache Definition für dein Heft:</span>
+                            <p class="mt-1 italic">
+                                Die spezifische Wärmekapazität gibt an, wie viel Wärmeenergie man zuführen muss, um genau $1\text{ kg}$ eines bestimmten Stoffes um $1^\circ\text{C}$ (bzw. $1\text{ K}$) zu erwärmen.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Drag/Value Comparison Lab -->
+                    <div class="lg:col-span-7 bg-slate-50 p-5 rounded-2xl border border-slate-200 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900 mb-2 flex items-center gap-1.5">
+                                <i class="fa-solid fa-flask text-emerald-600"></i> Interaktives Labor: Der Stoffvergleich
+                            </h3>
+                            <p class="text-[11px] text-slate-500 mb-4 leading-relaxed">
+                                Stelle die <strong>Masse des Stoffes</strong> sowie die <strong>Leistung der Herdplatte</strong> ein. Schalte die Herdplatte ein und beobachte, wie schnell sich die unterschiedlichen Materialien erwärmen. Die Simulation läuft physikalisch exakt ab!
+                            </p>
+
+                            <!-- Substance Radio Selectors -->
+                            <div class="space-y-2 mb-4">
+                                <label class="text-xs font-bold text-slate-700">1. Wähle den Stoff:</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button id="btn-sub-water" onclick="selectSubstance('water')" class="p-2.5 text-xs font-bold rounded-lg border-2 border-emerald-600 bg-emerald-50 text-emerald-800 transition text-left flex justify-between items-center">
+                                        <span>💧 Wasser</span>
+                                        <span class="font-mono text-[9px] bg-emerald-100 px-1.5 py-0.5 rounded text-emerald-800">4182 J/(kg·K)</span>
+                                    </button>
+                                    <button id="btn-sub-oil" onclick="selectSubstance('oil')" class="p-2.5 text-xs font-bold rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition text-left flex justify-between items-center">
+                                        <span>🌻 Rapsöl</span>
+                                        <span class="font-mono text-[9px] bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">2000 J/(kg·K)</span>
+                                    </button>
+                                    <button id="btn-sub-ceramic" onclick="selectSubstance('ceramic')" class="p-2.5 text-xs font-bold rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition text-left flex justify-between items-center">
+                                        <span>🧱 Ton/Keramik</span>
+                                        <span class="font-mono text-[9px] bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">800 J/(kg·K)</span>
+                                    </button>
+                                    <button id="btn-sub-iron" onclick="selectSubstance('iron')" class="p-2.5 text-xs font-bold rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition text-left flex justify-between items-center">
+                                        <span>🍳 Eisen/Stahl</span>
+                                        <span class="font-mono text-[9px] bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">450 J/(kg·K)</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- SLIDER: MASS -->
+                            <div class="space-y-1 mb-3">
+                                <div class="flex justify-between items-center">
+                                    <label class="text-xs font-bold text-slate-700">2. Masse des Stoffes ($m$):</label>
+                                    <span class="text-xs font-mono font-bold text-emerald-600" id="val-sim-mass">1.0 kg</span>
+                                </div>
+                                <input type="range" id="slider-sim-mass" min="0.5" max="5.0" step="0.5" value="1.0" oninput="updateSimParams()" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600">
+                                <div class="flex justify-between text-[9px] text-slate-400 font-mono">
+                                    <span>0.5 kg</span>
+                                    <span>2.5 kg</span>
+                                    <span>5.0 kg</span>
+                                </div>
+                            </div>
+
+                            <!-- SLIDER: HEATING POWER -->
+                            <div class="space-y-1 mb-4">
+                                <div class="flex justify-between items-center">
+                                    <label class="text-xs font-bold text-slate-700">3. Leistung der Herdplatte ($P$):</label>
+                                    <span class="text-xs font-mono font-bold text-red-500" id="val-sim-power">2000 Watt</span>
+                                </div>
+                                <input type="range" id="slider-sim-power" min="500" max="3000" step="100" value="2000" oninput="updateSimParams()" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-red-500">
+                                <div class="flex justify-between text-[9px] text-slate-400 font-mono">
+                                    <span>500 W (schwach)</span>
+                                    <span>1500 W</span>
+                                    <span>3000 W (stark)</span>
+                                </div>
+                            </div>
+
+                            <!-- Interactive Thermo display -->
+                            <div class="bg-slate-900 text-white rounded-xl p-4 flex items-center justify-between gap-4">
+                                <div class="space-y-1">
+                                    <span class="text-[10px] text-slate-400 font-bold uppercase" id="sim-substance-name">💧 Wasser</span>
+                                    <div class="flex items-baseline gap-1.5">
+                                        <span class="text-3xl font-mono font-bold text-emerald-400 animate-pulse" id="sim-substance-temp">20.0 °C</span>
+                                        <span class="text-xs text-slate-400">Temperatur</span>
+                                    </div>
+                                    <p class="text-[9px] text-slate-300" id="sim-substance-desc">Braucht am längsten, um warm zu werden.</p>
+                                </div>
+                                <div class="w-8 h-20 bg-slate-800 rounded-full p-1 border border-slate-700 relative flex flex-col justify-end overflow-hidden">
+                                    <!-- Thermometer liquid -->
+                                    <div id="thermo-liquid" class="w-full bg-red-500 rounded-full transition-all duration-300" style="height: 20%;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Experiment controls -->
+                        <div class="grid grid-cols-2 gap-2 mt-4">
+                            <button id="btn-heat-sub" onclick="startHeatingExperiment()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2 rounded-lg transition">
+                                <i class="fa-solid fa-fire-burner"></i> Herdplatte einschalten
+                            </button>
+                            <button onclick="resetHeatingExperiment()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs py-2 rounded-lg transition">
+                                <i class="fa-solid fa-rotate-left"></i> Zurücksetzen
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Text-Based Student definition Builder -->
+                <div class="mt-8 pt-6 border-t border-slate-100 space-y-4">
+                    <h3 class="text-lg font-bold text-slate-900">Umschreibe den Begriff</h3>
+                    <p class="text-xs text-slate-600">
+                        <strong>Aufgabe 3:</strong> Versuche nun, den Begriff der spezifischen Wärmekapazität eines Stoffes mit eigenen Worten zu umschreiben. Beziehe dich dabei auf deine Beobachtungen aus dem Simulator (Masse, Leistung, Stoffart).
+                    </p>
+                    <textarea id="input-task3" rows="4" placeholder="Schreibe deine eigene Definition auf..." class="w-full p-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition duration-150"></textarea>
+                    
+                    <div class="flex gap-2">
+                        <button onclick="checkTask3()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs px-4 py-2.5 rounded-lg transition duration-150">
+                            Definition prüfen
+                        </button>
+                        <button onclick="toggleHint('hint-task3')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs px-4 py-2.5 rounded-lg transition duration-150">
+                            Musterformulierung anzeigen
+                        </button>
+                    </div>
+
+                    <div id="hint-task3" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-5 text-xs text-slate-700 leading-relaxed space-y-2">
+                        <p class="font-bold text-emerald-800 text-sm">✅ Formulierungshilfe für dein Heft:</p>
+                        <p>
+                            „Die <strong>spezifische Wärmekapazität</strong> ist eine Eigenschaft von Stoffen (z. B. Wasser, Öl, Eisen). Sie gibt an, wie viel Wärmeenergie man benötigt, um ein Kilogramm eines bestimmten Stoffes um ein Grad Celsius zu erwärmen.“
+                        </p>
+                        <p>
+                            „Im Experiment haben wir gesehen:
+                            <br>
+                            1. <strong>Stoffart:</strong> Wasser braucht wegen seiner extrem hohen spezifischen Wärmekapazität viel länger zum Erwärmen als Rapsöl, Keramik oder Eisen (bei gleicher Leistung und Masse). Wasser ist also thermisch sehr 'träge'.
+                            <br>
+                            2. <strong>Masse:</strong> Je mehr Masse (Gewicht) wir erhitzen, desto langsamer steigt die Temperatur an, da mehr Teilchen erwärmt werden müssen.
+                            <br>
+                            3. <strong>Leistung:</strong> Je höher die Leistung der Herdplatte, desto schneller wird Energie zugeführt und desto schneller steigt die Temperatur.“
+                        </p>
+                    </div>
+
+                    <!-- Heftübernahme-Kasten -->
+                    <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl mt-4 flex items-start gap-3">
+                        <span class="text-amber-600 text-lg"><i class="fa-solid fa-pen-to-square"></i></span>
+                        <div class="text-xs text-amber-950 space-y-1">
+                            <p class="font-bold">📝 WICHTIG: Übernahme in dein Heft!</p>
+                            <p>Übernimm die Überschrift <strong>„Die spezifische Wärmekapazität“</strong>, die einfache Definition (aus dem Kasten oben links) sowie die drei Kern-Erkenntnisse aus dem Laborversuch (Einfluss von Stoffart, Masse und Leistung) ordentlich in dein Physikheft!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dynamic Success/Error Notification Box (Not using alert) -->
+        <div id="custom-notification" class="fixed bottom-6 right-6 p-4 rounded-xl shadow-lg border text-xs max-w-sm hidden transition-all duration-300 z-50">
+            <div class="flex items-center gap-3">
+                <span id="notif-icon" class="text-lg"></span>
+                <div>
+                    <p id="notif-title" class="font-bold"></p>
+                    <p id="notif-desc" class="text-[11px] text-slate-500 mt-0.5"></p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-6 border-t border-slate-800 text-xs">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4">
+            <p>© 2026 Interaktiver Physik-Lernbegleiter | Gymnasium Bayern (LehrplanPLUS)</p>
+            <div class="flex gap-4">
+                <a href="#" class="hover:text-white transition">Datenschutz</a>
+                <a href="#" class="hover:text-white transition">Impressum</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Controller -->
+    <script>
+        // Tab switching logic
+        function switchTab(tabId) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+                tab.classList.remove('block');
+            });
+            // Remove active classes from tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show current tab
+            const activeTab = document.getElementById(tabId);
+            if (activeTab) {
+                activeTab.classList.remove('hidden');
+                activeTab.classList.add('block');
+            }
+            const activeBtn = document.getElementById('btn-' + tabId);
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+            }
+        }
+
+        // Toggle solution hints
+        function toggleHint(hintId) {
+            const hint = document.getElementById(hintId);
+            if (hint) {
+                hint.classList.toggle('hidden');
+            }
+        }
+
+        // Custom friendly notifications
+        function showNotification(title, desc, type) {
+            const notif = document.getElementById('custom-notification');
+            const icon = document.getElementById('notif-icon');
+            const titleEl = document.getElementById('notif-title');
+            const descEl = document.getElementById('notif-desc');
+
+            titleEl.innerText = title;
+            descEl.innerText = desc;
+
+            if (type === 'success') {
+                notif.className = 'fixed bottom-6 right-6 p-4 rounded-xl shadow-lg border text-xs max-w-sm transition-all duration-300 z-50 bg-emerald-50 border-emerald-200 text-emerald-900';
+                icon.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600"></i>';
+            } else if (type === 'error') {
+                notif.className = 'fixed bottom-6 right-6 p-4 rounded-xl shadow-lg border text-xs max-w-sm transition-all duration-300 z-50 bg-red-50 border-red-200 text-red-900';
+                icon.innerHTML = '<i class="fa-solid fa-circle-exclamation text-red-600"></i>';
+            } else {
+                notif.className = 'fixed bottom-6 right-6 p-4 rounded-xl shadow-lg border text-xs max-w-sm transition-all duration-300 z-50 bg-blue-50 border-blue-200 text-blue-900';
+                icon.innerHTML = '<i class="fa-solid fa-circle-info text-blue-600"></i>';
+            }
+
+            notif.classList.remove('hidden');
+            setTimeout(() => {
+                notif.classList.add('hidden');
+            }, 4000);
+        }
+
+        // Concept Explorer logic
+        const concepts = {
+            'concept-solar': '<strong>Solarthermie vs. Photovoltaik (PV):</strong> Photovoltaik erzeugt mithilfe von Halbleitern elektrischen Strom aus Sonnenlicht. Solarthermie fängt die reine Wärme der Sonnenstrahlung mit dunklen Kollektoren auf dem Dach ein und erwärmt damit direkt das Nutzwasser im Haus.',
+            'concept-speicher': '<strong>Wärme speichern:</strong> Große Wassermengen können extrem viel thermische Energie (Wärme) festhalten. Kühlt sich ein Speicher im Keller ab, gibt er diese gespeicherte Wärme an die Heizung ab und wärmt so das Haus.',
+            'concept-restwaerme': '<strong>Das Spülmaschinen-Prinzip:</strong> Beim heißen Klarspülen nehmen Teller und Tassen viel Wärme auf. Nach dem Abpumpen verdampft das Wasser auf der heißen Oberfläche von selbst.'
+        };
+
+        function showConcept(conceptId) {
+            const box = document.getElementById('concept-display-box');
+            if (box) {
+                box.innerHTML = concepts[conceptId];
+                box.classList.remove('hidden');
+            }
+        }
+
+        // --- TASK 1: SOLARSPEICHER CALCULATOR ---
+        function calculateStorageEnergy() {
+            const volumen = parseFloat(document.getElementById('slider-volumen').value);
+            const deltaT = parseFloat(document.getElementById('slider-temp').value);
+
+            // Calculation still physically correct: 1.16 Wh/(kg*K)
+            const c_Wh = 1.16; 
+            const energyWh = volumen * c_Wh * deltaT;
+            const energyKwh = Math.round(energyWh / 1000);
+
+            document.getElementById('val-volumen').innerText = volumen.toLocaleString('de-DE') + ' Liter';
+            document.getElementById('val-temp').innerText = deltaT + ' °C';
+            document.getElementById('calc-result-wh').innerText = energyKwh;
+
+            const target = 1200;
+            const deviation = Math.abs(energyKwh - target);
+            const badge = document.getElementById('target-status');
+
+            if (deviation < 50) {
+                badge.className = "px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-emerald-100 text-emerald-800 border border-emerald-200 animate-bounce";
+                badge.innerHTML = '<i class="fa-solid fa-circle-check"></i> Ziel getroffen (~1200 kWh)!';
+            } else if (energyKwh > target) {
+                badge.className = "px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-blue-100 text-blue-800 border border-blue-200";
+                badge.innerHTML = '<i class="fa-solid fa-circle-info"></i> Über 1200 kWh';
+            } else {
+                badge.className = "px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-slate-200 text-slate-700 border border-slate-300";
+                badge.innerHTML = '<i class="fa-solid fa-temperature-low"></i> Zu wenig Energie';
+            }
+        }
+
+        function checkTask1() {
+            const input = document.getElementById('input-task1').value.trim();
+            if (input.length < 15) {
+                showNotification("Zu kurz!", "Bitte versuche, deine Antwort ausführlicher zu formulieren, um die Funktionsweise physikalisch gut zu erklären.", "error");
+            } else {
+                showNotification("Eingabe gesichert!", "Deine Erklärung wurde erfasst. Vergleiche sie jetzt mit der Musterlösung und trage sie in dein Heft ein!", "success");
+            }
+        }
+
+        // --- TASK 2: DISHWASHER SIMULATION ---
+        let spuelTemperatur = 60; // default 60
+        let simInterval = null;
+        let simTime = 0;
+        let keramikTemp = 60;
+        let plastikTemp = 60;
+
+        // Visual simulation params
+        const keramikWeight = 400; // 400g
+        const plastikWeight = 40;  // 40g
+
+        function setSpuelmodus(mode) {
+            const btnNormal = document.getElementById('btn-mode-normal');
+            const btnEco = document.getElementById('btn-mode-eco');
+
+            if (mode === 'eco') {
+                spuelTemperatur = 40;
+                btnEco.className = "p-2 text-xs font-bold rounded-lg border-2 border-emerald-500 bg-emerald-50 text-emerald-700 transition";
+                btnNormal.className = "p-2 text-xs font-bold rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition";
+                showNotification("ECO-Modus gewählt", "Klarspül-Temperatur auf 40°C herabgesetzt. Sparsam, aber weniger Trocknungswärme!", "info");
+            } else {
+                spuelTemperatur = 60;
+                btnNormal.className = "p-2 text-xs font-bold rounded-lg border-2 border-orange-500 bg-orange-50 text-orange-700 transition";
+                btnEco.className = "p-2 text-xs font-bold rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition";
+                showNotification("Standard-Modus gewählt", "Klarspül-Temperatur auf 60°C eingestellt. Optimal für passive Trocknung.", "info");
+            }
+            resetDishwasherSimulation();
+        }
+
+        function resetDishwasherSimulation() {
+            clearInterval(simInterval);
+            simInterval = null;
+            simTime = 0;
+            keramikTemp = spuelTemperatur;
+            plastikTemp = spuelTemperatur;
+
+            document.getElementById('sim-timer').innerText = "Zeit: t = 0 min";
+            document.getElementById('temp-keramik').innerText = keramikTemp.toFixed(1) + " °C";
+            document.getElementById('temp-plastik').innerText = plastikTemp.toFixed(1) + " °C";
+
+            document.getElementById('temp-keramik').className = "text-sm font-bold font-mono text-orange-400";
+            document.getElementById('temp-plastik').className = "text-sm font-bold font-mono text-orange-400";
+
+            document.getElementById('glow-keramik').style.opacity = (spuelTemperatur - 20) / 100;
+            document.getElementById('glow-plastik').style.opacity = (spuelTemperatur - 20) / 100;
+
+            document.getElementById('drops-keramik').classList.remove('opacity-0');
+            document.getElementById('drops-plastik').classList.remove('opacity-0');
+
+            document.getElementById('status-keramik').innerText = "Klarspülgang...";
+            document.getElementById('status-plastik').innerText = "Klarspülgang...";
+
+            updateEnergyBars();
+            document.getElementById('btn-start-sim').disabled = false;
+        }
+
+        function updateEnergyBars() {
+            const ambientTemp = 20;
+            // Display qualitative bar sizes depending on mass & temperature
+            const kE = Math.max(0, keramikWeight * (keramikTemp - ambientTemp));
+            const pE = Math.max(0, plastikWeight * (plastikTemp - ambientTemp));
+
+            const maxVal = 400 * 40; // Max visual scalar
+            const kPerc = Math.min(100, (kE / maxVal) * 100);
+            const pPerc = Math.min(100, (pE / maxVal) * 100);
+
+            document.getElementById('bar-keramik').style.width = kPerc + "%";
+            document.getElementById('bar-plastik').style.width = pPerc + "%";
+
+            document.getElementById('energy-val-keramik').innerText = kE > 5000 ? "Sehr viel" : (kE > 1000 ? "Mittel" : "Wenig");
+            document.getElementById('energy-val-plastik').innerText = pE > 1000 ? "Mittel" : (pE > 100 ? "Sehr wenig" : "Keine");
+        }
+
+        function startDishwasherSimulation() {
+            if (simInterval) return;
+            document.getElementById('btn-start-sim').disabled = true;
+
+            showNotification("Trocknung läuft", "Das Wasser wurde abgepumpt. Die Restwärme trocknet nun das Geschirr.", "info");
+
+            simInterval = setInterval(() => {
+                simTime += 1;
+                document.getElementById('sim-timer').innerText = `Zeit: t = ${simTime} min`;
+
+                const rKeramik = 0.05; // slow cooling
+                const rPlastik = 0.25; // fast cooling
+                const ambientTemp = 20;
+
+                keramikTemp = keramikTemp - rKeramik * (keramikTemp - ambientTemp);
+                plastikTemp = plastikTemp - rPlastik * (plastikTemp - ambientTemp);
+
+                document.getElementById('temp-keramik').innerText = keramikTemp.toFixed(1) + " °C";
+                document.getElementById('temp-plastik').innerText = plastikTemp.toFixed(1) + " °C";
+
+                document.getElementById('glow-keramik').style.opacity = Math.max(0, (keramikTemp - 20) / 60);
+                document.getElementById('glow-plastik').style.opacity = Math.max(0, (plastikTemp - 20) / 60);
+
+                if (keramikTemp > 38) {
+                    document.getElementById('status-keramik').innerText = "Verdunstung läuft...";
+                } else {
+                    document.getElementById('status-keramik').innerText = "Zu kalt zum Verdunsten!";
+                }
+
+                if (plastikTemp > 38) {
+                    document.getElementById('status-plastik').innerText = "Verdunstung läuft...";
+                } else {
+                    document.getElementById('status-plastik').innerText = "Zu kalt!";
+                    document.getElementById('status-plastik').className = "text-[10px] text-red-400 font-semibold";
+                }
+
+                // Ceramic dried status depending on starting temp
+                if (spuelTemperatur === 60) {
+                    if (simTime >= 8) {
+                        document.getElementById('drops-keramik').classList.add('opacity-0');
+                        document.getElementById('status-keramik').innerText = "Trocken! ✨";
+                        document.getElementById('status-keramik').className = "text-[10px] text-emerald-400 font-bold";
+                    }
+                } else { // ECO 40°C
+                    if (simTime >= 12) {
+                        document.getElementById('drops-keramik').style.opacity = "0.4"; // partially wet
+                        document.getElementById('status-keramik').innerText = "Klamm geblieben!";
+                        document.getElementById('status-keramik').className = "text-[10px] text-orange-400 font-semibold";
+                    }
+                }
+
+                // Plastic remains wet
+                if (simTime >= 5) {
+                    document.getElementById('status-plastik').innerText = "Nass geblieben! 💧";
+                }
+
+                updateEnergyBars();
+
+                if (simTime >= 15) {
+                    clearInterval(simInterval);
+                    simInterval = null;
+                    showNotification("Vorgang beendet", "Vergleiche die Trocknung der beiden Geschirrteile!", "success");
+                }
+            }, 400);
+        }
+
+        function checkTask2() {
+            const ansA = document.getElementById('input-task2a').value.trim();
+            const ansB = document.getElementById('input-task2b').value.trim();
+
+            if (ansA.length < 15 || ansB.length < 15) {
+                showNotification("Noch unvollständig", "Bitte beantworte beide Fragen ausführlicher, um sie prüfen zu lassen.", "error");
+            } else {
+                showNotification("Antworten gespeichert!", "Vergleiche dein Ergebnis mit der Musterlösung und schreibe sie in dein Heft!", "success");
+            }
+        }
+
+        // --- TASK 3: SPEZIFISCHE WÄRMEKAPAZITÄT ---
+        let selectedSubstanceKey = 'water';
+        let heatInterval = null;
+        let subTemp = 20.0;
+        let currentMass = 1.0;
+        let currentPower = 2000;
+
+        // Specific heat capacities in J/(kg*K)
+        const cValues = {
+            'water': 4182,
+            'oil': 2000,
+            'ceramic': 800,
+            'iron': 450
+        };
+
+        const substances = {
+            'water': { name: '💧 Wasser', desc: 'Extrem hohe spezifische Wärmekapazität. Reagiert thermisch extrem träge.', colorClass: 'text-emerald-400' },
+            'oil': { name: '🌻 Rapsöl', desc: 'Mittlere Wärmekapazität. Erhitzt sich etwa doppelt so schnell wie Wasser.', colorClass: 'text-amber-400' },
+            'ceramic': { name: '🧱 Ton/Keramik', desc: 'Niedrige Wärmekapazität. Wird sehr rasch heiß.', colorClass: 'text-orange-400' },
+            'iron': { name: '🍳 Eisen/Stahl', desc: 'Sehr niedrige spezifische Wärmekapazität. Wird extrem schnell glühend heiß.', colorClass: 'text-red-400' }
+        };
+
+        function updateSimParams() {
+            currentMass = parseFloat(document.getElementById('slider-sim-mass').value);
+            currentPower = parseInt(document.getElementById('slider-sim-power').value);
+
+            document.getElementById('val-sim-mass').innerText = currentMass.toFixed(1) + ' kg';
+            document.getElementById('val-sim-power').innerText = currentPower + ' Watt';
+
+            resetHeatingExperiment();
+        }
+
+        function selectSubstance(key) {
+            document.querySelectorAll('[id^="btn-sub-"]').forEach(btn => {
+                btn.className = "p-2.5 text-xs font-bold rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition text-left flex justify-between items-center";
+            });
+
+            const activeBtn = document.getElementById('btn-sub-' + key);
+            activeBtn.className = "p-2.5 text-xs font-bold rounded-lg border-2 border-emerald-600 bg-emerald-50 text-emerald-800 transition text-left flex justify-between items-center";
+
+            selectedSubstanceKey = key;
+            resetHeatingExperiment();
+
+            document.getElementById('sim-substance-name').innerText = substances[key].name;
+            document.getElementById('sim-substance-desc').innerText = substances[key].desc;
+            document.getElementById('sim-substance-temp').className = "text-3xl font-mono font-bold " + substances[key].colorClass;
+        }
+
+        function resetHeatingExperiment() {
+            clearInterval(heatInterval);
+            heatInterval = null;
+            subTemp = 20.0;
+            document.getElementById('sim-substance-temp').innerText = "20.0 °C";
+            document.getElementById('thermo-liquid').style.height = "20%";
+            document.getElementById('btn-heat-sub').disabled = false;
+        }
+
+        function startHeatingExperiment() {
+            if (heatInterval) return;
+            document.getElementById('btn-heat-sub').disabled = true;
+
+            const c = cValues[selectedSubstanceKey];
+            
+            // Physics Engine:
+            // Delta T = (P * dt) / (m * c)
+            // Let dt = 3 seconds of simulated time per step (every 100ms)
+            const dtSim = 3.0;
+
+            showNotification("Heizen gestartet", `Führe ${currentPower} Watt Leistung zu...`, "info");
+
+            heatInterval = setInterval(() => {
+                const energy = currentPower * dtSim; // Joules
+                const deltaTemp = energy / (currentMass * c);
+                subTemp += deltaTemp;
+
+                if (subTemp >= 100) {
+                    subTemp = 100;
+                    clearInterval(heatInterval);
+                    heatInterval = null;
+                    showNotification("Siedepunkt / Sicherheitsgrenze", "Temperatur hat 100°C erreicht.", "success");
+                }
+
+                document.getElementById('sim-substance-temp').innerText = subTemp.toFixed(1) + " °C";
+                
+                const heightPercent = 20 + ((subTemp - 20) / 80) * 80;
+                document.getElementById('thermo-liquid').style.height = heightPercent + "%";
+            }, 100);
+        }
+
+        function checkTask3() {
+            const input = document.getElementById('input-task3').value.trim();
+            if (input.length < 20) {
+                showNotification("Etwas kurz!", "Bitte versuche, deine Umschreibung noch etwas genauer zu fassen.", "error");
+            } else {
+                showNotification("Hervorragend formuliert!", "Vergleiche deine Umschreibung nun mit der Musterformulierung und trage sie in dein Physikheft ein!", "success");
+            }
+        }
+
+        // Initialize state
+        window.onload = function() {
+            calculateStorageEnergy();
+            resetDishwasherSimulation();
+            updateSimParams();
+        };
+    </script>
+</body>
+</html>

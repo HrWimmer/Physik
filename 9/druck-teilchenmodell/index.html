@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physik 9: Druck im Teilchenmodell</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom Styles für Drag & Drop und Simulation */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0fdf4; color: #1f2937; }
+        .dropzone {
+            display: inline-block;
+            min-width: 120px;
+            height: 32px;
+            border: 2px dashed #6b7280;
+            border-radius: 6px;
+            vertical-align: middle;
+            margin: 0 4px;
+            background-color: #e5e7eb;
+            text-align: center;
+            line-height: 28px;
+            transition: all 0.2s;
+        }
+        .dropzone.dragover { background-color: #d1fae5; border-color: #10b981; }
+        .dropzone.filled { border-style: solid; background-color: #fff; border-color: #3b82f6; }
+        .draggable {
+            display: inline-block;
+            padding: 4px 12px;
+            background-color: #3b82f6;
+            color: white;
+            border-radius: 6px;
+            cursor: grab;
+            margin: 4px;
+            user-select: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .draggable:active { cursor: grabbing; transform: scale(0.95); }
+        
+        canvas {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+            border: 1px solid #e5e7eb;
+        }
+
+        /* Slider Customization */
+        input[type=range] {
+            -webkit-appearance: none; width: 100%; background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; height: 20px; width: 20px; border-radius: 50%;
+            background: #2563eb; cursor: pointer; margin-top: -6px; box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%; height: 8px; cursor: pointer; background: #d1d5db; border-radius: 4px;
+        }
+        
+        .gauge-meter { transition: width 0.3s ease-out; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+<div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
+    
+    <!-- Header -->
+    <header class="bg-emerald-600 text-white p-6 text-center">
+        <h1 class="text-3xl font-bold mb-2">Physik: Druck im Teilchenmodell</h1>
+        <p class="text-emerald-100">Interaktives Labor & Übungen für die 9. Klasse (Gymnasium)</p>
+    </header>
+
+    <div class="p-6">
+        
+        <!-- SECTION 1: SIMULATION -->
+        <section class="mb-12 border-b pb-12">
+            <h2 class="text-2xl font-bold mb-4 text-emerald-700">1. Das virtuelle Teilchen-Labor</h2>
+            <p class="mb-6 text-gray-700">Beobachte, wie sich der Druck durch die Bewegungen und Stöße der kleinsten Teilchen zusammensetzt. Teste verschiedene Gefäße!</p>
+
+            <div class="flex flex-col lg:flex-row gap-6">
+                <!-- Canvas Container -->
+                <div class="flex-1 relative">
+                    <canvas id="simCanvas" width="500" height="400" class="w-full h-auto cursor-default"></canvas>
+                </div>
+
+                <!-- Controls -->
+                <div class="w-full lg:w-1/3 bg-gray-50 p-6 rounded-xl border border-gray-200 flex flex-col gap-6">
+
+                    <div>
+                        <h3 class="font-bold mb-2 text-gray-800">1. Modul (Gefäß) wählen</h3>
+                        <div class="flex flex-col gap-2">
+                            <button onclick="setSimMode('balloon')" class="bg-emerald-100 text-emerald-800 border-emerald-300 font-semibold py-2 px-3 rounded border transition text-sm" id="btn-balloon">🎈 Luftballon (Flexibles Volumen)</button>
+                            <button onclick="setSimMode('tank')" class="bg-white text-gray-700 border-gray-300 hover:bg-gray-100 font-semibold py-2 px-3 rounded border transition text-sm" id="btn-tank">🛢️ Gasflasche (Festes Volumen)</button>
+                            <button onclick="setSimMode('deo')" class="bg-white text-gray-700 border-gray-300 hover:bg-gray-100 font-semibold py-2 px-3 rounded border transition text-sm" id="btn-deo">🧴 Deodose (Versiegelt / Erhitzbar)</button>
+                        </div>
+                    </div>
+
+                    <div id="air-controls">
+                        <h3 class="font-bold mb-2 text-gray-800">2. Luftmenge / Ventil</h3>
+                        <p class="text-sm text-gray-600 mb-3" id="pump-desc">Klicke und ziehe den Griff der Pumpe im Bild auf und ab, um den Ballon aufzupumpen.</p>
+                        <div class="flex gap-2">
+                            <button onclick="releaseAir(20)" id="btn-release" class="flex-1 bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-3 rounded shadow-sm transition text-sm">Luft ablassen</button>
+                            <button onclick="resetSim()" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-3 rounded shadow-sm transition text-sm">Neues Gefäß</button>
+                        </div>
+                        
+                        <!-- Schieberegler für Tank -->
+                        <div id="particle-slider-container" class="hidden mt-4 bg-gray-200 p-3 rounded-lg">
+                            <label class="block text-sm font-bold text-gray-700 mb-1">Teilchenmenge im Tank: <span id="particle-slider-val" class="text-blue-600">30</span></label>
+                            <input type="range" id="particle-slider" min="10" max="250" value="30" class="w-full">
+                        </div>
+                        
+                        <!-- NEU: Schieberegler für Ballon Squeeze -->
+                        <div id="squeeze-container" class="mt-4 bg-red-50 p-3 rounded-lg border border-red-200">
+                            <label class="block text-sm font-bold text-red-700 mb-1">Ballon pressen (Volumen ↓)</label>
+                            <input type="range" id="squeeze-slider" min="0" max="60" value="0" class="w-full">
+                        </div>
+
+                        <p class="text-xs text-gray-500 mt-3 text-center">Anzahl Teilchen: <span id="particle-count" class="font-bold">0</span></p>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold mb-2 text-gray-800">3. Temperatur (Heizplatte)</h3>
+                        <p class="text-sm text-gray-600 mb-2">Schalte die Hitze ein, um die Teilchen zu beschleunigen.</p>
+                        <input type="range" id="temp-slider" min="50" max="400" value="150" class="w-full">
+                        <div class="flex justify-between text-xs text-gray-500 mt-1">
+                            <span>Kalt</span>
+                            <span>Heiß</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-inner">
+                        <h3 class="font-bold text-gray-800 mb-1">Druckmesser (Barometer)</h3>
+                        <p class="text-xs text-gray-500 mb-2">Misst die Teilchenstöße an der Wand pro Zeiteinheit.</p>
+                        <div class="w-full bg-gray-200 rounded-full h-4 relative overflow-hidden">
+                            <div id="pressure-bar" class="bg-red-500 h-4 gauge-meter" style="width: 0%;"></div>
+                        </div>
+                        <div class="flex justify-between items-center mt-2">
+                            <span class="text-xs font-bold text-gray-600">Wandkollisionen (pro 0.1s):</span>
+                            <span id="collision-rate" class="font-mono text-sm font-bold text-orange-600">0</span>
+                        </div>
+                        <p class="text-right font-mono font-bold text-lg mt-1"><span id="pressure-val">0.0</span> bar</p>
+                        
+                        <!-- NEU: 5-Sekunden-Messung -->
+                        <div class="mt-4 pt-3 border-t border-gray-200">
+                            <h4 class="text-xs font-bold text-gray-700 mb-2">5-Sekunden Messung (Gesamtstöße)</h4>
+                            <div class="flex items-center justify-between">
+                                <button id="btn-measure" onclick="startMeasurement()" class="bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-bold py-1 px-3 rounded shadow transition">Starten</button>
+                                <div class="text-right flex items-center gap-2">
+                                    <span id="measure-time" class="text-xs font-mono text-gray-500">0.0s</span>
+                                    <span id="measure-result" class="font-mono text-lg font-bold text-indigo-700">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: LÜCKENTEXT -->
+        <section class="mb-12 border-b pb-12">
+            <h2 class="text-2xl font-bold mb-4 text-emerald-700">Aufgabe 1: Wie entsteht Druck?</h2>
+            <p class="mb-4 text-gray-700">Ziehe die passenden Begriffe in die Lücken, um das Phänomen des Gasdrucks im Teilchenmodell korrekt zu beschreiben.</p>
+
+            <div class="bg-blue-50 p-4 rounded-lg border border-blue-100 mb-6" id="word-bank-1">
+                <!-- Words will be generated via JS -->
+            </div>
+
+            <div class="bg-white p-6 rounded-lg border shadow-sm text-lg leading-relaxed" id="lueckentext-container">
+                Der Gasdruck entsteht durch die <span class="dropzone" data-answer="Stöße"></span> der Gasteilchen gegen die <span class="dropzone" data-answer="Gefäßwand"></span>. 
+                Wenn man einen starren Behälter (z.B. eine Gasflasche) aufpumpt, erhöht sich die <span class="dropzone" data-answer="Anzahl"></span> der Teilchen im Inneren. 
+                Da das <span class="dropzone" data-answer="Volumen"></span> des Behälters (im Gegensatz zum Luftballon) starr ist und fast gleich bleibt, kommt es zu <span class="dropzone" data-answer="mehr"></span> Stößen pro Sekunde. 
+                Dadurch <span class="dropzone" data-answer="steigt"></span> der Druck. 
+                Erhöht man die <span class="dropzone" data-answer="Temperatur"></span>, bewegen sich die Teilchen <span class="dropzone" data-answer="schneller"></span>, was dazu führt, dass sie härter und öfter gegen die Wand prallen – der Druck steigt ebenfalls!
+            </div>
+
+            <div class="mt-4">
+                <button onclick="checkLueckentext()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-6 rounded shadow transition">Auswerten</button>
+                <div id="feedback-1" class="mt-4 hidden p-4 rounded-lg"></div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: INTERAKTIVER REGLER -->
+        <section class="mb-12 border-b pb-12">
+            <h2 class="text-2xl font-bold mb-4 text-emerald-700">Aufgabe 2: Das Druck-Gleichgewicht (Sommertag)</h2>
+            <p class="mb-4 text-gray-700">
+                <strong>Szenario:</strong> Du hast dein Fahrrad in der prallen Sonne stehen lassen. Die Sonne erhitzt die Luft im Reifen enorm. Das Volumen des Reifens kann sich nicht verändern.
+                <br><br>
+                <strong>Dein Arbeitsauftrag:</strong><br>
+                1. Simuliere die Sonneneinstrahlung, indem du die <strong>Temperatur auf Maximum</strong> stellst.<br>
+                2. Beobachte, wie der Druck in den roten Gefahrenbereich steigt (Reifen droht zu platzen!).<br>
+                3. Ergreife eine physikalische Maßnahme (Schieberegler unten anpassen), um den Druck wieder exakt in den grünen Bereich <strong>(zwischen 2.0 und 2.5 bar)</strong> zu bringen.
+            </p>
+
+            <div class="bg-gray-100 p-6 rounded-xl border border-gray-300 max-w-2xl mx-auto">
+                <div class="mb-6">
+                    <label class="block font-bold mb-2 text-red-600">Sonneneinstrahlung (Temperatur): <span id="task2-temp-val">20 °C</span></label>
+                    <input type="range" id="task2-temp" min="20" max="80" value="20">
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block font-bold mb-2 text-blue-600">Luftventil (Teilchenmenge): <span id="task2-part-val">100 %</span></label>
+                    <input type="range" id="task2-part" min="30" max="100" value="100">
+                </div>
+
+                <div class="bg-white p-4 rounded-lg border shadow-sm">
+                    <h3 class="font-bold text-center mb-2">Reifendruck</h3>
+                    <div class="w-full bg-gray-200 rounded-full h-8 relative overflow-hidden flex">
+                        <!-- Zones: Yellow (Low) - Green (Good) - Red (Danger) -->
+                        <div class="h-8 bg-yellow-300" style="width: 30%"></div>
+                        <div class="h-8 bg-green-400 border-x-2 border-black" style="width: 20%"></div>
+                        <div class="h-8 bg-red-500" style="width: 50%"></div>
+                        
+                        <!-- Needle -->
+                        <div id="task2-needle" class="absolute top-0 bottom-0 w-2 bg-black transition-all duration-200" style="left: 40%; margin-left: -4px;"></div>
+                    </div>
+                    <p class="text-center font-mono font-bold text-xl mt-2"><span id="task2-pressure-val">2.2</span> bar</p>
+                </div>
+            </div>
+
+            <div class="mt-6 text-center">
+                <button onclick="checkTask2()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-6 rounded shadow transition">Lösung überprüfen</button>
+                <div id="feedback-2" class="mt-4 hidden p-4 rounded-lg text-left"></div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: LOGIK ZUORDNUNG -->
+        <section class="mb-6">
+            <h2 class="text-2xl font-bold mb-4 text-emerald-700">Aufgabe 3: Ursache & Wirkung auf Teilchenebene</h2>
+            <p class="mb-4 text-gray-700">Ordne die makroskopischen Ursachen per Drag & Drop den physikalisch korrekten Auswirkungen im Teilchenmodell zu.</p>
+
+            <div class="flex flex-col md:flex-row gap-8">
+                <!-- Ursachen (Draggables) -->
+                <div class="w-full md:w-1/3 bg-purple-50 p-4 rounded-lg border border-purple-200" id="logic-sources">
+                    <h3 class="font-bold text-purple-800 mb-4">Ursachen (Ziehe diese)</h3>
+                    <!-- Generated via JS -->
+                </div>
+
+                <!-- Wirkungen (Dropzones) -->
+                <div class="w-full md:w-2/3 flex flex-col gap-4" id="logic-targets">
+                    <!-- Generated via JS -->
+                </div>
+            </div>
+
+            <div class="mt-6">
+                <button onclick="checkTask3()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-6 rounded shadow transition">Verknüpfungen Prüfen</button>
+                <div id="feedback-3" class="mt-4 hidden p-4 rounded-lg"></div>
+            </div>
+        </section>
+
+    </div>
+</div>
+
+<script>
+    /* =========================================
+       1. SIMULATION LOGIC (Canvas)
+       ========================================= */
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let mode = 'balloon'; // 'balloon', 'tank', 'deo'
+    let particles = [];
+    let sparks = []; // Speichert die visuellen Kollisions-Funken
+    let temperature = 150; // Speed multiplier
+    let wallHits = 0;
+    let smoothedPressure = 0;
+    let squeezeAmount = 0; // Wie stark der Ballon gepresst wird
+    
+    // Measurement Tool variables
+    let isMeasuring = false;
+    let measureTimeRemaining = 0;
+    let accumulatedHits = 0;
+
+    // Balloon config
+    let balloonRadius = 50;
+    let targetBalloonRadius = 50;
+    let balloonRadiusX = 50;
+    let balloonRadiusY = 50;
+    const minBalloonRadius = 50;
+    const maxBalloonRadius = 160;
+    
+    // Tank config (Kreis)
+    const tankRadius = 120;
+    
+    // Deo config (Rechteck)
+    const deoWidth = 100;
+    const deoHeight = 220;
+
+    let isPopped = false;
+
+    class Particle {
+        constructor(x, y) {
+            this.x = x;
+            this.y = y;
+            const angle = Math.random() * Math.PI * 2;
+            this.vx = Math.cos(angle);
+            this.vy = Math.sin(angle);
+            this.radius = 3;
+        }
+
+        update(tempFactor) {
+            const speed = (tempFactor / 100);
+            this.x += this.vx * speed;
+            this.y += this.vy * speed;
+
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const dx = this.x - cx;
+            const dy = this.y - cy;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+
+            if (!isPopped) {
+                if (mode === 'balloon') {
+                    // Ellipsen-Kollision (für das Ovale Zusammendrücken)
+                    let a = Math.max(5, balloonRadiusX - this.radius);
+                    let b = Math.max(5, balloonRadiusY - this.radius);
+                    
+                    let distSq = (dx * dx) / (a * a) + (dy * dy) / (b * b);
+                    
+                    if (distSq >= 1) {
+                        // Normalenvektor der Ellipse am Auftreffpunkt
+                        let nx = dx / (a * a);
+                        let ny = dy / (b * b);
+                        let nLen = Math.sqrt(nx * nx + ny * ny);
+                        nx /= nLen;
+                        ny /= nLen;
+                        
+                        // Reflektieren
+                        const dot = this.vx * nx + this.vy * ny;
+                        this.vx -= 2 * dot * nx;
+                        this.vy -= 2 * dot * ny;
+                        
+                        // Zurück in die Ellipse schieben (verhindert Steckenbleiben)
+                        let scale = 1 / Math.sqrt(distSq);
+                        this.x = cx + dx * scale * 0.98;
+                        this.y = cy + dy * scale * 0.98;
+                        
+                        wallHits++;
+                        sparks.push({x: this.x, y: this.y, life: 1.0});
+                    }
+                } else if (mode === 'tank') {
+                    let limitRad = tankRadius;
+                    if (dist + this.radius > limitRad) {
+                        // Standard Kreis-Reflektion
+                        const nx = dx / dist;
+                        const ny = dy / dist;
+                        const dot = this.vx * nx + this.vy * ny;
+                        this.vx -= 2 * dot * nx;
+                        this.vy -= 2 * dot * ny;
+                        
+                        this.x = cx + nx * (limitRad - this.radius);
+                        this.y = cy + ny * (limitRad - this.radius);
+                        wallHits++;
+                        sparks.push({x: this.x, y: this.y, life: 1.0});
+                    }
+                } else if (mode === 'deo') {
+                    // Reflektieren am Rechteck-Rand
+                    let left = cx - deoWidth/2;
+                    let right = cx + deoWidth/2;
+                    let top = cy - deoHeight/2;
+                    let bottom = cy + deoHeight/2;
+                    
+                    let hit = false;
+                    if (this.x - this.radius < left) { this.x = left + this.radius; this.vx *= -1; hit = true; }
+                    if (this.x + this.radius > right) { this.x = right - this.radius; this.vx *= -1; hit = true; }
+                    if (this.y - this.radius < top) { this.y = top + this.radius; this.vy *= -1; hit = true; }
+                    if (this.y + this.radius > bottom) { this.y = bottom - this.radius; this.vy *= -1; hit = true; }
+                    
+                    if (hit) {
+                        wallHits++;
+                        sparks.push({x: this.x, y: this.y, life: 1.0});
+                    }
+                }
+            } else {
+                // Wenn geplatzt: Teilchen prallen an den Canvas-Rändern ab
+                if (this.x - this.radius < 0) { this.x = this.radius; this.vx *= -1; }
+                if (this.x + this.radius > canvas.width) { this.x = canvas.width - this.radius; this.vx *= -1; }
+                if (this.y - this.radius < 0) { this.y = this.radius; this.vy *= -1; }
+                if (this.y + this.radius > canvas.height) { this.y = canvas.height - this.radius; this.vy *= -1; }
+            }
+        }
+
+        draw() {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+            let hue = 240 - (temperature - 50) * (240/350); 
+            ctx.fillStyle = `hsl(${hue}, 80%, 45%)`;
+            ctx.fill();
+            ctx.closePath();
+        }
+    }
+
+    function setSimMode(newMode) {
+        mode = newMode;
+        
+        // UI Updates
+        let btns = ['balloon', 'tank', 'deo'];
+        btns.forEach(b => {
+            let el = document.getElementById('btn-' + b);
+            if(el) {
+                if(b === mode) {
+                    el.className = "bg-emerald-100 text-emerald-800 border-emerald-300 font-semibold py-2 px-3 rounded border transition text-sm";
+                } else {
+                    el.className = "bg-white text-gray-700 border-gray-300 hover:bg-gray-100 font-semibold py-2 px-3 rounded border transition text-sm";
+                }
+            }
+        });
+
+        let btnRelease = document.getElementById('btn-release');
+        let pumpDesc = document.getElementById('pump-desc');
+        let slider = document.getElementById('temp-slider');
+        let partSliderCont = document.getElementById('particle-slider-container');
+        let squeezeCont = document.getElementById('squeeze-container');
+        
+        if (mode === 'deo') {
+            btnRelease.disabled = true;
+            btnRelease.classList.replace('bg-orange-500', 'bg-gray-400');
+            pumpDesc.innerHTML = "<strong class='text-red-500'>Die Deodose ist fest verschlossen!</strong> Du kannst keine Luft hinzufügen oder ablassen. Erhöhe die Temperatur, um zu sehen, was passiert.";
+            slider.value = 100; // Etwas kühlerer Start für Deo
+            partSliderCont.classList.add('hidden');
+            if(squeezeCont) squeezeCont.classList.add('hidden');
+            canvas.style.cursor = 'default';
+        } else if (mode === 'tank') {
+            btnRelease.disabled = true;
+            btnRelease.classList.replace('bg-orange-500', 'bg-gray-400');
+            pumpDesc.innerHTML = "Verwende den <strong>Schieberegler</strong> unten, um Gas in die Flasche zu füllen oder abzulassen.";
+            partSliderCont.classList.remove('hidden');
+            if(squeezeCont) squeezeCont.classList.add('hidden');
+            canvas.style.cursor = 'default';
+        } else {
+            btnRelease.disabled = false;
+            btnRelease.classList.replace('bg-gray-400', 'bg-orange-500');
+            pumpDesc.innerText = "Klicke und ziehe den Griff der Pumpe im Bild auf und ab, um den Ballon aufzupumpen.";
+            partSliderCont.classList.add('hidden');
+            if(squeezeCont) squeezeCont.classList.remove('hidden');
+            canvas.style.cursor = 'ns-resize'; // Zeigt an, dass man vertikal ziehen kann
+        }
+
+        resetSim();
+    }
+
+    function resetSim() {
+        particles = [];
+        sparks = [];
+        wallHits = 0;
+        smoothedPressure = 0;
+        squeezeAmount = 0;
+        balloonRadius = minBalloonRadius;
+        targetBalloonRadius = minBalloonRadius;
+        isPopped = false;
+        
+        let sqSlider = document.getElementById('squeeze-slider');
+        if(sqSlider) sqSlider.value = 0;
+
+        if(mode === 'balloon') {
+            pumpAir(10);
+        } else if (mode === 'tank') {
+            let partSlider = document.getElementById('particle-slider');
+            if(partSlider) {
+                partSlider.value = 30;
+                document.getElementById('particle-slider-val').innerText = 30;
+            }
+            pumpAir(30);
+        } else if (mode === 'deo') {
+            // Fester initialer Inhalt
+            for(let i=0; i<80; i++) spawnParticle();
+        }
+        
+        // Update Temp UI manually
+        let tSlider = document.getElementById('temp-slider');
+        if (tSlider) temperature = parseInt(tSlider.value);
+    }
+
+    function spawnParticle() {
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        let x, y;
+
+        if (isPopped) {
+            x = cx + (Math.random() - 0.5) * 100;
+            y = cy + (Math.random() - 0.5) * 100;
+        } else if (mode === 'balloon') {
+            const angle = Math.random() * Math.PI * 2;
+            const r = Math.random() * (targetBalloonRadius - 5);
+            x = cx + Math.cos(angle) * r;
+            y = cy + Math.sin(angle) * r;
+        } else if (mode === 'tank') {
+            const angle = Math.random() * Math.PI * 2;
+            const r = Math.random() * (tankRadius - 5);
+            x = cx + Math.cos(angle) * r;
+            y = cy + Math.sin(angle) * r;
+        } else if (mode === 'deo') {
+            x = cx + (Math.random() - 0.5) * (deoWidth - 10);
+            y = cy + (Math.random() - 0.5) * (deoHeight - 10);
+        }
+        
+        particles.push(new Particle(x, y));
+    }
+
+    let partialParticles = 0;
+    function pumpAir(amount) {
+        if (isPopped || mode === 'deo') return; // Deo ist zu, geplatztes ist kaputt
+        
+        partialParticles += amount;
+        let toAdd = Math.floor(partialParticles);
+        
+        if(toAdd > 0) {
+            for(let i=0; i<toAdd; i++) spawnParticle();
+            partialParticles -= toAdd;
+        }
+    }
+
+    function releaseAir(amount) {
+        if (isPopped || mode === 'deo') {
+            if (isPopped) particles = [];
+            return;
+        }
+        particles.splice(0, amount);
+    }
+
+    // --- NEU: Messfunktion ---
+    function startMeasurement() {
+        if (isMeasuring) return;
+        isMeasuring = true;
+        measureTimeRemaining = 5000;
+        accumulatedHits = 0;
+        
+        let btn = document.getElementById('btn-measure');
+        if(btn) {
+            btn.disabled = true;
+            btn.classList.add('opacity-50');
+        }
+        document.getElementById('measure-result').innerText = "0";
+    }
+
+    // Main Game Loop
+    setInterval(() => {
+        // Measurement Logik (muss VOR dem Reset von wallHits passieren)
+        if (isMeasuring) {
+            accumulatedHits += wallHits;
+            measureTimeRemaining -= 100;
+            
+            document.getElementById('measure-time').innerText = (measureTimeRemaining / 1000).toFixed(1) + "s";
+            document.getElementById('measure-result').innerText = accumulatedHits;
+            
+            if (measureTimeRemaining <= 0) {
+                isMeasuring = false;
+                let btn = document.getElementById('btn-measure');
+                if(btn) {
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-50');
+                }
+                document.getElementById('measure-time').innerText = "Fertig";
+            }
+        }
+
+        // Calculate Pressure every 100ms based on wall hits
+        let rawPressure = (wallHits * (temperature/100)) / 10;
+        
+        if (isPopped) {
+            rawPressure = 0; // Druck ist weg
+        } else {
+            if (mode === 'balloon') {
+                if(balloonRadius >= maxBalloonRadius - 5 || squeezeAmount > 0) {
+                    // Wenn mechanisch gepresst oder prall voll -> Druck steigt drastisch an!
+                    rawPressure *= (1.5 + (squeezeAmount / 15)); 
+                } else {
+                    // PHYSIKALISCH KORREKT: Isobare Ausdehnung!
+                    // Druck bleibt konstant etwas über 1 bar (zur Überwindung der Gummispannung)
+                    rawPressure = Math.min(rawPressure, 0.05); 
+                }
+            } else if (mode === 'tank') {
+                rawPressure *= 1.2; // Starr, Druck steigt linear mit Kollisionen
+            } else if (mode === 'deo') {
+                rawPressure *= 1.4; // Starr, Druck steigt stark an
+            }
+        }
+
+        // Anzeige der reinen Kollisions-Rate aktualisieren
+        let cRate = document.getElementById('collision-rate');
+        if (cRate) cRate.innerText = wallHits;
+
+        smoothedPressure = smoothedPressure * 0.8 + rawPressure * 0.2; // Smoothing
+        wallHits = 0; // Reset counter
+        
+        // Basisdruck (1 bar Außendruck) + relativer Druck durch Wandstöße
+        let absolutePressure = isPopped ? 1.0 : (1.0 + smoothedPressure);
+        if(mode === 'deo' && isPopped) absolutePressure = 1.0;
+        
+        let barPercent = Math.min(100, (absolutePressure / 12) * 100); // 12 bar = max Skala
+        let barColor = 'bg-green-500';
+        if (barPercent > 60) barColor = 'bg-yellow-500';
+        if (barPercent > 85) barColor = 'bg-red-600';
+        
+        let pBar = document.getElementById('pressure-bar');
+        if (pBar) {
+            pBar.className = `h-4 gauge-meter ${barColor}`;
+            pBar.style.width = barPercent + '%';
+        }
+        
+        let displayBar = absolutePressure.toFixed(1);
+        let pVal = document.getElementById('pressure-val');
+        if (pVal) pVal.innerText = displayBar;
+        
+        let pCount = document.getElementById('particle-count');
+        if (pCount) pCount.innerText = particles.length;
+
+        // Platzen durch zu hohen Druck (gilt für Ballon und Deo)
+        if (!isPopped && smoothedPressure > 6.5 && (mode === 'deo' || mode === 'balloon')) {
+            isPopped = true;
+        }
+
+    }, 100);
+
+    function drawHeater(cx, cy) {
+        let heatFactor = Math.max(0, (temperature - 150) / 250); 
+        if (heatFactor <= 0) return;
+        
+        ctx.save();
+        ctx.translate(cx, canvas.height - 15);
+        ctx.globalAlpha = heatFactor;
+        
+        ctx.fillStyle = '#1f2937';
+        ctx.fillRect(-60, -5, 120, 10);
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(-50, -7, 100, 5);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(-30, -7, 60, 3);
+        
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        let waveOffset = (Date.now() / 200) % (Math.PI * 2);
+        for(let i = -40; i <= 40; i += 20) {
+            ctx.moveTo(i, -10);
+            ctx.quadraticCurveTo(i - 10 + Math.sin(waveOffset)*5, -25, i, -40);
+        }
+        ctx.stroke();
+        
+        ctx.restore();
+    }
+
+    // --- NEUE PUMPEN-ZEICHNUNG AUF CANVAS ---
+    let pumpHandleY = 200; // Y-Position des Pumpengriffs
+    function drawPump() {
+        if (mode === 'deo' || mode === 'tank') return; // Nur beim Ballon
+
+        let px = 430; // Zylinder Mitte X
+        let py = 380; // Zylinder Boden Y
+
+        // Zylinder Maße
+        let cylW = 30;
+        let cylH = 140;
+        let cylX = px - cylW/2;
+        let cylY = py - cylH;
+
+        // Schlauchanschluss an der Pumpe
+        ctx.fillStyle = '#374151';
+        ctx.beginPath();
+        ctx.arc(px - 15, py - 15, 6, 0, Math.PI*2);
+        ctx.fill();
+
+        // Pumpen-Stange
+        ctx.fillStyle = '#d1d5db';
+        ctx.strokeStyle = '#9ca3af';
+        ctx.lineWidth = 2;
+        ctx.fillRect(px - 4, pumpHandleY, 8, cylY - pumpHandleY);
+        ctx.strokeRect(px - 4, pumpHandleY, 8, cylY - pumpHandleY);
+
+        // Pumpen-Zylinder (Gehäuse)
+        let grad = ctx.createLinearGradient(cylX, 0, cylX + cylW, 0);
+        grad.addColorStop(0, '#9ca3af');
+        grad.addColorStop(0.5, '#f3f4f6');
+        grad.addColorStop(1, '#6b7280');
+        ctx.fillStyle = grad;
+        ctx.fillRect(cylX, cylY, cylW, cylH);
+        ctx.strokeStyle = '#4b5563';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cylX, cylY, cylW, cylH);
+
+        // Fuß/Standfläche der Pumpe
+        ctx.fillStyle = '#1f2937';
+        ctx.beginPath();
+        ctx.ellipse(px, py, 40, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Griff der Pumpe
+        ctx.fillStyle = '#111827';
+        ctx.beginPath();
+        ctx.roundRect(px - 35, pumpHandleY - 12, 70, 16, 8);
+        ctx.fill();
+        
+        // Label auf dem Griff
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 10px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('Pumpe', px, pumpHandleY - 1);
+    }
+
+    function drawTube(cx, cy) {
+        if (mode === 'deo' || mode === 'tank') return; 
+
+        ctx.save();
+        ctx.beginPath();
+        
+        // Startet exakt am Schlauchanschluss der gezeichneten Pumpe
+        let startX = 415; 
+        let startY = 365;
+        ctx.moveTo(startX, startY); 
+        
+        let knotX = cx;
+        // Benutze nun balloonRadiusY, da das Oval sich vertikal wölbt
+        let knotY = isPopped ? cy + maxBalloonRadius - 40 : cy + balloonRadiusY + 10; 
+        
+        // Realistisch durchhängende Bezier-Kurve
+        ctx.bezierCurveTo(startX - 50, startY + 50, knotX + 40, knotY + 50, knotX, knotY);
+        
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 10;
+        ctx.strokeStyle = '#374151'; // Dunkler Rand
+        ctx.stroke();
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#9ca3af'; // Helles Innere
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    function drawHands(cx, cy, radiusX, squeeze) {
+        if (squeeze <= 0 || isPopped || mode !== 'balloon') return;
+        
+        ctx.save();
+        let handColor = '#fca5a5';
+        let strokeColor = '#dc2626';
+        let handW = 20;
+        let handH = 70;
+        
+        // Linke Hand (Position hängt vom X-Radius der Ellipse ab)
+        let lx = cx - radiusX - handW;
+        let ly = cy - handH/2;
+        ctx.fillStyle = handColor;
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = 2;
+        
+        ctx.beginPath();
+        ctx.roundRect(lx, ly, handW, handH, 10);
+        ctx.fill(); ctx.stroke();
+        
+        // Kraft-Pfeil links
+        ctx.fillStyle = strokeColor;
+        ctx.beginPath();
+        ctx.moveTo(lx - 25, cy - 6);
+        ctx.lineTo(lx - 5, cy - 6);
+        ctx.lineTo(lx - 5, cy - 12);
+        ctx.lineTo(lx + 8, cy);
+        ctx.lineTo(lx - 5, cy + 12);
+        ctx.lineTo(lx - 5, cy + 6);
+        ctx.lineTo(lx - 25, cy + 6);
+        ctx.fill();
+
+        // Rechte Hand (Position hängt vom X-Radius ab)
+        let rx = cx + radiusX;
+        let ry = cy - handH/2;
+        
+        ctx.beginPath();
+        ctx.roundRect(rx, ry, handW, handH, 10);
+        ctx.fill(); ctx.stroke();
+
+        // Kraft-Pfeil rechts
+        ctx.beginPath();
+        ctx.moveTo(rx + handW + 25, cy - 6);
+        ctx.lineTo(rx + handW + 5, cy - 6);
+        ctx.lineTo(rx + handW + 5, cy - 12);
+        ctx.lineTo(rx + handW - 8, cy);
+        ctx.lineTo(rx + handW + 5, cy + 12);
+        ctx.lineTo(rx + handW + 5, cy + 6);
+        ctx.lineTo(rx + handW + 25, cy + 6);
+        ctx.fill();
+
+        ctx.restore();
+    }
+
+    function drawPressureMath(cx, cy, offsetRadius) {
+        let absolutePressure = isPopped ? 1.0 : (1.0 + smoothedPressure);
+        let pInDisplay = absolutePressure.toFixed(2);
+        
+        ctx.fillStyle = (mode === 'balloon') ? '#dc2626' : '#1f2937';
+        if(isPopped) ctx.fillStyle = '#dc2626';
+        ctx.textAlign = 'left';
+        
+        let textX = cx - 38;
+        let textY = cy - offsetRadius + 20;
+        if(mode === 'deo' && !isPopped) textY = cy;
+        
+        ctx.font = 'italic bold 16px Arial';
+        ctx.fillText('p', textX, textY);
+        ctx.font = 'bold 11px Arial';
+        ctx.fillText('innen', textX + 10, textY + 5);
+        ctx.font = 'bold 16px Arial';
+        ctx.fillText(`= ${pInDisplay} bar`, textX + 45, textY);
+    }
+
+    function drawContainer() {
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+
+        drawHeater(cx, cy);
+        drawTube(cx, cy);
+        drawPump(); // Pumpe hinter dem Ballon, aber über dem Heizfeld zeichnen
+
+        if (!isPopped) {
+            if (mode === 'balloon') {
+                ctx.beginPath();
+                // OVAL ZEICHNEN anstelle eines festen Kreises
+                ctx.ellipse(cx, cy, balloonRadiusX, balloonRadiusY, 0, 0, Math.PI * 2);
+                let fillAlpha = Math.max(0.05, 0.3 - (balloonRadius/maxBalloonRadius)*0.2);
+                ctx.fillStyle = `rgba(239, 68, 68, ${fillAlpha})`; 
+                ctx.fill();
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                // Knotenkörper
+                ctx.beginPath();
+                ctx.moveTo(cx - 10, cy + balloonRadiusY);
+                ctx.lineTo(cx + 10, cy + balloonRadiusY);
+                ctx.lineTo(cx, cy + balloonRadiusY + 15);
+                ctx.fillStyle = '#ef4444';
+                ctx.fill();
+
+                drawHands(cx, cy, balloonRadiusX, squeezeAmount);
+                drawPressureMath(cx, cy, 40);
+
+            } else if (mode === 'tank') {
+                ctx.beginPath();
+                ctx.arc(cx, cy, tankRadius, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(156, 163, 175, 0.2)'; // Hellgrau transparent
+                ctx.fill();
+                ctx.strokeStyle = '#4b5563'; // Dunkelgrau
+                ctx.lineWidth = 8;
+                ctx.stroke();
+                
+                // Ventil oben auf die Flasche zeichnen (wie bei einer echten Gasflasche)
+                ctx.fillStyle = '#374151';
+                ctx.fillRect(cx - 15, cy - tankRadius - 20, 30, 20); // Hauptventil
+                ctx.fillRect(cx - 5, cy - tankRadius - 30, 10, 10); // Drehrad-Hals
+                ctx.fillStyle = '#ef4444'; // rotes Rad
+                ctx.fillRect(cx - 20, cy - tankRadius - 35, 40, 6);
+                
+                drawPressureMath(cx, cy, 40);
+
+            } else if (mode === 'deo') {
+                // Zeichne die Deodose
+                let left = cx - deoWidth/2;
+                let top = cy - deoHeight/2;
+                
+                // Körper
+                ctx.fillStyle = 'rgba(216, 180, 254, 0.2)'; // Leicht lila
+                ctx.fillRect(left, top, deoWidth, deoHeight);
+                ctx.strokeStyle = '#6b7280';
+                ctx.lineWidth = 4;
+                ctx.strokeRect(left, top, deoWidth, deoHeight);
+                
+                // Sprühkopf (oben)
+                ctx.fillStyle = '#e5e7eb';
+                ctx.beginPath();
+                ctx.moveTo(left + 20, top);
+                ctx.lineTo(left + 30, top - 20);
+                ctx.lineTo(cx + deoWidth/2 - 30, top - 20);
+                ctx.lineTo(cx + deoWidth/2 - 20, top);
+                ctx.fill();
+                ctx.stroke();
+                
+                ctx.fillStyle = '#ef4444'; // Roter Drücker
+                ctx.fillRect(cx - 15, top - 30, 30, 10);
+                
+                drawPressureMath(cx, cy, 0);
+            }
+        } else {
+            // Fragmente für geplatzten Zustand
+            if (mode === 'balloon') {
+                ctx.fillStyle = '#ef4444';
+                ctx.beginPath();
+                ctx.moveTo(cx - 10, cy + maxBalloonRadius - 55);
+                ctx.lineTo(cx + 10, cy + maxBalloonRadius - 55);
+                ctx.lineTo(cx, cy + maxBalloonRadius - 40);
+                ctx.fill();
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy + maxBalloonRadius - 55);
+                ctx.quadraticCurveTo(cx - 20, cy + maxBalloonRadius - 80, cx - 40, cy + maxBalloonRadius - 50);
+                ctx.moveTo(cx, cy + maxBalloonRadius - 55);
+                ctx.quadraticCurveTo(cx + 30, cy + maxBalloonRadius - 90, cx + 50, cy + maxBalloonRadius - 60);
+                ctx.stroke();
+            } else if (mode === 'deo') {
+                // Aufgerissene Deodose
+                let left = cx - deoWidth/2;
+                let top = cy - deoHeight/2;
+                
+                ctx.strokeStyle = '#6b7280';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                // Linke Wand
+                ctx.moveTo(left, top); ctx.lineTo(left, cy + deoHeight/2);
+                // Rechte Wand zerfetzt
+                ctx.moveTo(cx + deoWidth/2, cy + deoHeight/2);
+                ctx.lineTo(cx + deoWidth/2 + 20, cy);
+                ctx.lineTo(cx + deoWidth/2 - 10, cy - 30);
+                ctx.lineTo(cx + deoWidth/2 + 30, top);
+                ctx.stroke();
+            }
+            
+            // Text PENG für Ballon und Deo
+            if(mode !== 'tank') {
+                ctx.fillStyle = '#dc2626';
+                ctx.font = 'bold 24px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(`PENG!`, cx, cy - 20);
+                drawPressureMath(cx, cy, -20);
+            }
+        }
+
+        // Außendruck 
+        ctx.fillStyle = '#4b5563';
+        ctx.textAlign = 'left';
+        ctx.font = 'italic bold 14px Arial';
+        ctx.fillText('p', 20, 30);
+        ctx.font = 'bold 10px Arial';
+        ctx.fillText('außen', 30, 34);
+        ctx.font = 'bold 14px Arial';
+        ctx.fillText(`= 1.00 bar`, 65, 30);
+    }
+
+    function animate() {
+        let tSlider = document.getElementById('temp-slider');
+        if (tSlider) temperature = parseInt(tSlider.value);
+        
+        let sqSlider = document.getElementById('squeeze-slider');
+        if (sqSlider) squeezeAmount = parseInt(sqSlider.value);
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        if (!isPopped) {
+            if (mode === 'balloon') {
+                let tempFactor = temperature / 150; 
+                let dynamicTargetRadius = minBalloonRadius + (particles.length * 1.5) * tempFactor;
+                
+                // Basis-Größe aktualisieren (ohne den Squeeze abzuziehen, da Squeeze nur die Form ändert)
+                targetBalloonRadius = dynamicTargetRadius;
+                
+                if (targetBalloonRadius > maxBalloonRadius + 10) {
+                    isPopped = true;
+                } else {
+                    targetBalloonRadius = Math.max(40, Math.min(maxBalloonRadius, targetBalloonRadius)); // Mindestgröße 40
+                    balloonRadius += (targetBalloonRadius - balloonRadius) * 0.1;
+                }
+                
+                // Ellipsen-Radii berechnen:
+                // Horizontaler Radius schrumpft, vertikaler Radius wächst (das Volumen wird dabei umgeschichtet)
+                balloonRadiusX = Math.max(20, balloonRadius - squeezeAmount * 1.2);
+                balloonRadiusY = balloonRadius + (squeezeAmount * 0.8);
+
+            }
+            // Tank und Deo bleiben starr
+        }
+        
+        drawContainer();
+
+        // Positionen updaten (inklusive Wand-Kollisionen)
+        for (let p of particles) {
+            p.update(temperature);
+        }
+
+        // Gegenseitige Teilchen-Kollisionen (2D Elastischer Stoß)
+        for (let i = 0; i < particles.length; i++) {
+            for (let j = i + 1; j < particles.length; j++) {
+                let p1 = particles[i];
+                let p2 = particles[j];
+                let dx = p2.x - p1.x;
+                let dy = p2.y - p1.y;
+                let dist = Math.sqrt(dx * dx + dy * dy);
+                let minDist = p1.radius + p2.radius;
+
+                if (dist < minDist && dist > 0) {
+                    let overlap = minDist - dist;
+                    let nx = dx / dist;
+                    let ny = dy / dist;
+
+                    p1.x -= nx * overlap / 2;
+                    p1.y -= ny * overlap / 2;
+                    p2.x += nx * overlap / 2;
+                    p2.y += ny * overlap / 2;
+
+                    let v1n = p1.vx * nx + p1.vy * ny;
+                    let v2n = p2.vx * nx + p2.vy * ny;
+                    let v1t = p1.vx * -ny + p1.vy * nx;
+                    let v2t = p2.vx * -ny + p2.vy * nx;
+
+                    p1.vx = v2n * nx + v1t * -ny;
+                    p1.vy = v2n * ny + v1t * nx;
+                    p2.vx = v1n * nx + v2t * -ny;
+                    p2.vy = v1n * ny + v2t * nx;
+                }
+            }
+        }
+
+        for (let p of particles) {
+            p.draw();
+        }
+        
+        for (let i = sparks.length - 1; i >= 0; i--) {
+            let s = sparks[i];
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, 4 * s.life, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(251, 191, 36, ${s.life})`;
+            ctx.fill();
+            s.life -= 0.1;
+            if (s.life <= 0) sparks.splice(i, 1);
+        }
+
+        requestAnimationFrame(animate);
+    }
+
+    // --- Interaktive Canvas Pumpe Logik ---
+    let isPumping = false;
+    let pumpStrokeMax = 150; 
+    
+    // Hilfsfunktion für korrekte Maus/Touch-Koordinaten im Canvas
+    function getMousePos(evt) {
+        let rect = canvas.getBoundingClientRect();
+        let scaleY = canvas.height / rect.height;
+        let scaleX = canvas.width / rect.width;
+        let clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        let clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        return {
+            x: (clientX - rect.left) * scaleX,
+            y: (clientY - rect.top) * scaleY
+        };
+    }
+
+    function startPump(evt) {
+        if(mode !== 'balloon') return;
+        let pos = getMousePos(evt);
+        // Prüfen ob Klick auf dem Pumpengriff stattfand (x: 395-465, y um handleY)
+        if (pos.x >= 380 && pos.x <= 480 && pos.y >= pumpHandleY - 30 && pos.y <= pumpHandleY + 30) {
+            isPumping = true;
+            pumpStrokeMax = pumpHandleY;
+        }
+    }
+
+    function movePump(evt) {
+        if(!isPumping) return;
+        let pos = getMousePos(evt);
+        let newY = pos.y;
+        
+        // Mechanische Grenzen der Pumpe
+        if(newY < 130) newY = 130; 
+        if(newY > 240) newY = 240;   
+        
+        if(newY > pumpHandleY) { // Bewegung nach unten (Druck)
+            let diff = newY - Math.max(pumpHandleY, pumpStrokeMax);
+            if (diff > 0) {
+                pumpAir(diff * 0.2); // Teilchen injizieren
+                pumpStrokeMax = newY; 
+            }
+        } 
+        else if (newY < pumpStrokeMax) { // Bewegung nach oben (Aufziehen)
+            pumpStrokeMax = newY; // Setzt den tiefsten Punkt zurück
+        }
+
+        pumpHandleY = newY;
+    }
+
+    function endPump() {
+        isPumping = false;
+    }
+
+    // Event Listener direkt ans Canvas binden
+    canvas.addEventListener('mousedown', startPump);
+    canvas.addEventListener('touchstart', (e) => { e.preventDefault(); startPump(e); });
+    
+    window.addEventListener('mousemove', movePump);
+    window.addEventListener('mouseup', endPump);
+    window.addEventListener('touchmove', (e) => { if(isPumping) e.preventDefault(); movePump(e); }, {passive: false});
+    window.addEventListener('touchend', endPump);
+    
+    // Event Listener für den Tank-Schieberegler
+    const partSlider = document.getElementById('particle-slider');
+    if (partSlider) {
+        partSlider.addEventListener('input', (e) => {
+            if (mode !== 'tank') return;
+            let target = parseInt(e.target.value);
+            document.getElementById('particle-slider-val').innerText = target;
+            let current = particles.length;
+            
+            // Teilchen dynamisch hinzufügen oder löschen, bis der Zielwert erreicht ist
+            if (target > current) {
+                for(let i=0; i < target - current; i++) spawnParticle();
+            } else if (target < current) {
+                particles.splice(0, current - target);
+            }
+        });
+    }
+    // --------------------------------
+
+    // Init Simulation
+    setSimMode('balloon'); // Startet standardmäßig mit dem Ballon
+    animate(); 
+
+    /* =========================================
+       2. DRAG AND DROP LÜCKENTEXT
+       ========================================= */
+    const words = ["Stöße", "Gefäßwand", "Anzahl", "Volumen", "mehr", "steigt", "Temperatur", "schneller", "sinkt", "weniger"];
+    const wordBank1 = document.getElementById('word-bank-1');
+    
+    words.sort(() => Math.random() - 0.5).forEach((word, index) => {
+        let el = document.createElement('div');
+        el.className = 'draggable';
+        el.draggable = true;
+        el.id = 'word-' + index;
+        el.innerText = word;
+        el.setAttribute('data-word', word);
+        
+        el.addEventListener('dragstart', (e) => {
+            e.dataTransfer.setData('text/plain', e.target.id);
+        });
+        wordBank1.appendChild(el);
+    });
+
+    const dropzones = document.querySelectorAll('.dropzone');
+    dropzones.forEach(zone => {
+        zone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            if(!zone.hasChildNodes()) zone.classList.add('dragover');
+        });
+        zone.addEventListener('dragleave', () => {
+            zone.classList.remove('dragover');
+        });
+        zone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            zone.classList.remove('dragover');
+            const id = e.dataTransfer.getData('text/plain');
+            const draggedElement = document.getElementById(id);
+            
+            if (draggedElement && !zone.hasChildNodes()) {
+                zone.appendChild(draggedElement);
+                zone.classList.add('filled');
+            }
+        });
+        
+        zone.addEventListener('click', (e) => {
+            if(zone.hasChildNodes()) {
+                const child = zone.firstChild;
+                wordBank1.appendChild(child);
+                zone.classList.remove('filled');
+            }
+        });
+    });
+
+    function checkLueckentext() {
+        let correctCount = 0;
+        let total = dropzones.length;
+        
+        dropzones.forEach(zone => {
+            const expected = zone.getAttribute('data-answer');
+            if (zone.hasChildNodes()) {
+                const actual = zone.firstChild.getAttribute('data-word');
+                if (expected === actual) {
+                    correctCount++;
+                    zone.style.borderColor = '#10b981'; 
+                    zone.style.backgroundColor = '#d1fae5';
+                } else {
+                    zone.style.borderColor = '#ef4444'; 
+                    zone.style.backgroundColor = '#fee2e2';
+                }
+            } else {
+                zone.style.borderColor = '#ef4444';
+            }
+        });
+
+        const feedback = document.getElementById('feedback-1');
+        feedback.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+        
+        if (correctCount === total) {
+            feedback.classList.add('bg-green-100', 'text-green-800');
+            feedback.innerHTML = `<strong>Korrekt!</strong> Perfekt. Du hast das Konzept verstanden: Druck ist keine magische Kraft, sondern die aufsummierte Wirkung von abermillionen mikroskopischer Teilchenkollisionen auf eine Fläche.`;
+        } else {
+            feedback.classList.add('bg-red-100', 'text-red-800');
+            feedback.innerHTML = `<strong>Noch nicht ganz richtig (${correctCount}/${total}).</strong> Tipp: Denke daran, was passiert, wenn Teilchen erhitzt werden (sie werden agiler) und was beim Pumpen physikalisch in den Reifen gelangt. Falsche Antworten sind rot markiert. Du kannst sie anklicken, um sie zurückzulegen.`;
+        }
+    }
+
+
+    /* =========================================
+       3. INTERAKTIVER REGLER (Aufgabe 2)
+       ========================================= */
+    const task2TempSlider = document.getElementById('task2-temp');
+    const task2PartSlider = document.getElementById('task2-part');
+    const task2TempVal = document.getElementById('task2-temp-val');
+    const task2PartVal = document.getElementById('task2-part-val');
+    const task2PressureVal = document.getElementById('task2-pressure-val');
+    const task2Needle = document.getElementById('task2-needle');
+
+    function updateTask2() {
+        let T = parseInt(task2TempSlider.value);
+        let N = parseInt(task2PartSlider.value);
+        
+        task2TempVal.innerText = T + " °C";
+        task2PartVal.innerText = N + " %";
+
+        let K = 0.00007508;
+        let P = N * (T + 273) * K;
+        
+        task2PressureVal.innerText = P.toFixed(1);
+
+        let percent = (P / 5.0) * 100;
+        if(percent > 100) percent = 100;
+        task2Needle.style.left = percent + "%";
+    }
+
+    task2TempSlider.addEventListener('input', updateTask2);
+    task2PartSlider.addEventListener('input', updateTask2);
+    updateTask2(); 
+
+    function checkTask2() {
+        let T = parseInt(task2TempSlider.value);
+        let P = parseFloat(task2PressureVal.innerText);
+        
+        const feedback = document.getElementById('feedback-2');
+        feedback.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+
+        if (T < 70) {
+            feedback.classList.add('bg-red-100', 'text-red-800');
+            feedback.innerHTML = `<strong>Auftrag nicht ganz erfüllt:</strong> Du musst zuerst die Sonneneinstrahlung simulieren (Temperatur-Regler ganz nach rechts schieben!).`;
+            return;
+        }
+
+        if (P >= 2.0 && P <= 2.5) {
+            feedback.classList.add('bg-green-100', 'text-green-800');
+            feedback.innerHTML = `<strong>Hervorragend!</strong> Du hast die Temperatur auf 80°C erhöht. Dadurch bewegen sich die Teilchen viel schneller und der Druck stieg massiv an (Gesetz von Amontons). Um den Druck wieder zu senken, hast du korrekt Luft abgelassen (die Teilchenmenge reduziert). Weniger Teilchen = weniger Stöße = geringerer Druck. Gleichgewicht wiederhergestellt!`;
+        } else {
+            feedback.classList.add('bg-red-100', 'text-red-800');
+            feedback.innerHTML = `<strong>Druck nicht im grünen Bereich!</strong> Bei starker Sonneneinstrahlung (hohe Temp.) bewegen sich die Teilchen schneller und prallen härter gegen die Reifenwand. Der Druck ist jetzt bei ${P.toFixed(1)} bar. Passe das Luftventil an, bis die Nadel im grünen Feld steht.`;
+        }
+    }
+
+
+    /* =========================================
+       4. LOGIK ZUORDNUNG (Aufgabe 3)
+       ========================================= */
+    const logicPairs = [
+        { id: "u1", ursache: "Temperatur wird stark erhöht", wirkung: "Teilchen fliegen schneller; prallen härter/öfter gegen die Wand." },
+        { id: "u2", ursache: "Volumen wird halbiert (z.B. Luftpumpe zusammendrücken)", wirkung: "Gleiche Teilchenanzahl auf engerem Raum; Teilchen treffen viel häufiger auf die Wand." },
+        { id: "u3", ursache: "Loch im Reifen (Teilchen entweichen)", wirkung: "Weniger Teilchen im Gefäß; dadurch weniger Stöße gegen die Innenwand." }
+    ];
+
+    const logicSources = document.getElementById('logic-sources');
+    const logicTargets = document.getElementById('logic-targets');
+
+    let shuffledUrsachen = [...logicPairs].sort(() => Math.random() - 0.5);
+    let shuffledWirkungen = [...logicPairs].sort(() => Math.random() - 0.5);
+
+    shuffledUrsachen.forEach(pair => {
+        let el = document.createElement('div');
+        el.className = 'p-3 bg-white border-2 border-purple-300 rounded mb-2 cursor-grab shadow-sm font-semibold';
+        el.draggable = true;
+        el.id = 'drag-' + pair.id;
+        el.innerText = pair.ursache;
+        el.setAttribute('data-id', pair.id);
+        
+        el.addEventListener('dragstart', (e) => {
+            e.dataTransfer.setData('text/plain', e.target.id);
+        });
+        logicSources.appendChild(el);
+    });
+
+    shuffledWirkungen.forEach((pair, index) => {
+        let container = document.createElement('div');
+        container.className = 'flex flex-col md:flex-row gap-2 border-l-4 border-emerald-500 pl-4 py-2';
+        
+        let targetZone = document.createElement('div');
+        targetZone.className = 'w-full md:w-1/2 p-4 border-2 border-dashed border-gray-400 rounded bg-gray-50 min-h-[60px] flex items-center justify-center text-gray-400 logic-dropzone';
+        targetZone.innerText = "Ursache hier ablegen";
+        targetZone.setAttribute('data-match', pair.id);
+        
+        let effectBox = document.createElement('div');
+        effectBox.className = 'w-full md:w-1/2 p-4 bg-emerald-50 border border-emerald-200 rounded text-emerald-900';
+        effectBox.innerHTML = `<strong>Auswirkung:</strong> ${pair.wirkung}`;
+
+        targetZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            targetZone.classList.add('bg-emerald-100');
+        });
+        targetZone.addEventListener('dragleave', () => {
+            targetZone.classList.remove('bg-emerald-100');
+        });
+        targetZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            targetZone.classList.remove('bg-emerald-100');
+            const dragId = e.dataTransfer.getData('text/plain');
+            
+            if(!dragId.startsWith('drag-')) return;
+            
+            const draggedEl = document.getElementById(dragId);
+            
+            if(targetZone.hasChildNodes() && targetZone.firstChild.nodeType !== 3) {
+                logicSources.appendChild(targetZone.firstChild);
+            }
+            
+            targetZone.innerText = ""; 
+            draggedEl.className = 'p-2 bg-purple-100 border border-purple-400 rounded w-full text-center text-sm font-semibold';
+            targetZone.appendChild(draggedEl);
+            targetZone.classList.remove('border-dashed', 'border-gray-400');
+            targetZone.classList.add('border-solid', 'border-purple-400');
+        });
+
+        targetZone.addEventListener('click', (e) => {
+            if(targetZone.hasChildNodes() && targetZone.firstChild.nodeType !== 3) {
+                const child = targetZone.firstChild;
+                child.className = 'p-3 bg-white border-2 border-purple-300 rounded mb-2 cursor-grab shadow-sm font-semibold';
+                logicSources.appendChild(child);
+                targetZone.innerText = "Ursache hier ablegen";
+                targetZone.classList.add('border-dashed', 'border-gray-400');
+                targetZone.classList.remove('border-solid', 'border-purple-400');
+            }
+        });
+
+        container.appendChild(targetZone);
+        container.appendChild(effectBox);
+        logicTargets.appendChild(container);
+    });
+
+    function checkTask3() {
+        const dropzones = document.querySelectorAll('.logic-dropzone');
+        let correct = 0;
+        let total = logicPairs.length;
+
+        dropzones.forEach(zone => {
+            const matchId = zone.getAttribute('data-match');
+            if (zone.hasChildNodes() && zone.firstChild.nodeType !== 3) {
+                const childId = zone.firstChild.getAttribute('data-id');
+                if (childId === matchId) {
+                    correct++;
+                    zone.classList.replace('border-purple-400', 'border-green-500');
+                    zone.firstChild.classList.replace('bg-purple-100', 'bg-green-100');
+                } else {
+                    zone.classList.replace('border-purple-400', 'border-red-500');
+                    zone.firstChild.classList.replace('bg-purple-100', 'bg-red-100');
+                }
+            }
+        });
+
+        const feedback = document.getElementById('feedback-3');
+        feedback.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+
+        if (correct === total) {
+            feedback.classList.add('bg-green-100', 'text-green-800');
+            feedback.innerHTML = `<strong>Alles richtig zugeordnet!</strong> Du erkennst exakt, wie Vorgänge in unserer sichtbaren Welt (Makrokosmos) durch das unsichtbare Verhalten der Teilchen (Mikrokosmos) erklärt werden können.`;
+        } else {
+            feedback.classList.add('bg-red-100', 'text-red-800');
+            feedback.innerHTML = `<strong>Noch nicht ganz korrekt (${correct}/${total}).</strong> Überprüfe deine Zuordnungen. Tipp: "Volumen" bezieht sich auf den Platz, den die Teilchen haben. Wenn weniger Platz da ist, treffen sie öfter die Wände, auch wenn sie nicht schneller werden. Falsche Zuordnungen sind rot markiert (zum Zurücklegen anklicken).`;
+        }
+    }
+</script>
+
+</body>
+</html>

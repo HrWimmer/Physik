@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physik Klasse 8: Beschleunigung & 2. Newtonsches Gesetz</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- MathJax for rendering Formulas -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* Custom Styles for styling inputs and interactive elements */
+        input[type="text"], textarea, select {
+            transition: all 0.3s ease;
+        }
+        .correct-input {
+            background-color: #dcfce7 !important; /* Tailwind green-100 */
+            border-color: #22c55e !important;     /* Tailwind green-500 */
+        }
+        .wrong-input {
+            background-color: #fee2e2 !important; /* Tailwind red-100 */
+            border-color: #ef4444 !important;     /* Tailwind red-500 */
+        }
+        .hint-text {
+            display: none;
+            margin-top: 0.5rem;
+            font-size: 0.875rem;
+            color: #b91c1c; /* red-700 */
+            background-color: #fef2f2;
+            padding: 0.5rem;
+            border-radius: 0.375rem;
+            border-left: 4px solid #ef4444;
+        }
+        .success-text {
+            display: none;
+            margin-top: 0.5rem;
+            font-size: 0.875rem;
+            color: #15803d; /* green-700 */
+            background-color: #f0fdf4;
+            padding: 0.5rem;
+            border-radius: 0.375rem;
+            border-left: 4px solid #22c55e;
+        }
+        canvas {
+            image-rendering: -moz-crisp-edges;
+            image-rendering: -webkit-optimize-contrast;
+            image-rendering: crisp-edges;
+            image-rendering: pixelated;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased pb-20">
+
+    <div class="max-w-4xl mx-auto pt-10 px-4">
+        
+        <!-- HEADER -->
+        <header class="bg-blue-600 text-white p-8 rounded-t-2xl shadow-lg mb-8">
+            <h1 class="text-3xl font-bold mb-2">Physik: Beschleunigung & das 2. Newtonsche Gesetz</h1>
+            <p class="text-blue-100 text-lg">Klasse 8 • Dynamik und Kinematik</p>
+            
+            <div class="mt-6 bg-blue-700 p-4 rounded-lg border border-blue-500">
+                <h2 class="font-semibold text-xl mb-2 flex items-center">
+                    <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Dein Vorwissen für heute
+                </h2>
+                <ul class="list-disc list-inside space-y-1 text-blue-50">
+                    <li>Die Grundgleichung der Mechanik: <span class="font-mono bg-blue-800 px-1 rounded">\( F \cdot \Delta t = m \cdot \Delta v \)</span></li>
+                    <li>Die Definition der Beschleunigung: <span class="font-mono bg-blue-800 px-1 rounded">\( a = \frac{\Delta v}{\Delta t} \)</span></li>
+                </ul>
+            </div>
+        </header>
+
+        <!-- SIMULATION -->
+        <section class="bg-white shadow-lg rounded-2xl p-6 mb-8 border border-slate-200">
+            <h2 class="text-2xl font-bold text-slate-800 mb-4 border-b pb-2">1. Interaktives Experiment: Die Beschleunigungs-Strecke</h2>
+            <p class="mb-4 text-slate-600">Experimentiere mit Kraft und Masse. Wie schnell wird das Auto? Beobachte, wie sich die Werte für Beschleunigung \( a \) verändern.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <!-- Controls -->
+                <div class="col-span-1 bg-slate-100 p-4 rounded-xl">
+                    <label class="block font-medium mb-1">Kraft \( F \) (in Newton)</label>
+                    <input type="range" id="simForce" min="10" max="200" value="50" class="w-full accent-blue-600 mb-2">
+                    <div class="text-right text-sm font-bold text-blue-600" id="simForceDisplay">50 N</div>
+
+                    <label class="block font-medium mb-1 mt-4">Masse \( m \) (in kg)</label>
+                    <input type="range" id="simMass" min="10" max="100" value="25" class="w-full accent-blue-600 mb-2">
+                    <div class="text-right text-sm font-bold text-blue-600" id="simMassDisplay">25 kg</div>
+
+                    <button id="btnSimStart" class="mt-6 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition-colors">
+                        Start / Reset
+                    </button>
+                </div>
+                
+                <!-- Output / Canvas -->
+                <div class="col-span-1 md:col-span-2 relative">
+                    <!-- Live Stats overlay -->
+                    <div class="absolute top-2 left-2 bg-white/80 backdrop-blur text-sm p-2 rounded shadow border border-slate-200 z-10 pointer-events-none">
+                        Zeit \( t \): <span id="simTime">0.00</span> s<br>
+                        Geschwindigkeit \( v \): <span id="simVel">0.00</span> m/s<br>
+                        <span class="font-bold text-blue-700">Beschleunigung \( a \): <span id="simAcc">0.00</span> m/s²</span>
+                    </div>
+                    <canvas id="simCanvas" width="600" height="250" class="w-full h-auto bg-sky-50 rounded-xl border border-slate-300"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- TASKS SECTION -->
+        <form id="mainForm" onsubmit="return false;">
+            
+            <!-- AUFGABE 1: Einsetzen -->
+            <section class="bg-white shadow-lg rounded-2xl p-6 mb-8 border border-slate-200" id="section-task1">
+                <h2 class="text-2xl font-bold text-slate-800 mb-4 border-b pb-2">Aufgabe 1: Formeln anwenden</h2>
+                
+                <div class="bg-blue-50 border-l-4 border-blue-500 text-blue-800 p-4 rounded mb-6 font-medium text-sm flex items-start">
+                    <svg class="w-6 h-6 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                    <span><strong>Wichtiger Hinweis:</strong> Schreibe bei allen Teilaufgaben immer die Struktur <strong>Geg.:</strong> (Gegeben), <strong>Ges.:</strong> (Gesucht) und <strong>Lsg.:</strong> (Lösung) übersichtlich in dein Heft, bevor du das Ergebnis hier eintippst!</span>
+                </div>
+                
+                <!-- Teilaufgabe 1.1 -->
+                <div class="mb-6">
+                    <h3 class="font-bold text-lg text-blue-700 mb-2">1.1 Standardwerte</h3>
+                    <p class="mb-4 text-slate-700">Ein Fahrradfahrer erhöht seine Geschwindigkeit innerhalb von \( \Delta t = 4 \, \text{s} \) um \( \Delta v = 6 \, \text{m/s} \).</p>
+                    
+                    <div class="bg-slate-50 p-4 rounded-lg mb-4">
+                        <label class="block font-semibold mb-2">Berechne seine Beschleunigung \( a \):</label>
+                        <div class="flex items-center gap-2">
+                            <span>\( a = \)</span>
+                            <input type="text" id="t1_a" class="border border-slate-300 rounded p-2 w-24 text-center font-mono" placeholder="Zahl">
+                            <span>m/s²</span>
+                        </div>
+                        <div id="hint-t1_a" class="hint-text">💡 Tipp: Nutze die Formel \( a = \Delta v / \Delta t \). Setze die Zahlen ein.</div>
+                        <div id="success-t1_a" class="success-text">Richtig! \( 6 \, \text{m/s} / 4 \, \text{s} = 1.5 \, \text{m/s}^2 \).</div>
+                    </div>
+
+                    <p class="mb-4 text-slate-700">Der Fahrradfahrer hat zusammen mit seinem Fahrrad eine Masse von \( m = 80 \, \text{kg} \).</p>
+                    
+                    <div class="bg-slate-50 p-4 rounded-lg mb-4">
+                        <label class="block font-semibold mb-2">Berechne die benötigte Kraft \( F \) mit der Formel \( F \cdot \Delta t = m \cdot \Delta v \):</label>
+                        <div class="flex items-center gap-2">
+                            <span>\( F = \)</span>
+                            <input type="text" id="t1_f" class="border border-slate-300 rounded p-2 w-24 text-center font-mono" placeholder="Zahl">
+                            <span>N</span>
+                        </div>
+                        <div id="hint-t1_f" class="hint-text">💡 Tipp: Stelle \( F \cdot 4 \, \text{s} = 80 \, \text{kg} \cdot 6 \, \text{m/s} \) nach F um. Teile dazu am Ende durch \( 4 \, \text{s} \).</div>
+                        <div id="success-t1_f" class="success-text">Perfekt! \( F = (80 \, \text{kg} \cdot 6 \, \text{m/s}) / 4 \, \text{s} = 120 \, \text{N} \).</div>
+                    </div>
+                    <button type="button" onclick="checkTask1_1()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-1 px-4 rounded text-sm transition-colors">
+                        Teilaufgabe 1.1 prüfen
+                    </button>
+                </div>
+
+                <!-- Teilaufgabe 1.2 -->
+                <div class="mb-6 border-t pt-4 border-slate-200">
+                    <h3 class="font-bold text-lg text-blue-700 mb-2">1.2 Achtung, Einheiten!</h3>
+                    <p class="mb-4 text-slate-700">Ein Auto hat eine Masse von \( m = 1.2 \, \text{t} \) (Tonnen). Der Motor erzeugt eine Antriebskraft von \( F = 3000 \, \text{N} \). Das Auto beschleunigt über einen Zeitraum von \( \Delta t = 4 \, \text{s} \).</p>
+                    
+                    <div class="bg-slate-50 p-4 rounded-lg mb-4">
+                        <label class="block font-semibold mb-2">Berechne mit \( F \cdot \Delta t = m \cdot \Delta v \) zuerst die Geschwindigkeitsänderung \( \Delta v \):</label>
+                        <div class="flex items-center gap-2">
+                            <span>\( \Delta v = \)</span>
+                            <input type="text" id="t1_2_v" class="border border-slate-300 rounded p-2 w-24 text-center font-mono" placeholder="Zahl">
+                            <span>m/s</span>
+                        </div>
+                        <div id="hint-t1_2_v" class="hint-text">💡 Tipp: Wandle zuerst die Masse in kg um (1 t = 1000 kg). Setze dann in die Formel ein: \( 3000 \, \text{N} \cdot 4 \, \text{s} = 1200 \, \text{kg} \cdot \Delta v \). Stelle nach \( \Delta v \) um!</div>
+                        <div id="success-t1_2_v" class="success-text">Richtig! \( \Delta v = (3000 \, \text{N} \cdot 4 \, \text{s}) / 1200 \, \text{kg} = 10 \, \text{m/s} \).</div>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-lg mb-4">
+                        <label class="block font-semibold mb-2">Berechne nun die Beschleunigung \( a \) des Autos:</label>
+                        <div class="flex items-center gap-2">
+                            <span>\( a = \)</span>
+                            <input type="text" id="t1_2_a" class="border border-slate-300 rounded p-2 w-24 text-center font-mono" placeholder="Zahl">
+                            <span>m/s²</span>
+                        </div>
+                        <div id="hint-t1_2_a" class="hint-text">💡 Tipp: Nutze nun die Formel \( a = \Delta v / \Delta t \) mit deinem berechneten Wert für \( \Delta v \).</div>
+                        <div id="success-t1_2_a" class="success-text">Sehr gut! \( a = 10 \, \text{m/s} / 4 \, \text{s} = 2.5 \, \text{m/s}^2 \).</div>
+                    </div>
+                    <button type="button" onclick="checkTask1_2()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-1 px-4 rounded text-sm transition-colors">
+                        Teilaufgabe 1.2 prüfen
+                    </button>
+                </div>
+
+                <!-- Teilaufgabe 1.3 -->
+                <div class="mb-6 border-t pt-4 border-slate-200">
+                    <h3 class="font-bold text-lg text-blue-700 mb-2">1.3 Alles kombiniert</h3>
+                    <p class="mb-4 text-slate-700">Ein Motorrad (inklusive Fahrer) hat eine Masse von \( m = 250 \, \text{kg} \). Es beschleunigt in \( \Delta t = 5 \, \text{s} \) aus dem Stand auf eine Endgeschwindigkeit von \( \Delta v = 72 \, \text{km/h} \).</p>
+                    
+                    <div class="bg-slate-50 p-4 rounded-lg mb-4">
+                        <label class="block font-semibold mb-2">Berechne zuerst die Beschleunigung \( a \):</label>
+                        <div class="flex items-center gap-2">
+                            <span>\( a = \)</span>
+                            <input type="text" id="t1_3_a" class="border border-slate-300 rounded p-2 w-24 text-center font-mono" placeholder="Zahl">
+                            <span>m/s²</span>
+                        </div>
+                        <div id="hint-t1_3_a" class="hint-text">💡 Tipp: Rechne die km/h zuerst in m/s um (geteilt durch 3.6). Teile das Ergebnis dann durch die Zeit \( \Delta t \).</div>
+                        <div id="success-t1_3_a" class="success-text">Super! \( 72 \, \text{km/h} = 20 \, \text{m/s} \). Und \( 20 \, \text{m/s} / 5 \, \text{s} = 4 \, \text{m/s}^2 \).</div>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-lg mb-4">
+                        <label class="block font-semibold mb-2">Berechne nun die Kraft \( F \), die der Motorradfahrer benötigt hat (\( F \cdot \Delta t = m \cdot \Delta v \)):</label>
+                        <div class="flex items-center gap-2">
+                            <span>\( F = \)</span>
+                            <input type="text" id="t1_3_f" class="border border-slate-300 rounded p-2 w-24 text-center font-mono" placeholder="Zahl">
+                            <span>N</span>
+                        </div>
+                        <div id="hint-t1_3_f" class="hint-text">💡 Tipp: Setze alle Werte in die Formel ein: \( F \cdot 5 \, \text{s} = 250 \, \text{kg} \cdot 20 \, \text{m/s} \). Stelle nach F um!</div>
+                        <div id="success-t1_3_f" class="success-text">Richtig! \( F = (250 \, \text{kg} \cdot 20 \, \text{m/s}) / 5 \, \text{s} = 1000 \, \text{N} \).</div>
+                    </div>
+                    <button type="button" onclick="checkTask1_3()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-1 px-4 rounded text-sm transition-colors">
+                        Teilaufgabe 1.3 prüfen
+                    </button>
+                </div>
+                
+            </section>
+
+            <!-- AUFGABE 2: Herleitung / Verknüpfung -->
+            <section class="bg-white shadow-lg rounded-2xl p-6 mb-8 border border-slate-200" id="section-task2">
+                <h2 class="text-2xl font-bold text-slate-800 mb-4 border-b pb-2">Aufgabe 2: Den Zusammenhang entdecken</h2>
+                <p class="mb-4 text-slate-700">Die beiden Formeln aus dem Vorwissen hängen eng zusammen. Wir können sie zu einer **sehr berühmten** Gleichung verschmelzen.</p>
+                
+                <div class="space-y-6">
+                    <!-- Schritt 1 -->
+                    <div class="bg-slate-50 p-4 rounded-lg">
+                        <p class="font-semibold mb-2">Schritt 1: Stelle die Formel \( F \cdot \Delta t = m \cdot \Delta v \) nach \( F \) um. Welcher Term ist richtig?</p>
+                        <div class="flex flex-col gap-3 my-4">
+                            <label class="flex items-center gap-3 p-3 border border-slate-300 rounded bg-white cursor-pointer hover:bg-blue-50 transition-colors">
+                                <input type="radio" name="t2_radio" value="wrong1" class="w-5 h-5 text-blue-600">
+                                <span class="text-lg">\( F = m \cdot \Delta v \cdot \Delta t \)</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 border border-slate-300 rounded bg-white cursor-pointer hover:bg-blue-50 transition-colors">
+                                <input type="radio" name="t2_radio" value="correct" class="w-5 h-5 text-blue-600">
+                                <span class="text-lg">\( F = m \cdot \frac{\Delta v}{\Delta t} \)</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 border border-slate-300 rounded bg-white cursor-pointer hover:bg-blue-50 transition-colors">
+                                <input type="radio" name="t2_radio" value="wrong2" class="w-5 h-5 text-blue-600">
+                                <span class="text-lg">\( F = \frac{m \cdot \Delta t}{\Delta v} \)</span>
+                            </label>
+                        </div>
+                        <div id="hint-t2_radio" class="hint-text">💡 Tipp: Um \( \Delta t \) auf die rechte Seite zu bringen, musst du durch \( \Delta t \) teilen.</div>
+                        <div id="success-t2_radio" class="success-text">Richtig umgestellt!</div>
+                    </div>
+
+                    <!-- Schritt 2: Sokratischer Text -->
+                    <div class="bg-slate-50 p-4 rounded-lg">
+                        <label class="block font-semibold mb-2">Schritt 2: Die Verschmelzung erklären</label>
+                        <p class="text-sm text-slate-600 mb-2">In vielen Physikbüchern wird das 2. Newtonsche Gesetz, welches wir als \( F \cdot \Delta t = m \cdot \Delta v \) kennengelernt haben, oft geschrieben als \( F = m \cdot a \). Erkläre mithilfe der Gleichung aus Schritt 1, warum beide Formeln das Newtonsche Gesetz beschreiben.</p>
+                        <textarea id="t2_text" rows="4" class="w-full border border-slate-300 rounded-lg p-3 resize-none" placeholder="Schreibe deine Erklärung hier in ganzen Sätzen..."></textarea>
+                        <div id="hint-t2_text" class="hint-text"></div>
+                        <div id="success-t2_text" class="success-text">Genial! Du hast den Zusammenhang perfekt erkannt. \( F = m \cdot a \) ist nichts anderes als die umgeschriebene Grundgleichung.</div>
+                    </div>
+                </div>
+
+                <button type="button" onclick="checkTask2()" class="mt-6 bg-slate-800 hover:bg-slate-700 text-white font-bold py-2 px-6 rounded-lg transition-colors">
+                    Aufgabe 2 prüfen
+                </button>
+            </section>
+
+            <!-- AUFGABE 3: Verständnis (Proportionalität) -->
+            <section class="bg-white shadow-lg rounded-2xl p-6 mb-8 border border-slate-200" id="section-task3">
+                <h2 class="text-2xl font-bold text-slate-800 mb-4 border-b pb-2">Aufgabe 3: Was bedeutet das in der Praxis?</h2>
+                
+                <div class="bg-blue-50 border-l-4 border-blue-500 text-blue-800 p-4 rounded mb-6 font-medium text-sm flex items-start">
+                    <svg class="w-6 h-6 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                    <span><strong>Wichtiger Hinweis:</strong> Übertrage deine Erkenntnisse aus dieser Aufgabe am Ende in ganzen Sätzen in dein Heft! Beispielsweise für Aufgabe 3.2: <em>"Betrachten wir ein Auto (\( m \) konstant), welches mit dreifacher Kraft gedrückt wird, so ______________ sich die Beschleunigung."</em> Fülle diese Lücken mit deinen Ergebnissen aus den Dropdown-Menüs.</span>
+                </div>
+
+                <p class="mb-4 text-slate-700">Du hast nun die Gleichung \( F = m \cdot a \). Stell sie dir um nach \( a \), um die nächsten Fragen zu beantworten.</p>
+
+                <div class="bg-slate-50 p-4 rounded-lg mb-6 flex items-center gap-3 flex-wrap">
+                    <span class="font-semibold">Trage die richtigen Größen (F, m) als Bruch ein:</span>
+                    <span class="text-xl font-mono">\( a = \)</span>
+                    <div class="inline-flex flex-col items-center justify-center align-middle mx-1">
+                        <input type="text" id="t3_formel_oben" class="border border-slate-300 rounded p-1 w-12 text-center text-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="?">
+                        <div class="w-full border-b-2 border-slate-800 my-1"></div>
+                        <input type="text" id="t3_formel_unten" class="border border-slate-300 rounded p-1 w-12 text-center text-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="?">
+                    </div>
+                    <div class="w-full mt-2">
+                        <div id="hint-t3_formel" class="hint-text">💡 Tipp: Wenn \( F = m \cdot a \), musst du durch \( m \) teilen, damit \( a \) alleine steht. Was steht dann oben im Zähler, was unten im Nenner?</div>
+                        <div id="success-t3_formel" class="success-text">Korrekt! \( a = \frac{F}{m} \). Nutze diesen Bruch für die nächsten Fragen!</div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-lg mb-6">
+                    <p class="font-semibold mb-2">3.1: Stell dir vor, du schiebst nacheinander zwei Autos mit <b>genau der gleichen Kraft (\( F \) ist konstant)</b> an. Auto B ist aber <b>doppelt so schwer</b> wie Auto A.</p>
+                    <div class="flex items-center gap-4 my-4 flex-wrap">
+                        <span>Die Beschleunigung von Auto B</span>
+                        <select id="t3_drop" class="border border-slate-300 rounded p-2 text-center bg-white cursor-pointer">
+                            <option value="0">- auswählen -</option>
+                            <option value="steigt">verdoppelt sich</option>
+                            <option value="sinkt">halbiert sich</option>
+                            <option value="konstant">bleibt gleich</option>
+                        </select>
+                        <span>im Vergleich zu Auto A.</span>
+                    </div>
+                    <div id="hint-t3_drop" class="hint-text">💡 Tipp: Schau dir \( a = F/m \) an. Die Masse \( m \) steht im Nenner. Wenn der Nenner größer wird, was passiert mit dem Gesamtwert?</div>
+                    <div id="success-t3_drop" class="success-text">Korrekt! Mehr Masse bedeutet bei gleicher Kraft weniger Beschleunigung.</div>
+                    
+                    <label class="block font-semibold mb-2 mt-4">Begründe deine Antwort mathematisch:</label>
+                    <textarea id="t3_text" rows="3" class="w-full border border-slate-300 rounded-lg p-3 resize-none" placeholder="Deine Begründung..."></textarea>
+                    <div id="hint-t3_text" class="hint-text"></div>
+                    <div id="success-t3_text" class="success-text">Vollkommen richtig argumentiert!</div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-slate-50 p-4 rounded-lg">
+                        <p class="font-semibold mb-2">3.2: Gleiches Auto (<b>\( m \) konstant</b>). Du drückst nun aber mit der <b>dreifachen Kraft</b>.</p>
+                        <div class="flex flex-col gap-2 my-2">
+                            <span>Die Beschleunigung ...</span>
+                            <select id="t3_drop2" class="border border-slate-300 rounded p-2 text-center bg-white cursor-pointer">
+                                <option value="0">- auswählen -</option>
+                                <option value="steigt">verdreifacht sich</option>
+                                <option value="sinkt">drittelt sich</option>
+                                <option value="konstant">bleibt gleich</option>
+                            </select>
+                        </div>
+                        <div id="hint-t3_drop2" class="hint-text">💡 Tipp: \( F \) steht im Zähler. Dreifacher Zähler = ?</div>
+                        <div id="success-t3_drop2" class="success-text">Richtig! Kraft und Beschleunigung sind proportional.</div>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-lg">
+                        <p class="font-semibold mb-2">3.3: Ein LKW beschleunigt. Wenn er leer ist, hat er nur die <b>halbe Masse</b> im Vergleich zum beladenen Zustand, soll aber <b>genauso schnell (gleiches \( a \))</b> beschleunigen.</p>
+                        <div class="flex flex-col gap-2 my-2">
+                            <span>Die benötigte Kraft ...</span>
+                            <select id="t3_drop3" class="border border-slate-300 rounded p-2 text-center bg-white cursor-pointer">
+                                <option value="0">- auswählen -</option>
+                                <option value="steigt">verdoppelt sich</option>
+                                <option value="sinkt">halbiert sich</option>
+                                <option value="konstant">bleibt gleich</option>
+                            </select>
+                        </div>
+                        <div id="hint-t3_drop3" class="hint-text">💡 Tipp: Schau auf \( F = m \cdot a \). Halbes \( m \), konstantes \( a \).</div>
+                        <div id="success-t3_drop3" class="success-text">Richtig! Weniger Masse benötigt weniger Kraft für dieselbe Beschleunigung.</div>
+                    </div>
+                </div>
+
+                <button type="button" onclick="checkTask3()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold py-2 px-6 rounded-lg transition-colors">
+                    Aufgabe 3 prüfen
+                </button>
+            </section>
+
+            <!-- AUFGABE 4: Messreihe & Wertetabelle -->
+            <section class="bg-white shadow-lg rounded-2xl p-6 mb-8 border border-slate-200" id="section-task4">
+                <h2 class="text-2xl font-bold text-slate-800 mb-4 border-b pb-2">Aufgabe 4: Auswertung einer Messreihe</h2>
+                
+                <p class="mb-4 text-slate-700">Ein Test-Roboter auf Rädern wird auf einer geraden Strecke beschleunigt. Eine Lichtschranken-Anlage misst alle zwei Sekunden seine Geschwindigkeit. Die Werte wurden in eine Tabelle eingetragen.</p>
+
+                <div class="overflow-x-auto mb-6">
+                    <table class="w-full text-center border-collapse border border-slate-300">
+                        <thead>
+                            <tr class="bg-blue-100">
+                                <th class="border border-slate-300 p-2">Zeit \( t \) in \( \text{s} \)</th>
+                                <th class="border border-slate-300 p-2">0</th>
+                                <th class="border border-slate-300 p-2">2</th>
+                                <th class="border border-slate-300 p-2">4</th>
+                                <th class="border border-slate-300 p-2">6</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th class="bg-blue-50 border border-slate-300 p-2">Geschwindigkeit \( v \) in \( \text{m/s} \)</th>
+                                <td class="border border-slate-300 p-2">0</td>
+                                <td class="border border-slate-300 p-2">3</td>
+                                <td class="border border-slate-300 p-2">6</td>
+                                <td class="border border-slate-300 p-2">9</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-lg mb-4">
+                    <p class="font-semibold mb-2">4.1: Handelt es sich um eine gleichmäßige (konstante) Beschleunigung?</p>
+                    <div class="flex items-center gap-4 my-2">
+                        <select id="t4_drop1" class="border border-slate-300 rounded p-2 bg-white cursor-pointer">
+                            <option value="0">- auswählen -</option>
+                            <option value="ja">Ja, sie ist konstant</option>
+                            <option value="nein">Nein, sie verändert sich</option>
+                        </select>
+                    </div>
+                    <div id="hint-t4_drop1" class="hint-text">💡 Tipp: Schau dir an, um wie viel \( \text{m/s} \) die Geschwindigkeit in jedem 2-Sekunden-Schritt zunimmt. Ist dieser Zuwachs immer gleich groß?</div>
+                    <div id="success-t4_drop1" class="success-text">Richtig! In jedem Intervall von 2 Sekunden nimmt die Geschwindigkeit um exakt 3 m/s zu.</div>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-lg mb-4">
+                    <label class="block font-semibold mb-2">4.2: Berechne diese Beschleunigung \( a \) des Roboters:</label>
+                    <div class="flex items-center gap-2">
+                        <span>\( a = \)</span>
+                        <input type="text" id="t4_a" class="border border-slate-300 rounded p-2 w-24 text-center font-mono" placeholder="Zahl">
+                        <span>m/s²</span>
+                    </div>
+                    <div id="hint-t4_a" class="hint-text">💡 Tipp: Nimm dir ein beliebiges Intervall aus der Tabelle, z.B. von 0 auf 2 Sekunden. Teile die Geschwindigkeitsänderung \( \Delta v \) durch die vergangene Zeit \( \Delta t \).</div>
+                    <div id="success-t4_a" class="success-text">Super! \( a = 3 \, \text{m/s} / 2 \, \text{s} = 1.5 \, \text{m/s}^2 \).</div>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-lg mb-4">
+                    <label class="block font-semibold mb-2">4.3: Der Roboter hat eine Masse von \( m = 15 \, \text{kg} \). Welche Antriebskraft \( F \) wirkt auf ihn?</label>
+                    <div class="flex items-center gap-2">
+                        <span>\( F = \)</span>
+                        <input type="text" id="t4_f" class="border border-slate-300 rounded p-2 w-24 text-center font-mono" placeholder="Zahl">
+                        <span>N</span>
+                    </div>
+                    <div id="hint-t4_f" class="hint-text">💡 Tipp: Nutze nun die Formel \( F = m \cdot a \) mit deinem berechneten Wert für \( a \).</div>
+                    <div id="success-t4_f" class="success-text">Richtig! \( F = 15 \, \text{kg} \cdot 1.5 \, \text{m/s}^2 = 22.5 \, \text{N} \).</div>
+                </div>
+
+                <button type="button" onclick="checkTask4()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold py-2 px-6 rounded-lg transition-colors">
+                    Aufgabe 4 prüfen
+                </button>
+            </section>
+
+            <!-- AUFGABE 5: Erdanziehung / Gewichtskraft -->
+            <section class="bg-white shadow-lg rounded-2xl p-6 mb-8 border border-slate-200" id="section-task5">
+                <h2 class="text-2xl font-bold text-slate-800 mb-4 border-b pb-2">Aufgabe 5: Ein ganz spezieller Fall – Die Erdanziehung</h2>
+                <p class="mb-4 text-slate-700">Wenn du einen Gegenstand fallen lässt, beschleunigt er in Richtung Erdboden. Diese besondere Beschleunigung nennt man <b>Erdbeschleunigung</b> oder <b>Ortsfaktor</b>. Sie bekommt den Buchstaben \( g \) und beträgt auf der Erde durchschnittlich \( g = 9.81 \, \text{m/s}^2 \).</p>
+                <p class="mb-4 text-slate-700">Das 2. Newtonsche Gesetz \( F = m \cdot a \) gilt auch hier! Nur nennen wir die Kraft hier <b>Gewichtskraft \( F_G \)</b> und setzen \( g \) statt \( a \) ein: <span class="bg-yellow-100 font-mono p-1 rounded font-bold">\( F_G = m \cdot g \)</span>.</p>
+
+                <div class="bg-slate-50 p-4 rounded-lg mb-4">
+                    <label class="block font-semibold mb-2">5.1: Ein Apfel hat eine Masse von \( m = 200 \, \text{g} \). Mit welcher Gewichtskraft \( F_G \) wird er von der Erde angezogen?</label>
+                    <div class="flex items-center gap-2">
+                        <span>\( F_G = \)</span>
+                        <input type="text" id="t5_f" class="border border-slate-300 rounded p-2 w-24 text-center font-mono" placeholder="Zahl">
+                        <span>N</span>
+                    </div>
+                    <div id="hint-t5_f" class="hint-text">💡 Tipp: Achtung, Einheiten-Falle! Wandle die \( 200 \, \text{g} \) zuerst in kg um (durch 1000 teilen). Rechne dann \( F_G = m \cdot 9.81 \, \text{m/s}^2 \).</div>
+                    <div id="success-t5_f" class="success-text">Exzellent! \( F_G = 0.2 \, \text{kg} \cdot 9.81 \, \text{m/s}^2 = 1.962 \, \text{N} \).</div>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-lg mb-4">
+                    <p class="font-semibold mb-2">5.2: Du lässt den Apfel (\( 200 \, \text{g} \)) und eine schwere Eisenkugel (\( 5 \, \text{kg} \)) exakt gleichzeitig aus 3 Metern Höhe fallen. Wir ignorieren den Luftwiderstand komplett (Vakuum). Wer ist zuerst unten?</p>
+                    <div class="flex items-center gap-4 my-2">
+                        <select id="t5_drop" class="border border-slate-300 rounded p-2 bg-white cursor-pointer">
+                            <option value="0">- auswählen -</option>
+                            <option value="kugel">Die Eisenkugel ist schneller</option>
+                            <option value="apfel">Der Apfel ist schneller</option>
+                            <option value="gleich">Beide kommen gleichzeitig an</option>
+                        </select>
+                    </div>
+                    <div id="hint-t5_drop" class="hint-text">💡 Tipp: Erinnere dich, wie groß die Beschleunigung \( g \) auf der Erde ist. Hängt diese Zahl \( 9.81 \) im freien Fall von der Masse ab?</div>
+                    <div id="success-t5_drop" class="success-text">Richtig! Galileo Galilei hat dies schon vor hunderten Jahren herausgefunden.</div>
+                    
+                    <label class="block font-semibold mb-2 mt-4">Warum ist das so? Begründe deine Antwort in ganzen Sätzen:</label>
+                    <textarea id="t5_text" rows="3" class="w-full border border-slate-300 rounded-lg p-3 resize-none" placeholder="Deine Begründung..."></textarea>
+                    <div id="hint-t5_text" class="hint-text"></div>
+                    <div id="success-t5_text" class="success-text">Wunderbar argumentiert! Die Erdbeschleunigung wirkt auf alle Massen gleich stark.</div>
+                </div>
+
+                <button type="button" onclick="checkTask5()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold py-2 px-6 rounded-lg transition-colors">
+                    Aufgabe 5 prüfen
+                </button>
+            </section>
+        </form>
+
+        <!-- ENDLOS-TRAINER -->
+        <section class="bg-indigo-50 shadow-lg rounded-2xl p-6 border border-indigo-200">
+            <div class="flex justify-between items-center border-b border-indigo-200 pb-2 mb-4 flex-wrap gap-4">
+                <h2 class="text-2xl font-bold text-indigo-900">Endlos-Trainer: \( F = m \cdot a \) & Kinematik</h2>
+                <div class="flex items-center gap-4">
+                    <div id="trainerScoreDisplay" class="font-bold text-xl text-indigo-700 bg-indigo-100 px-4 py-1 rounded-full border border-indigo-300">
+                        Punkte: 0
+                    </div>
+                    <button onclick="generateTrainerTask()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1 px-4 rounded text-sm transition-colors flex items-center">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        Neue Aufgabe
+                    </button>
+                </div>
+            </div>
+            
+            <p class="text-indigo-800 mb-4" id="trainerQuestion">Klicke auf "Neue Aufgabe", um zu starten! Manchmal musst du Einheiten umrechnen (z.B. g in kg, t in kg, oder km/h in m/s).</p>
+            
+            <div class="flex items-center gap-2 mb-2 hidden" id="trainerInputArea">
+                <span id="trainerVar">... = </span>
+                <input type="text" id="trainerAnswer" class="border border-indigo-300 rounded p-2 w-24 text-center font-mono" placeholder="Zahl">
+                <span id="trainerUnit">...</span>
+                <button onclick="checkTrainer()" class="ml-4 bg-indigo-200 hover:bg-indigo-300 text-indigo-900 font-bold py-2 px-4 rounded transition-colors">
+                    Check
+                </button>
+            </div>
+            <div id="trainerFeedback" class="mt-2 text-sm font-semibold hidden"></div>
+            
+        </section>
+
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // ==========================================
+        // UTILITY FUNCTIONS
+        // ==========================================
+        
+        // Parses German float inputs (comma to dot)
+        function parseGermanFloat(str) {
+            if (!str || str.trim() === '') return NaN;
+            return parseFloat(str.replace(',', '.'));
+        }
+
+        // Checks if input value matches target within a given tolerance
+        function isCorrect(inputVal, targetVal, tolerance = 0.05) {
+            const val = parseGermanFloat(inputVal);
+            if (isNaN(val)) return false;
+            return Math.abs(val - targetVal) <= tolerance;
+        }
+
+        // UI Feedback Helpers
+        function setInputFeedback(elementId, isCorrect, showHint = false) {
+            const el = document.getElementById(elementId);
+            const hint = document.getElementById(`hint-${elementId}`);
+            const success = document.getElementById(`success-${elementId}`);
+            
+            el.classList.remove('correct-input', 'wrong-input');
+            hint.style.display = 'none';
+            success.style.display = 'none';
+
+            if (isCorrect) {
+                el.classList.add('correct-input');
+                if (success) success.style.display = 'block';
+            } else {
+                el.classList.add('wrong-input');
+                if (showHint && hint) hint.style.display = 'block';
+            }
+            return isCorrect;
+        }
+
+        // Socratic Regex Checker for Textareas
+        // Takes an array of rules. First failing rule triggers its specific hint.
+        function checkTextareaSocratic(elementId, rules) {
+            const el = document.getElementById(elementId);
+            const text = el.value.trim();
+            const hintEl = document.getElementById(`hint-${elementId}`);
+            const successEl = document.getElementById(`success-${elementId}`);
+            
+            el.classList.remove('correct-input', 'wrong-input');
+            hintEl.style.display = 'none';
+            successEl.style.display = 'none';
+
+            if (text.length < 5) {
+                el.classList.add('wrong-input');
+                hintEl.innerText = "💡 Tipp: Bitte schreibe eine vollständige Begründung auf.";
+                hintEl.style.display = 'block';
+                return false;
+            }
+
+            for (let i = 0; i < rules.length; i++) {
+                if (!rules[i].regex.test(text)) {
+                    el.classList.add('wrong-input');
+                    hintEl.innerText = rules[i].hint;
+                    hintEl.style.display = 'block';
+                    return false; // Stop at first error
+                }
+            }
+
+            // All rules passed
+            el.classList.add('correct-input');
+            if (successEl) successEl.style.display = 'block';
+            return true;
+        }
+
+        // Celebrate!
+        function triggerConfetti() {
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#2563eb', '#3b82f6', '#60a5fa', '#dcfce7', '#22c55e']
+            });
+        }
+
+        // Global state to track completion
+        let state = { t1_1: false, t1_2: false, t1_3: false, t2: false, t3: false, t4: false, t5: false };
+        function checkAllComplete() {
+            if (state.t1_1 && state.t1_2 && state.t1_3 && state.t2 && state.t3 && state.t4 && state.t5) {
+                setTimeout(triggerConfetti, 300);
+            }
+        }
+
+
+        // ==========================================
+        // TASK VALIDATION LOGIC
+        // ==========================================
+
+        function checkTask1_1() {
+            const val_a = document.getElementById('t1_a').value;
+            const val_f = document.getElementById('t1_f').value;
+            const a_correct = setInputFeedback('t1_a', isCorrect(val_a, 1.5, 0.05), true);
+            const f_correct = setInputFeedback('t1_f', isCorrect(val_f, 120, 1), true);
+
+            if(a_correct && f_correct) {
+                state.t1_1 = true;
+                checkAllComplete();
+            }
+        }
+
+        function checkTask1_2() {
+            const val_v = document.getElementById('t1_2_v').value;
+            const val_a = document.getElementById('t1_2_a').value;
+            const v_correct = setInputFeedback('t1_2_v', isCorrect(val_v, 10, 0.05), true);
+            const a_correct = setInputFeedback('t1_2_a', isCorrect(val_a, 2.5, 0.05), true);
+
+            if(v_correct && a_correct) {
+                state.t1_2 = true;
+                checkAllComplete();
+            }
+        }
+
+        function checkTask1_3() {
+            const val_a = document.getElementById('t1_3_a').value;
+            const val_f = document.getElementById('t1_3_f').value;
+            const a_correct = setInputFeedback('t1_3_a', isCorrect(val_a, 4, 0.05), true);
+            const f_correct = setInputFeedback('t1_3_f', isCorrect(val_f, 1000, 1), true);
+
+            if(a_correct && f_correct) {
+                state.t1_3 = true;
+                checkAllComplete();
+            }
+        }
+
+        function checkTask2() {
+            // Radio Check
+            const radios = document.getElementsByName('t2_radio');
+            let dropVal = "";
+            for (let r of radios) {
+                if (r.checked) dropVal = r.value;
+            }
+            
+            const hintRadio = document.getElementById('hint-t2_radio');
+            const successRadio = document.getElementById('success-t2_radio');
+            hintRadio.style.display = 'none';
+            successRadio.style.display = 'none';
+            let dropOk = false;
+            
+            if (dropVal === 'correct') {
+                dropOk = true;
+                successRadio.style.display = 'block';
+            } else {
+                hintRadio.style.display = 'block';
+            }
+
+            // Socratic Textarea Check
+            const rules = [
+                {
+                    // Must mention setting a relation between the two parts or substituting
+                    regex: /(ersetzen|einsetzen|ist das gleiche|ist das selbe|entspricht|wird zu|zusammenfügen|austauschen)/i,
+                    hint: "💡 Tipp: Was musst du mit dem Term (Δv / Δt) aus deiner umgestellten Formel und deinem Vorwissen über die Beschleunigung 'a' machen?"
+                },
+                {
+                    // Must mention 'a' or 'Beschleunigung'
+                    regex: /(Beschleunigung| a | a\.|a,)/i,
+                    hint: "💡 Tipp: Welcher physikalische Begriff (oder Buchstabe) steht laut deinem Vorwissen für (Δv / Δt)?"
+                }
+            ];
+            
+            const textOk = checkTextareaSocratic('t2_text', rules);
+
+            if(dropOk && textOk) {
+                state.t2 = true;
+                checkAllComplete();
+            }
+        }
+
+        function checkTask3() {
+            // Formel Input
+            const valO = document.getElementById('t3_formel_oben').value.trim().toUpperCase();
+            const valU = document.getElementById('t3_formel_unten').value.trim().toLowerCase();
+            
+            let formelOk = false;
+            const hintFormel = document.getElementById('hint-t3_formel');
+            const successFormel = document.getElementById('success-t3_formel');
+            hintFormel.style.display = 'none';
+            successFormel.style.display = 'none';
+            document.getElementById('t3_formel_oben').classList.remove('wrong-input', 'correct-input');
+            document.getElementById('t3_formel_unten').classList.remove('wrong-input', 'correct-input');
+
+            if(valO === 'F' && valU === 'm') {
+                formelOk = true;
+                document.getElementById('t3_formel_oben').classList.add('correct-input');
+                document.getElementById('t3_formel_unten').classList.add('correct-input');
+                successFormel.style.display = 'block';
+            } else {
+                document.getElementById('t3_formel_oben').classList.add('wrong-input');
+                document.getElementById('t3_formel_unten').classList.add('wrong-input');
+                hintFormel.style.display = 'block';
+            }
+
+            // Subtasks
+            const dropVal1 = document.getElementById('t3_drop').value;
+            const dropOk1 = setInputFeedback('t3_drop', dropVal1 === 'sinkt', true);
+
+            const rules = [
+                {
+                    regex: /(Nenner|unten|geteilt durch|durch m|größer|Masse.*(größer|verdoppelt|steigt)|m\*a|m \* a|F.*konstant|antiproportional|indirekt proportional)/i,
+                    hint: "💡 Tipp: Erkläre es entweder mit dem Bruch a = F / m (Was passiert, wenn man durch eine größere Masse teilt?) oder mit der Konstanz von F = m * a."
+                },
+                {
+                    regex: /(kleiner|weniger|halbiert|halb so groß|sinkt|Hälfte)/i,
+                    hint: "💡 Tipp: Gehe im letzten logischen Schritt darauf ein, was das für das *Ergebnis* (die Beschleunigung) bedeutet."
+                }
+            ];
+            const textOk = checkTextareaSocratic('t3_text', rules);
+
+            const dropVal2 = document.getElementById('t3_drop2').value;
+            const dropOk2 = setInputFeedback('t3_drop2', dropVal2 === 'steigt', true);
+
+            const dropVal3 = document.getElementById('t3_drop3').value;
+            const dropOk3 = setInputFeedback('t3_drop3', dropVal3 === 'sinkt', true);
+
+
+            if(formelOk && dropOk1 && textOk && dropOk2 && dropOk3) {
+                state.t3 = true;
+                checkAllComplete();
+            }
+        }
+
+        function checkTask4() {
+            const dropVal = document.getElementById('t4_drop1').value;
+            const dropOk = setInputFeedback('t4_drop1', dropVal === 'ja', true);
+
+            const val_a = document.getElementById('t4_a').value;
+            const val_f = document.getElementById('t4_f').value;
+            
+            const a_correct = setInputFeedback('t4_a', isCorrect(val_a, 1.5, 0.05), true);
+            const f_correct = setInputFeedback('t4_f', isCorrect(val_f, 22.5, 0.1), true);
+
+            if(dropOk && a_correct && f_correct) {
+                state.t4 = true;
+                checkAllComplete();
+            }
+        }
+
+        function checkTask5() {
+            const val_f = document.getElementById('t5_f').value;
+            // 0.2 * 9.81 = 1.962 (Toleranz erlaubt auch z.B. Rechnen mit g=10 -> 2N oder g=9.8 -> 1.96N)
+            const f_val = parseGermanFloat(val_f);
+            let f_correct = false;
+            if(!isNaN(f_val) && f_val >= 1.9 && f_val <= 2.1) {
+                f_correct = setInputFeedback('t5_f', true, false);
+                document.getElementById('success-t5_f').innerText = `Exzellent! Mit g=9.81 gerechnet ergibt sich: F_G = 0.2 kg * 9.81 m/s² = 1.962 N. (Dein Wert ${val_f} N ist als richtig akzeptiert).`;
+            } else {
+                f_correct = setInputFeedback('t5_f', false, true);
+            }
+
+            const dropVal = document.getElementById('t5_drop').value;
+            const dropOk = setInputFeedback('t5_drop', dropVal === 'gleich', true);
+
+            const rules = [
+                {
+                    regex: /(Beschleunigung| g |9\.81|Erdbeschleunigung|Ortsfaktor|gleich schnell|unabhängig von der Masse|gleiche Beschleunigung|gleich stark)/i,
+                    hint: "💡 Tipp: Gehe in deiner Begründung auf die Beschleunigung 'g' ein. Ist 'g' für die Eisenkugel eine andere Zahl als für den Apfel?"
+                }
+            ];
+            const textOk = checkTextareaSocratic('t5_text', rules);
+
+            if(f_correct && dropOk && textOk) {
+                state.t5 = true;
+                checkAllComplete();
+            }
+        }
+
+        // ==========================================
+        // ENDLESS TRAINER LOGIC
+        // ==========================================
+        let trainerCurrentTask = {};
+        let trainerScore = 0;
+
+        function updateScoreDisplay() {
+            document.getElementById('trainerScoreDisplay').innerText = `Punkte: ${trainerScore}`;
+        }
+
+        function generateTrainerTask() {
+            document.getElementById('trainerInputArea').classList.remove('hidden');
+            document.getElementById('trainerFeedback').classList.add('hidden');
+            document.getElementById('trainerAnswer').value = '';
+            document.getElementById('trainerAnswer').classList.remove('correct-input', 'wrong-input');
+
+            // 0: calculate F, 1: calculate a, 2: calculate m
+            const type = Math.floor(Math.random() * 3); 
+            
+            // Random scenario (0: normal, 1: unit conversion, 2: v1 & v2 kinematics)
+            const scenario = Math.random();
+            let conversionType = 0;
+            if(scenario > 0.4 && scenario <= 0.7) conversionType = Math.floor(Math.random() * 2) + 1; // 1 or 2
+            if(scenario > 0.7) conversionType = 3; // kinematics
+
+            let m_kg = Math.floor(Math.random() * 49) + 2; 
+            let a = Math.floor(Math.random() * 19) + 2; 
+            
+            let question = "";
+            let m_display = `\\( m = ${m_kg} \\, \\text{kg} \\)`;
+            let a_display = `\\( a = ${a} \\, \\text{m/s}^2 \\)`;
+            let F;
+
+            if (conversionType === 1 && m_kg <= 20) {
+                m_display = `\\( m = ${m_kg * 1000} \\, \\text{g} \\)`;
+                F = m_kg * a;
+            } else if (conversionType === 2 && m_kg >= 10) {
+                m_kg = m_kg * 100; // e.g. 2000 kg
+                m_display = `\\( m = ${m_kg / 1000} \\, \\text{t} \\)`;
+                F = m_kg * a;
+            } else if (conversionType === 3) {
+                // Kinematics with v1 and v2
+                let t = Math.floor(Math.random() * 8) + 2; // 2 to 9s
+                a = Math.floor(Math.random() * 11) - 5; // -5 to 5
+                if (a === 0) a = 3;
+                
+                let v1_ms = Math.floor(Math.random() * 15) + 10; // 10 to 24 m/s
+                let v2_ms = v1_ms + a * t;
+                
+                // prevent going backwards for simplicity
+                while (v2_ms < 0) {
+                    a++; 
+                    v2_ms = v1_ms + a * t;
+                }
+                if (a === 0) { a = 2; v2_ms = v1_ms + a * t; } // failsafe
+                
+                F = m_kg * a;
+                let isBraking = a < 0;
+
+                let actionText = isBraking ? "bremst" : "beschleunigt";
+                a_display = `${actionText} in \\( \\Delta t = ${t} \\, \\text{s} \\) von \\( v_1 = ${v1_ms} \\, \\text{m/s} \\) auf \\( v_2 = ${v2_ms} \\, \\text{m/s} \\)`;
+            } else {
+                F = m_kg * a;
+            }
+
+            if (type === 0) { // calc F
+                if(conversionType === 3) {
+                    question = `Ein Körper mit ${m_display} ${a_display}. Berechne die wirkende Kraft \\( F \\). (Tipp: Achte auf das Vorzeichen bei Bremsvorgängen!)`;
+                } else {
+                    question = `Eine Masse von ${m_display} wird mit ${a_display} beschleunigt. Berechne die nötige Kraft \\( F \\).`;
+                }
+                trainerCurrentTask = { answer: F, unit: "N", var: "\\( F = \\)" };
+            } else if (type === 1) { // calc a
+                question = `Eine Kraft von \\( F = ${F} \\, \\text{N} \\) wirkt auf einen Körper mit ${m_display}. Berechne die Beschleunigung \\( a \\).`;
+                trainerCurrentTask = { answer: a, unit: "m/s²", var: "\\( a = \\)" };
+            } else { // calc m
+                if(conversionType === 3) {
+                    question = `Eine Kraft von \\( F = ${F} \\, \\text{N} \\) bewirkt, dass ein Körper ${a_display}. Wie groß ist die Masse \\( m \\) in kg?`;
+                } else {
+                    question = `Eine Kraft von \\( F = ${F} \\, \\text{N} \\) erzeugt eine Beschleunigung von ${a_display}. Wie groß ist die Masse \\( m \\) in kg?`;
+                }
+                trainerCurrentTask = { answer: m_kg, unit: "kg", var: "\\( m = \\)" };
+            }
+
+            document.getElementById('trainerQuestion').innerHTML = question;
+            document.getElementById('trainerVar').innerHTML = trainerCurrentTask.var;
+            document.getElementById('trainerUnit').innerText = trainerCurrentTask.unit;
+            
+            if (window.MathJax) {
+                MathJax.typesetPromise([document.getElementById('trainerQuestion'), document.getElementById('trainerVar')]);
+            }
+        }
+
+        function checkTrainer() {
+            const input = document.getElementById('trainerAnswer').value;
+            const feedback = document.getElementById('trainerFeedback');
+            const el = document.getElementById('trainerAnswer');
+            
+            feedback.classList.remove('hidden', 'text-green-600', 'text-red-600', 'text-orange-600');
+            el.classList.remove('correct-input', 'wrong-input');
+
+            // Spezieller Vorzeichen-Check für Bremsaufgaben
+            const isNegativeExpected = trainerCurrentTask.answer < 0;
+            const val = parseGermanFloat(input);
+            const absoluteMatch = isCorrect(input, Math.abs(trainerCurrentTask.answer), 0.1);
+            const exactMatch = isCorrect(input, trainerCurrentTask.answer, 0.1);
+
+            if (exactMatch) {
+                el.classList.add('correct-input');
+                feedback.classList.add('text-green-600');
+                trainerScore += 10;
+                updateScoreDisplay();
+                feedback.innerText = "Richtig! Gut gemacht. (+10 Punkte)";
+                triggerConfetti();
+            } else if (isNegativeExpected && absoluteMatch && !exactMatch) {
+                // Schüler hat Betrag richtig, aber Minus vergessen
+                el.classList.add('wrong-input');
+                feedback.classList.add('text-orange-600');
+                feedback.innerText = "Fast richtig! Aber bedenke: Wenn etwas bremst (v2 kleiner als v1), ist die Beschleunigung negativ. Folglich muss auch die Kraft negativ sein. Versuche es nochmal!";
+            } else {
+                el.classList.add('wrong-input');
+                feedback.classList.add('text-red-600');
+                trainerScore = Math.max(0, trainerScore - 5);
+                updateScoreDisplay();
+                feedback.innerText = "Leider falsch. Hast du die Formel richtig umgestellt und an eventuelle Einheitenumrechnungen gedacht? (-5 Punkte)";
+            }
+        }
+
+        // ==========================================
+        // CANVAS PHYSICS SIMULATION LOGIC
+        // ==========================================
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+        const btnSimStart = document.getElementById('btnSimStart');
+        
+        let simReq;
+        let simIsRunning = false;
+        
+        let phys = {
+            x: 50,
+            v: 0,
+            t: 0,
+            m: 25,
+            F: 50,
+            a: 0,
+            lastTime: 0
+        };
+
+        // Slider bindings
+        const sForce = document.getElementById('simForce');
+        const sMass = document.getElementById('simMass');
+        const dForce = document.getElementById('simForceDisplay');
+        const dMass = document.getElementById('simMassDisplay');
+        const dTime = document.getElementById('simTime');
+        const dVel = document.getElementById('simVel');
+        const dAcc = document.getElementById('simAcc');
+
+        function updateSimParams() {
+            phys.F = parseInt(sForce.value);
+            phys.m = parseInt(sMass.value);
+            phys.a = phys.F / phys.m;
+            
+            dForce.innerText = phys.F + " N";
+            dMass.innerText = phys.m + " kg";
+            dAcc.innerText = phys.a.toFixed(2);
+        }
+
+        sForce.addEventListener('input', () => { updateSimParams(); if(!simIsRunning) drawFrame(); });
+        sMass.addEventListener('input', () => { updateSimParams(); if(!simIsRunning) drawFrame(); });
+
+        function drawCar(x, y) {
+            ctx.save();
+            ctx.translate(x, y);
+            
+            // Draw force arrow (length proportional to F)
+            const arrowLen = Math.max(20, phys.F);
+            ctx.fillStyle = "rgba(239, 68, 68, 0.8)"; // Red arrow
+            ctx.fillRect(20, -15, arrowLen, 6);
+            ctx.beginPath();
+            ctx.moveTo(20 + arrowLen, -20);
+            ctx.lineTo(20 + arrowLen + 15, -12);
+            ctx.lineTo(20 + arrowLen, -4);
+            ctx.fill();
+            ctx.fillStyle = "#ef4444";
+            ctx.font = "bold 12px Arial";
+            ctx.fillText("F", 20 + arrowLen/2, -22);
+
+            // Draw block (size roughly proportional to mass)
+            const size = 30 + (phys.m / 100) * 40;
+            ctx.fillStyle = "#1e40af"; // Blue box
+            ctx.fillRect(-size/2, -size, size, size);
+            
+            // Wheels
+            ctx.fillStyle = "#333";
+            ctx.beginPath(); ctx.arc(-size/3, 0, 8, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.arc(size/3, 0, 8, 0, Math.PI*2); ctx.fill();
+
+            // Text on box
+            ctx.fillStyle = "white";
+            ctx.font = "bold 14px Arial";
+            ctx.textAlign = "center";
+            ctx.fillText(phys.m + "kg", 0, -size/2 + 5);
+
+            ctx.restore();
+        }
+
+        function drawFrame() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Ground
+            ctx.fillStyle = "#94a3b8";
+            ctx.fillRect(0, canvas.height - 40, canvas.width, 40);
+            
+            // Distance markers
+            ctx.fillStyle = "#64748b";
+            ctx.font = "10px Arial";
+            for(let i=0; i<canvas.width; i+=100) {
+                ctx.fillRect(i, canvas.height - 40, 2, 10);
+                ctx.fillText(i/10 + "m", i+5, canvas.height - 25);
+            }
+
+            drawCar(phys.x, canvas.height - 40);
+        }
+
+        function simLoop(timestamp) {
+            if (!phys.lastTime) phys.lastTime = timestamp;
+            const dt = (timestamp - phys.lastTime) / 1000; // in seconds
+            phys.lastTime = timestamp;
+
+            // Physics step
+            // Scale down time slightly so it's viewable
+            const simTimeStep = dt; 
+            
+            phys.t += simTimeStep;
+            phys.v += phys.a * simTimeStep;
+            phys.x += phys.v * simTimeStep * 10; // Scaling factor for pixels
+
+            // Update UI
+            dTime.innerText = phys.t.toFixed(2);
+            dVel.innerText = phys.v.toFixed(2);
+
+            drawFrame();
+
+            // Check boundaries
+            if (phys.x < canvas.width + 50) {
+                simReq = requestAnimationFrame(simLoop);
+            } else {
+                simIsRunning = false;
+                phys.lastTime = 0;
+            }
+        }
+
+        btnSimStart.addEventListener('click', () => {
+            if (simIsRunning) {
+                // Reset
+                cancelAnimationFrame(simReq);
+                simIsRunning = false;
+                phys.x = 50;
+                phys.v = 0;
+                phys.t = 0;
+                phys.lastTime = 0;
+                updateSimParams();
+                dTime.innerText = "0.00";
+                dVel.innerText = "0.00";
+                drawFrame();
+            } else {
+                // Start
+                phys.x = 50;
+                phys.v = 0;
+                phys.t = 0;
+                phys.lastTime = 0;
+                updateSimParams();
+                simIsRunning = true;
+                simReq = requestAnimationFrame(simLoop);
+            }
+        });
+
+        // Init
+        updateSimParams();
+        drawFrame();
+
+    </script>
+</body>
+</html>

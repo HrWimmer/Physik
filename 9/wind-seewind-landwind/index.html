@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zuordnungsquiz: Entstehung von Seewind und Landwind</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8fafc; 
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* --- Erklärungstext --- */
+        .info-box {
+            width: 100%;
+            max-width: 1000px;
+            background-color: white;
+            border-left: 6px solid #0ea5e9;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        /* --- Sortier-Liste (Aufgabe 1) --- */
+        .sort-item {
+            background-color: #ffffff; /* Weißer Hintergrund am Anfang */
+            border: 2px solid #cbd5e1; /* Neutraler grauer Rahmen */
+            color: #334155; /* Dunkelgraue Schrift */
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: grab;
+            user-select: none;
+            touch-action: manipulation;
+            font-size: 1.1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .sort-item:active {
+            cursor: grabbing;
+        }
+        .sort-item.selected-swap {
+            background-color: #fef08a;
+            border-color: #eab308;
+            transform: scale(1.02);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+        .sort-item.drag-over {
+            border-top: 4px solid #3b82f6;
+            margin-top: 12px;
+        }
+        
+        /* Status-Farben nach Überprüfung für die Sortierung */
+        .sort-item.correct-sort {
+            background-color: #dcfce7;
+            border-color: #22c55e;
+            color: #166534;
+        }
+        .sort-item.incorrect-sort {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+
+        /* --- Die schwebende Auswahl-Palette --- */
+        .palette-container {
+            width: 100%;
+            max-width: 1000px;
+            background-color: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            align-items: center;
+            border: 2px solid #e2e8f0;
+        }
+
+        /* --- Elemente (Draggables) --- */
+        .draggable {
+            background-color: #e0f2fe;
+            border: 2px solid #0284c7;
+            color: #0c4a6e;
+            font-weight: bold;
+            padding: 6px 16px;
+            border-radius: 8px;
+            cursor: grab;
+            user-select: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.1s, background-color 0.2s;
+            z-index: 10;
+            touch-action: manipulation; /* Verhindert Zoom-Verzögerung auf Touchscreens */
+        }
+
+        .draggable:active {
+            cursor: grabbing;
+            transform: scale(0.95);
+        }
+
+        .draggable.selected {
+            background-color: #fde047; 
+            border-color: #ca8a04;
+            box-shadow: 0 0 0 4px rgba(253, 224, 71, 0.5);
+        }
+
+        /* Runde Buchstaben (T, H) in der Palette */
+        .draggable[data-type="T"], .draggable[data-type="H"] {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            padding: 0;
+            font-size: 1.5rem;
+        }
+
+        /* Pfeile in der Palette */
+        .draggable[data-type^="arrow"] {
+            font-size: 1.8rem;
+            padding: 2px 12px;
+        }
+
+        /* --- Der Hauptbereich (Quiz-Feld) --- */
+        .quiz-section {
+            width: 100%;
+            max-width: 1000px;
+            margin-bottom: 60px;
+            background-color: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .quiz-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 10 / 6; /* Hält die Proportionen perfekt (1000x600) */
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            background: white;
+            border-radius: 12px;
+            overflow: hidden; 
+            margin-bottom: 20px;
+        }
+
+        /* Das fest eingebaute SVG-Hintergrundbild */
+        .bg-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; /* Klicks gehen durch aufs Feld */
+        }
+
+        /* --- Sichtbare Ablagefelder (Dropzones) --- */
+        .dropzone {
+            position: absolute;
+            transform: translate(-50%, -50%); /* Zentriert exakt auf die %-Werte */
+            background-color: rgba(255, 255, 255, 0.8);
+            border: 3px dashed #0ea5e9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            z-index: 5;
+            touch-action: manipulation; /* Wichtig für schnelles Antippen auf iPads */
+        }
+
+        .dropzone.drag-over {
+            background-color: #bae6fd;
+            border-style: solid;
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        /* Exakte Positionen (Mittelpunkte in % des 1000x600 Grids) */
+        
+        /* Kreise */
+        .dz-circle { width: 8%; aspect-ratio: 1; border-radius: 50%; }
+        .pos-top-left     { left: 25%; top: 25%; }
+        .pos-top-right    { left: 75%; top: 25%; }
+        .pos-bottom-left  { left: 25%; top: 75%; }
+        .pos-bottom-right { left: 75%; top: 75%; }
+
+        /* Waagerechte Pfeile */
+        .dz-arrow-h { width: 12%; height: 9%; border-radius: 8px; }
+        .pos-arrow-top    { left: 50%; top: 25%; }
+        .pos-arrow-bottom { left: 50%; top: 75%; }
+
+        /* Senkrechte Pfeile */
+        .dz-arrow-v { width: 7.5%; height: 16%; border-radius: 8px; }
+        .pos-arrow-left   { left: 25%; top: 50%; }
+        .pos-arrow-right  { left: 75%; top: 50%; }
+
+        /* Textfelder unten */
+        .dz-text { width: 18%; height: 8%; border-radius: 8px; }
+        .pos-text-kalt { left: 25%; top: 92%; }
+        .pos-text-warm { left: 75%; top: 92%; }
+
+
+        /* --- Verhalten der abgelegten Elemente --- */
+        .dropzone .draggable {
+            width: 100%;
+            height: 100%;
+            border-radius: inherit;
+            margin: 0;
+            box-shadow: none;
+            font-size: clamp(16px, 3vw, 36px);
+        }
+        
+        /* Unsichtbar machen des gestrichelten Randes der Dropzone, sobald gefüllt */
+        .dropzone:not(:empty) {
+            border-color: transparent;
+            background-color: transparent;
+        }
+
+        /* Pfeile auf Linien sollen sich ohne Rahmen in das Bild einfügen */
+        .dropzone.dz-arrow-h .draggable, .dropzone.dz-arrow-v .draggable {
+            background-color: white;
+            border: 2px solid #cbd5e1;
+            color: #0f172a;
+            font-size: clamp(24px, 4vw, 48px);
+        }
+
+        /* Kreise sollen sich perfekt in die gezeichneten weißen Kreise einfügen */
+        .dropzone.dz-circle .draggable {
+            background-color: white;
+            border: 3px solid #64748b;
+            color: #0f172a;
+        }
+
+        /* Textfelder */
+        .dropzone.dz-text .draggable {
+            background-color: white;
+            border: 2px solid #94a3b8;
+            font-size: clamp(12px, 1.5vw, 20px);
+        }
+
+        /* Status-Farben (Richtig/Falsch) */
+        .dropzone.correct .draggable {
+            background-color: #dcfce7 !important;
+            border: 3px solid #22c55e !important;
+            color: #166534 !important;
+        }
+        .dropzone.incorrect .draggable {
+            background-color: #fee2e2 !important;
+            border: 3px solid #ef4444 !important;
+            color: #991b1b !important;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="mb-2 text-center w-full max-w-4xl">
+        <h1 class="text-3xl md:text-4xl font-bold text-slate-800 mb-4">Wind an den Küsten</h1>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- QUIZ 1: ENTSTEHUNG VON WINDEN (SORTIEREN)  -->
+    <!-- ========================================== -->
+    <div class="quiz-section" id="quiz-sort">
+        <h2 class="text-2xl font-bold text-teal-600 mb-2 flex items-center gap-2">
+            <svg class="w-8 h-8 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            Aufgabe 1: Entstehung von Winden allgemein
+        </h2>
+        <p class="text-slate-600 mb-4">Bringe die Abschnitte in die richtige Reihenfolge, um zu erklären, wie Wind eigentlich entsteht.</p>
+        
+        <div class="mb-4 p-4 bg-yellow-50 border-l-4 border-yellow-400 text-yellow-800 rounded text-sm md:text-base shadow-sm">
+            <strong>Bedienung auf dem iPad/Tablet:
+            </strong> Tippe einfach den ersten Satz an (er wird gelb) und tippe dann auf den Satz, mit dem du ihn tauschen möchtest!
+        </div>
+
+        <ul id="sortable-list" class="flex flex-col w-full relative">
+            <!-- Wird per JavaScript befüllt -->
+        </ul>
+
+        <div class="flex flex-wrap gap-4 mt-6">
+            <button onclick="checkSortAnswers()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-2 px-6 rounded shadow transition-colors">Reihenfolge prüfen</button>
+            <button onclick="resetSortQuiz()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2 px-6 rounded shadow transition-colors">Neu mischen</button>
+        </div>
+        <div id="sort-result-message" class="mt-4 text-lg font-bold hidden"></div>
+    </div>
+
+    <!-- Erklärungstext -->
+    <div class="info-box text-slate-700">
+        <h2 class="text-xl font-bold text-slate-800 mb-2">Wann entsteht welcher Wind?</h2>
+        <div class="grid md:grid-cols-2 gap-6">
+            <div>
+                <strong class="text-blue-600">Am Tag: Der Seewind</strong><br>
+                Tagsüber erwärmt die Sonne das Land viel schneller als das Wasser. Die warme Luft über dem Land ist leicht und steigt auf (Tiefdruck am Boden). Das Meer bleibt kühler, die Luft dort sinkt ab (Hochdruck am Boden). Um den Druck auszugleichen, weht am Boden ein kühler Wind vom Meer zum Land: <strong>Der Seewind.</strong>
+            </div>
+            <div>
+                <strong class="text-indigo-800">In der Nacht: Der Landwind</strong><br>
+                Nachts passiert genau das Gegenteil! Das Land kühlt viel schneller ab als das Wasser. Jetzt ist das Wasser wärmer als das Land. Die Luft über dem Wasser steigt auf. Die kühle Luft über dem Land sinkt ab. Der Wind am Boden weht nun vom Land hinaus aufs Meer: <strong>Der Landwind.</strong>
+            </div>
+        </div>
+        
+        <div class="mt-6 p-4 bg-yellow-50 border-l-4 border-yellow-400 text-yellow-800 rounded text-sm md:text-base shadow-sm">
+            <strong>Tipp für iPads & Tablets:</strong> Manchmal hakt das Ziehen (Drag & Drop) auf dem Touchscreen. 
+            <strong>Tippe stattdessen einfach den gewünschten Begriff in der Leiste an</strong> (er wird gelb) und <strong>tippe danach auf das leere Zielfeld!</strong>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- QUIZ 2: SEEWIND (TAG)                      -->
+    <!-- ========================================== -->
+    <div class="quiz-section" id="quiz-see">
+        <h2 class="text-2xl font-bold text-blue-600 mb-2 flex items-center gap-2">
+            <svg class="w-8 h-8 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4.22 4.22a1 1 0 011.415 0l.708.708a1 1 0 01-1.414 1.414l-.708-.708a1 1 0 010-1.414zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM14.95 15.657a1 1 0 00-1.414 0l-.707.707a1 1 0 001.414 1.414l.707-.707a1 1 0 000-1.414zM10 18a1 1 0 01-1-1v-1a1 1 0 112 0v1a1 1 0 01-1 1zm-4.22-4.22a1 1 0 00-1.415 0l-.708.708a1 1 0 001.414 1.414l.708-.708a1 1 0 000-1.414zM2 10a1 1 0 011-1h1a1 1 0 110 2H3a1 1 0 01-1-1zm2.95-5.657a1 1 0 010 1.414l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 0zM10 5a5 5 0 100 10 5 5 0 000-10z" clip-rule="evenodd"></path></svg>
+            Aufgabe 2: Der Seewind am Tag
+        </h2>
+        <p class="text-slate-600 mb-4">Ziehe die Symbole in die leeren Kreise und Kästchen. Wie ist der Kreislauf am Tag?</p>
+        
+        <!-- Auswahl-Palette (Tag) -->
+        <div class="palette-container">
+            <div class="draggable" draggable="true" data-type="T" title="Tiefdruckgebiet">T</div>
+            <div class="draggable" draggable="true" data-type="H" title="Hochdruckgebiet">H</div>
+            <div class="draggable" draggable="true" data-type="arrow-up" title="steigt auf">&#8593;</div>
+            <div class="draggable" draggable="true" data-type="arrow-down" title="sinkt ab">&#8595;</div>
+            <div class="draggable" draggable="true" data-type="arrow-left" title="strömt nach links">&#8592;</div>
+            <div class="draggable" draggable="true" data-type="arrow-right" title="strömt nach rechts">&#8594;</div>
+            <div class="draggable" draggable="true" data-type="kalte Luft">kalte Luft</div>
+            <div class="draggable" draggable="true" data-type="warme Luft">warme Luft</div>
+        </div>
+
+        <div class="quiz-wrapper">
+            <!-- Hintergrundbild Tag -->
+            <svg viewBox="0 0 1000 600" class="bg-svg" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="skyGradDay" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#bae6fd"/>
+                        <stop offset="100%" stop-color="#f0f9ff"/>
+                    </linearGradient>
+                    <linearGradient id="seaGradDay" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#3b82f6"/>
+                        <stop offset="100%" stop-color="#1e3a8a"/>
+                    </linearGradient>
+                </defs>
+                <rect width="1000" height="600" fill="url(#skyGradDay)"/>
+                <rect x="0" y="380" width="500" height="220" fill="url(#seaGradDay)"/>
+                <path d="M 50 430 Q 75 420, 100 430 T 150 430 M 200 470 Q 225 460, 250 470 T 300 470 M 100 520 Q 125 510, 150 520 T 200 520" stroke="#93c5fd" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <rect x="500" y="380" width="500" height="220" fill="#4ade80"/>
+                <path d="M 500 380 Q 515 450, 500 600 L 520 600 L 520 380 Z" fill="#fcd34d"/>
+                <g transform="translate(850, 90)">
+                    <circle cx="0" cy="0" r="35" fill="#fbbf24"/>
+                    <line x1="0" y1="-45" x2="0" y2="-60" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"/>
+                    <line x1="0" y1="45" x2="0" y2="60" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"/>
+                    <line x1="-45" y1="0" x2="-60" y2="0" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"/>
+                    <line x1="45" y1="0" x2="60" y2="0" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"/>
+                    <line x1="-32" y1="-32" x2="-43" y2="-43" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"/>
+                    <line x1="32" y1="32" x2="43" y2="43" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"/>
+                    <line x1="-32" y1="32" x2="-43" y2="43" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"/>
+                    <line x1="32" y1="-32" x2="43" y2="-43" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"/>
+                </g>
+                <g transform="translate(800, 320)">
+                    <rect x="0" y="20" width="50" height="40" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+                    <polygon points="-10,20 25,-10 60,20" fill="#ef4444" stroke="#b91c1c" stroke-width="2"/>
+                    <rect x="20" y="35" width="15" height="25" fill="#6d28d9"/> <!-- Fenster dunkel am Tag -->
+                </g>
+                <g transform="translate(680, 310)">
+                    <rect x="15" y="30" width="10" height="40" fill="#78350f"/>
+                    <circle cx="20" cy="20" r="25" fill="#15803d"/>
+                    <circle cx="5" cy="35" r="20" fill="#166534"/>
+                    <circle cx="35" cy="30" r="20" fill="#166534"/>
+                </g>
+                <path d="M 250 150 L 750 150 L 750 450 L 250 450 Z" fill="none" stroke="#64748b" stroke-width="6" stroke-dasharray="15, 15" opacity="0.4"/>
+                <circle cx="250" cy="150" r="40" fill="white" stroke="#94a3b8" stroke-width="3"/>
+                <circle cx="750" cy="150" r="40" fill="white" stroke="#94a3b8" stroke-width="3"/>
+                <circle cx="250" cy="450" r="40" fill="white" stroke="#94a3b8" stroke-width="3"/>
+                <circle cx="750" cy="450" r="40" fill="white" stroke="#94a3b8" stroke-width="3"/>
+                <text x="50" y="560" font-family="sans-serif" font-size="28" font-weight="bold" fill="white" opacity="0.9">Meer</text>
+                <text x="880" y="560" font-family="sans-serif" font-size="28" font-weight="bold" fill="#064e3b" opacity="0.8">Land</text>
+            </svg>
+
+            <!-- Felder für Seewind (Tag) -->
+            <div class="dropzone dz-circle pos-top-left" data-correct="T"></div>
+            <div class="dropzone dz-arrow-h pos-arrow-top" data-correct="arrow-left"></div>
+            <div class="dropzone dz-circle pos-top-right" data-correct="H"></div>
+            
+            <div class="dropzone dz-arrow-v pos-arrow-left" data-correct="arrow-down"></div>
+            <div class="dropzone dz-arrow-v pos-arrow-right" data-correct="arrow-up"></div>
+            
+            <div class="dropzone dz-circle pos-bottom-left" data-correct="H"></div>
+            <div class="dropzone dz-arrow-h pos-arrow-bottom" data-correct="arrow-right"></div>
+            <div class="dropzone dz-circle pos-bottom-right" data-correct="T"></div>
+            
+            <div class="dropzone dz-text pos-text-kalt" data-correct="kalte Luft"></div>
+            <div class="dropzone dz-text pos-text-warm" data-correct="warme Luft"></div>
+        </div>
+
+        <div class="flex flex-wrap gap-4">
+            <button onclick="checkAnswers('quiz-see')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded shadow transition-colors">Prüfen</button>
+            <button onclick="resetQuiz('quiz-see')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2 px-6 rounded shadow transition-colors">Zurücksetzen</button>
+        </div>
+        <div class="result-message mt-4 text-lg font-bold hidden"></div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- QUIZ 3: LANDWIND (NACHT)                   -->
+    <!-- ========================================== -->
+    <div class="quiz-section" id="quiz-land">
+        <h2 class="text-2xl font-bold text-indigo-800 mb-2 flex items-center gap-2">
+            <svg class="w-8 h-8 text-indigo-500" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+            Aufgabe 3: Der Landwind in der Nacht
+        </h2>
+        <p class="text-slate-600 mb-4">Und wie verhält es sich nachts? Fülle die Kästchen für den Landwind aus.</p>
+        
+        <!-- Auswahl-Palette (Nacht) -->
+        <div class="palette-container">
+            <div class="draggable" draggable="true" data-type="T" title="Tiefdruckgebiet">T</div>
+            <div class="draggable" draggable="true" data-type="H" title="Hochdruckgebiet">H</div>
+            <div class="draggable" draggable="true" data-type="arrow-up" title="steigt auf">&#8593;</div>
+            <div class="draggable" draggable="true" data-type="arrow-down" title="sinkt ab">&#8595;</div>
+            <div class="draggable" draggable="true" data-type="arrow-left" title="strömt nach links">&#8592;</div>
+            <div class="draggable" draggable="true" data-type="arrow-right" title="strömt nach rechts">&#8594;</div>
+            <div class="draggable" draggable="true" data-type="kalte Luft">kalte Luft</div>
+            <div class="draggable" draggable="true" data-type="warme Luft">warme Luft</div>
+        </div>
+
+        <div class="quiz-wrapper">
+            <!-- Hintergrundbild Nacht -->
+            <svg viewBox="0 0 1000 600" class="bg-svg" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="skyGradNight" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#1e1b4b"/>
+                        <stop offset="100%" stop-color="#312e81"/>
+                    </linearGradient>
+                    <linearGradient id="seaGradNight" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#1e3a8a"/>
+                        <stop offset="100%" stop-color="#172554"/>
+                    </linearGradient>
+                </defs>
+                <rect width="1000" height="600" fill="url(#skyGradNight)"/>
+                
+                <!-- Sterne -->
+                <circle cx="150" cy="80" r="2" fill="white" opacity="0.8"/>
+                <circle cx="350" cy="120" r="1.5" fill="white" opacity="0.6"/>
+                <circle cx="450" cy="50" r="2.5" fill="white" opacity="0.9"/>
+                <circle cx="650" cy="180" r="1" fill="white" opacity="0.5"/>
+                <circle cx="80" cy="220" r="2" fill="white" opacity="0.7"/>
+                
+                <rect x="0" y="380" width="500" height="220" fill="url(#seaGradNight)"/>
+                <path d="M 50 430 Q 75 420, 100 430 T 150 430 M 200 470 Q 225 460, 250 470 T 300 470 M 100 520 Q 125 510, 150 520 T 200 520" stroke="#3b82f6" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.5"/>
+                
+                <!-- Dunkleres Land -->
+                <rect x="500" y="380" width="500" height="220" fill="#166534"/>
+                <path d="M 500 380 Q 515 450, 500 600 L 520 600 L 520 380 Z" fill="#b45309"/> <!-- Dunklerer Sand -->
+                
+                <!-- Mond -->
+                <circle cx="850" cy="100" r="35" fill="#fef08a" opacity="0.9"/>
+                <circle cx="835" cy="90" r="8" fill="#eab308" opacity="0.2"/>
+                <circle cx="860" cy="115" r="5" fill="#eab308" opacity="0.2"/>
+
+                <!-- Haus (beleuchtet) -->
+                <g transform="translate(800, 320)">
+                    <rect x="0" y="20" width="50" height="40" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+                    <polygon points="-10,20 25,-10 60,20" fill="#991b1b" stroke="#7f1d1d" stroke-width="2"/>
+                    <rect x="20" y="35" width="15" height="25" fill="#fde047"/> <!-- Fenster leuchtet gelb -->
+                </g>
+                <!-- Baum (dunkel) -->
+                <g transform="translate(680, 310)">
+                    <rect x="15" y="30" width="10" height="40" fill="#451a03"/>
+                    <circle cx="20" cy="20" r="25" fill="#14532d"/>
+                    <circle cx="5" cy="35" r="20" fill="#064e3b"/>
+                    <circle cx="35" cy="30" r="20" fill="#064e3b"/>
+                </g>
+
+                <!-- Kreislauf Linien -->
+                <path d="M 250 150 L 750 150 L 750 450 L 250 450 Z" fill="none" stroke="#94a3b8" stroke-width="6" stroke-dasharray="15, 15" opacity="0.4"/>
+                
+                <!-- Platzhalter -->
+                <circle cx="250" cy="150" r="40" fill="white" stroke="#94a3b8" stroke-width="3"/>
+                <circle cx="750" cy="150" r="40" fill="white" stroke="#94a3b8" stroke-width="3"/>
+                <circle cx="250" cy="450" r="40" fill="white" stroke="#94a3b8" stroke-width="3"/>
+                <circle cx="750" cy="450" r="40" fill="white" stroke="#94a3b8" stroke-width="3"/>
+                
+                <text x="50" y="560" font-family="sans-serif" font-size="28" font-weight="bold" fill="white" opacity="0.7">Meer</text>
+                <text x="880" y="560" font-family="sans-serif" font-size="28" font-weight="bold" fill="#022c22" opacity="0.8">Land</text>
+            </svg>
+
+            <!-- Felder für Landwind (Nacht) -> Geänderte richtige Antworten! -->
+            <div class="dropzone dz-circle pos-top-left" data-correct="H"></div>
+            <div class="dropzone dz-arrow-h pos-arrow-top" data-correct="arrow-right"></div>
+            <div class="dropzone dz-circle pos-top-right" data-correct="T"></div>
+            
+            <div class="dropzone dz-arrow-v pos-arrow-left" data-correct="arrow-up"></div>
+            <div class="dropzone dz-arrow-v pos-arrow-right" data-correct="arrow-down"></div>
+            
+            <div class="dropzone dz-circle pos-bottom-left" data-correct="T"></div>
+            <div class="dropzone dz-arrow-h pos-arrow-bottom" data-correct="arrow-left"></div>
+            <div class="dropzone dz-circle pos-bottom-right" data-correct="H"></div>
+            
+            <!-- Achtung: Das Meer ist nun warm, das Land kalt -->
+            <div class="dropzone dz-text pos-text-kalt" data-correct="warme Luft"></div>
+            <div class="dropzone dz-text pos-text-warm" data-correct="kalte Luft"></div>
+        </div>
+
+        <div class="flex flex-wrap gap-4">
+            <button onclick="checkAnswers('quiz-land')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded shadow transition-colors">Prüfen</button>
+            <button onclick="resetQuiz('quiz-land')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2 px-6 rounded shadow transition-colors">Zurücksetzen</button>
+        </div>
+        <div class="result-message mt-4 text-lg font-bold hidden"></div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- QUIZ 4: ENDLOS-QUIZ (ZUSATZAUFGABE)        -->
+    <!-- ========================================== -->
+    <div class="quiz-section !bg-orange-50 border-2 border-orange-200" id="quiz-infinity">
+        <div class="flex justify-between items-center mb-2">
+            <h2 class="text-2xl font-bold text-orange-600 flex items-center gap-2">
+                <svg class="w-8 h-8 text-orange-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"></path></svg>
+                Aufgabe 4: Das Endlos-Trainingslager (Zusatz)
+            </h2>
+            <div class="bg-orange-200 text-orange-800 font-bold px-4 py-2 rounded-full text-lg shadow-sm">
+                🔥 Serie: <span id="infinity-streak">0</span>
+            </div>
+        </div>
+        <p class="text-slate-600 mb-6">Bist du schon fertig? Teste dein Wissen im Schnellfeuer-Modus! Wie viele richtige Antworten schaffst du am Stück?</p>
+        
+        <div class="bg-white p-6 rounded-xl shadow-sm text-center border border-orange-100">
+            <h3 id="infinity-question" class="text-xl md:text-2xl font-bold text-slate-800 mb-8 min-h-[60px] flex items-center justify-center">
+                Frage wird geladen...
+            </h3>
+            
+            <div class="grid md:grid-cols-2 gap-4">
+                <button id="infinity-btn-0" onclick="checkInfinityAnswer(0)" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-lg md:text-xl font-bold py-4 px-6 rounded-lg shadow-sm transition-all border-2 border-transparent focus:outline-none touch-manipulation">
+                    Antwort 1
+                </button>
+                <button id="infinity-btn-1" onclick="checkInfinityAnswer(1)" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-lg md:text-xl font-bold py-4 px-6 rounded-lg shadow-sm transition-all border-2 border-transparent focus:outline-none touch-manipulation">
+                    Antwort 2
+                </button>
+            </div>
+            
+            <div id="infinity-feedback" class="mt-6 text-lg font-bold min-h-[28px] transition-opacity duration-300 opacity-0">
+                Feedback
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // ==========================================
+        // LOGIK FÜR AUFGABE 1: SORTIEREN
+        // ==========================================
+        const sortData = [
+            { id: 1, text: "Durch Sonneneinstrahlung wird die Luft auf dem Boden erwärmt.", hint: "Alles beginnt mit der Energie, die von oben kommt." },
+            { id: 2, text: "Je nach Beschaffenheit des Bodens (Erde oder Meer oder andere Einflüsse) erwärmt sich die Erde unterschiedlich an verschiedenen Orten.", hint: "Warum wird nicht alles gleich warm? Der Untergrund spielt eine Rolle." },
+            { id: 3, text: "Wir gehen nun davon aus, wir hätten eine warme Region in der Nähe einer kalten Region:", hint: "Stell dir als nächstes zwei direkt benachbarte, unterschiedliche Gebiete vor." },
+            { id: 4, text: "In warmen Regionen steigt die Luft auf.", hint: "Was passiert mit warmer Luft? Denk an einen Heißluftballon." },
+            { id: 5, text: "Es bleibt ein Gebiet tieferen Drucks am Boden zurück (T).", hint: "Wenn die Luft nach oben verschwindet, was entsteht dann unten am Boden?" },
+            { id: 6, text: "In kälteren Regionen hingegen sinkt die Luft zu Boden (H).", hint: "Und was macht die Luft in der benachbarten kalten Region?" },
+            { id: 7, text: "Aufgrund des Druckunterschiedes entsteht ein Wind auf dem Boden von (H) zu (T).", hint: "Wie wird der Unterschied zwischen (H) und (T) am Ende ausgeglichen?" }
+        ];
+
+        let currentSortOrder = [];
+        let selectedSortIndex = null;
+        let dragStartIndex = null;
+
+        function shuffleArray(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex !== 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        function initSortQuiz() {
+            currentSortOrder = shuffleArray([...sortData]);
+            renderSortList();
+        }
+
+        function renderSortList() {
+            const list = document.getElementById('sortable-list');
+            list.innerHTML = '';
+            
+            currentSortOrder.forEach((item, index) => {
+                const li = document.createElement('li');
+                li.className = 'sort-item';
+                if (selectedSortIndex === index) {
+                    li.classList.add('selected-swap');
+                }
+                
+                li.innerHTML = `<span class="font-bold w-6 shrink-0">${index + 1}.</span> <span>${item.text}</span>`;
+                li.dataset.index = index;
+                li.draggable = true;
+
+                // Drag & Drop Events (Desktop)
+                li.addEventListener('dragstart', function(e) {
+                    dragStartIndex = +this.dataset.index;
+                    selectedSortIndex = null; 
+                    renderSortList();
+                });
+                li.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    this.classList.add('drag-over');
+                });
+                li.addEventListener('dragleave', function(e) {
+                    this.classList.remove('drag-over');
+                });
+                li.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    this.classList.remove('drag-over');
+                    const dragEndIndex = +this.dataset.index;
+                    swapSortItems(dragStartIndex, dragEndIndex);
+                });
+
+                // Klick/Touch Event (iPad)
+                li.addEventListener('click', function() {
+                    const index = +this.dataset.index;
+                    if (selectedSortIndex === null) {
+                        selectedSortIndex = index;
+                        renderSortList(); 
+                    } else {
+                        if (selectedSortIndex !== index) {
+                            swapSortItems(selectedSortIndex, index);
+                        }
+                        selectedSortIndex = null;
+                        renderSortList();
+                    }
+                });
+
+                list.appendChild(li);
+            });
+        }
+
+        function swapSortItems(idx1, idx2) {
+            const temp = currentSortOrder[idx1];
+            currentSortOrder[idx1] = currentSortOrder[idx2];
+            currentSortOrder[idx2] = temp;
+            renderSortList();
+            document.getElementById('sort-result-message').classList.add('hidden');
+        }
+
+        function checkSortAnswers() {
+            let allCorrect = true;
+            let firstErrorIndex = -1;
+            const listItems = document.querySelectorAll('#sortable-list .sort-item');
+
+            // Prüfe jeden Platz, markiere Richtig/Falsch und suche den ersten Fehler
+            for(let i=0; i<currentSortOrder.length; i++) {
+                // Vorherige Klassen entfernen
+                listItems[i].classList.remove('correct-sort', 'incorrect-sort');
+
+                if(currentSortOrder[i].id === sortData[i].id) {
+                    listItems[i].classList.add('correct-sort');
+                } else {
+                    listItems[i].classList.add('incorrect-sort');
+                    allCorrect = false;
+                    if (firstErrorIndex === -1) {
+                        firstErrorIndex = i;
+                    }
+                }
+            }
+
+            const msg = document.getElementById('sort-result-message');
+            msg.classList.remove('hidden', 'text-green-600', 'text-red-600');
+
+            if(allCorrect) {
+                msg.textContent = "Perfekt! Die Reihenfolge ist absolut logisch und richtig.";
+                msg.classList.add('text-green-600');
+            } else {
+                const hint = sortData[firstErrorIndex].hint;
+                msg.innerHTML = `Noch nicht ganz richtig. Überprüfe nochmal Position ${firstErrorIndex + 1}. <br><span class="text-sm font-normal text-slate-700 mt-1 inline-block">💡 <strong>Tipp für Platz ${firstErrorIndex + 1}:</strong> ${hint}</span>`;
+                msg.classList.add('text-red-600');
+            }
+        }
+
+        function resetSortQuiz() {
+            initSortQuiz();
+            document.getElementById('sort-result-message').classList.add('hidden');
+            selectedSortIndex = null;
+        }
+
+        // Init beim Laden
+        window.addEventListener('DOMContentLoaded', initSortQuiz);
+
+
+        // ==========================================
+        // LOGIK FÜR AUFGABE 2 & 3 (SEEWIND/LANDWIND)
+        // ==========================================
+        const draggables = document.querySelectorAll('.palette-container .draggable');
+        let selectedItemType = null; 
+
+        // 1. Logik für die Auswahl-Elemente (Palette)
+        draggables.forEach(draggable => {
+            draggable.addEventListener('dragstart', (e) => {
+                e.dataTransfer.setData('text/plain', draggable.getAttribute('data-type'));
+                clearSelection(); 
+            });
+
+            draggable.addEventListener('click', (e) => {
+                clearSelection();
+                draggable.classList.add('selected');
+                selectedItemType = draggable.getAttribute('data-type');
+            });
+        });
+
+        function clearSelection() {
+            draggables.forEach(d => d.classList.remove('selected'));
+            selectedItemType = null;
+        }
+
+        // Element für das Drop-Feld generieren (Kopie erstellen)
+        function createDroppedElement(type, containerId) {
+            const el = document.createElement('div');
+            el.className = 'draggable dropped';
+            el.setAttribute('data-type', type);
+            
+            if(type === 'arrow-up') el.innerHTML = '&#8593;';
+            else if(type === 'arrow-down') el.innerHTML = '&#8595;';
+            else if(type === 'arrow-left') el.innerHTML = '&#8592;';
+            else if(type === 'arrow-right') el.innerHTML = '&#8594;';
+            else el.innerText = type;
+
+            el.addEventListener('click', function(e) {
+                e.stopPropagation();
+                this.parentElement.classList.remove('correct', 'incorrect');
+                const parentSection = this.closest('.quiz-section');
+                this.parentElement.innerHTML = '';
+                hideMessage(parentSection.id);
+            });
+
+            return el;
+        }
+
+        // 2. Logik für ALLE Zielfelder (Tag & Nacht)
+        const allDropzones = document.querySelectorAll('.dropzone');
+        allDropzones.forEach(zone => {
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault(); 
+                zone.classList.add('drag-over');
+            });
+
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('drag-over');
+            });
+
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.classList.remove('drag-over');
+                const type = e.dataTransfer.getData('text/plain');
+                if (type) fillZone(zone, type);
+            });
+
+            zone.addEventListener('click', () => {
+                if (selectedItemType) {
+                    fillZone(zone, selectedItemType);
+                    clearSelection(); 
+                }
+            });
+        });
+
+        function fillZone(zone, type) {
+            zone.innerHTML = ''; 
+            const containerId = zone.closest('.quiz-section').id;
+            zone.appendChild(createDroppedElement(type, containerId));
+            zone.classList.remove('correct', 'incorrect');
+            hideMessage(containerId);
+        }
+
+        // 3. Auswertung pro Quiz-Sektion
+        function checkAnswers(quizId) {
+            const container = document.getElementById(quizId);
+            const dropzones = container.querySelectorAll('.dropzone');
+            
+            let total = dropzones.length;
+            let correctCount = 0;
+
+            dropzones.forEach(zone => {
+                const correctAnswer = zone.getAttribute('data-correct');
+                const droppedItem = zone.querySelector('.draggable');
+
+                zone.classList.remove('correct', 'incorrect');
+
+                if (droppedItem) {
+                    if (droppedItem.getAttribute('data-type') === correctAnswer) {
+                        zone.classList.add('correct');
+                        correctCount++;
+                    } else {
+                        zone.classList.add('incorrect');
+                    }
+                } else {
+                    zone.classList.add('incorrect');
+                }
+            });
+
+            const msgElement = container.querySelector('.result-message');
+            msgElement.classList.remove('hidden', 'text-green-600', 'text-red-600');
+            
+            if (correctCount === total) {
+                msgElement.textContent = "Klasse! Alles richtig zugeordnet. Der Kreislauf stimmt.";
+                msgElement.classList.add('text-green-600');
+            } else {
+                msgElement.textContent = `Du hast ${correctCount} von ${total} Feldern richtig. Schau noch einmal auf die rot markierten Felder!`;
+                msgElement.classList.add('text-red-600');
+            }
+        }
+
+        function resetQuiz(quizId) {
+            const container = document.getElementById(quizId);
+            const dropzones = container.querySelectorAll('.dropzone');
+            dropzones.forEach(zone => {
+                zone.innerHTML = '';
+                zone.classList.remove('correct', 'incorrect', 'drag-over');
+            });
+            clearSelection();
+            hideMessage(quizId);
+        }
+
+        function hideMessage(quizId) {
+            const msgElement = document.getElementById(quizId).querySelector('.result-message');
+            msgElement.classList.add('hidden');
+        }
+
+        // ==========================================
+        // LOGIK FÜR AUFGABE 4: ENDLOS-QUIZ
+        // ==========================================
+        const infinityQuestions = [
+            { q: "Am Tag erwärmt sich...", a: ["das Land schneller als das Meer.", "das Meer schneller als das Land."], correct: 0 },
+            { q: "Nachts kühlt...", a: ["das Land schneller ab.", "das Wasser schneller ab."], correct: 0 },
+            { q: "Warme Luft...", a: ["steigt auf.", "sinkt ab."], correct: 0 },
+            { q: "Kalte Luft...", a: ["steigt auf.", "sinkt ab."], correct: 1 },
+            { q: "Ein Bodentiefdruckgebiet (T) entsteht durch...", a: ["aufsteigende warme Luft.", "absinkende kalte Luft."], correct: 0 },
+            { q: "Ein Bodenhochdruckgebiet (H) entsteht durch...", a: ["absinkende kalte Luft.", "aufsteigende warme Luft."], correct: 0 },
+            { q: "Wind ist eine Ausgleichsströmung und weht immer...", a: ["vom Hoch (H) zum Tief (T).", "vom Tief (T) zum Hoch (H)."], correct: 0 },
+            { q: "Der Seewind weht...", a: ["vom Meer zum Land.", "vom Land zum Meer."], correct: 0 },
+            { q: "Der Landwind entsteht...", a: ["in der Nacht.", "am Tag."], correct: 0 },
+            { q: "In der Nacht ist die Luft direkt über dem Meer...", a: ["wärmer als über dem Land.", "kälter als über dem Land."], correct: 0 },
+            { q: "Der Wind an der Küste am Tag heißt...", a: ["Seewind.", "Landwind."], correct: 0 },
+            { q: "Wohin strömt die Luft in der Höhe, wenn Seewind herrscht?", a: ["Vom Land zum Meer.", "Vom Meer zum Land."], correct: 0 }
+        ];
+
+        let currentStreak = 0;
+        let currentInfinityQuestion = null;
+        let isWaitingForNext = false;
+
+        function loadNextInfinityQuestion() {
+            isWaitingForNext = false;
+            
+            // Zufällige Frage auswählen (darf nicht die gleiche wie vorher sein, um Dopplungen direkt hintereinander zu meiden)
+            let randomIndex;
+            do {
+                randomIndex = Math.floor(Math.random() * infinityQuestions.length);
+            } while (currentInfinityQuestion === infinityQuestions[randomIndex] && infinityQuestions.length > 1);
+            
+            currentInfinityQuestion = infinityQuestions[randomIndex];
+
+            // Antworten zufällig anordnen (damit die richtige Antwort nicht immer links oder rechts ist)
+            const btn0 = document.getElementById('infinity-btn-0');
+            const btn1 = document.getElementById('infinity-btn-1');
+            
+            // Buttons zurücksetzen
+            btn0.className = "bg-slate-100 hover:bg-slate-200 text-slate-800 text-lg md:text-xl font-bold py-4 px-6 rounded-lg shadow-sm transition-all border-2 border-slate-200 focus:outline-none touch-manipulation";
+            btn1.className = "bg-slate-100 hover:bg-slate-200 text-slate-800 text-lg md:text-xl font-bold py-4 px-6 rounded-lg shadow-sm transition-all border-2 border-slate-200 focus:outline-none touch-manipulation";
+            document.getElementById('infinity-feedback').style.opacity = '0';
+
+            // Entweder 0 oder 1 für die korrekte Position
+            const correctPos = Math.random() < 0.5 ? 0 : 1;
+            const wrongPos = correctPos === 0 ? 1 : 0;
+
+            document.getElementById('infinity-question').textContent = currentInfinityQuestion.q;
+            
+            // Speichere, welcher Button richtig ist
+            btn0.dataset.isCorrect = (correctPos === 0) ? "true" : "false";
+            btn1.dataset.isCorrect = (correctPos === 1) ? "true" : "false";
+
+            // Beschriftung der Buttons
+            if (correctPos === 0) {
+                btn0.textContent = currentInfinityQuestion.a[currentInfinityQuestion.correct];
+                btn1.textContent = currentInfinityQuestion.a[currentInfinityQuestion.correct === 0 ? 1 : 0];
+            } else {
+                btn1.textContent = currentInfinityQuestion.a[currentInfinityQuestion.correct];
+                btn0.textContent = currentInfinityQuestion.a[currentInfinityQuestion.correct === 0 ? 1 : 0];
+            }
+        }
+
+        function checkInfinityAnswer(btnIndex) {
+            if (isWaitingForNext) return; // Blockiere Klicks während der Pause
+            isWaitingForNext = true;
+
+            const btn = document.getElementById(`infinity-btn-${btnIndex}`);
+            const otherBtn = document.getElementById(`infinity-btn-${btnIndex === 0 ? 1 : 0}`);
+            const isCorrect = btn.dataset.isCorrect === "true";
+            const feedbackElement = document.getElementById('infinity-feedback');
+
+            if (isCorrect) {
+                // Richtig
+                currentStreak++;
+                document.getElementById('infinity-streak').textContent = currentStreak;
+                
+                btn.classList.replace('bg-slate-100', 'bg-green-100');
+                btn.classList.replace('border-slate-200', 'border-green-500');
+                btn.classList.replace('text-slate-800', 'text-green-800');
+                
+                feedbackElement.textContent = "Richtig! ✅";
+                feedbackElement.className = "mt-6 text-lg font-bold min-h-[28px] text-green-600 transition-opacity duration-300 opacity-100";
+            } else {
+                // Falsch
+                currentStreak = 0;
+                document.getElementById('infinity-streak').textContent = currentStreak;
+                
+                btn.classList.replace('bg-slate-100', 'bg-red-100');
+                btn.classList.replace('border-slate-200', 'border-red-500');
+                btn.classList.replace('text-slate-800', 'text-red-800');
+                
+                // Den richtigen Button auch grün markieren, als Lerneffekt
+                otherBtn.classList.replace('bg-slate-100', 'bg-green-100');
+                otherBtn.classList.replace('border-slate-200', 'border-green-500');
+                
+                feedbackElement.textContent = "Leider falsch! Die Serie beginnt von vorn. ❌";
+                feedbackElement.className = "mt-6 text-lg font-bold min-h-[28px] text-red-600 transition-opacity duration-300 opacity-100";
+            }
+
+            // Kurze Pause, damit der Schüler das Feedback lesen kann, dann nächste Frage
+            setTimeout(loadNextInfinityQuestion, 1500);
+        }
+
+        // Initialsierung beim Laden ergänzen
+        window.addEventListener('DOMContentLoaded', () => {
+            initSortQuiz();
+            loadNextInfinityQuestion(); // Lade die erste Endlos-Frage
+        });
+    </script>
+</body>
+</html>

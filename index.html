@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physik – Simulationen und Lernseiten · Herr Wimmer</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #f5f5ff;
+    background: radial-gradient(circle at top, #1b2150 0%, #0a0b2e 60%); padding: 2rem 1.2rem 3rem; }
+  header { text-align: center; margin-bottom: 1.6rem; }
+  h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin: 0 0 .4rem; }
+  header p { margin: 0; color: #a9b0e0; }
+  main { max-width: 1100px; margin: 0 auto; }
+  .filter { display: flex; flex-wrap: wrap; gap: .45rem; justify-content: center; margin-bottom: 2rem; }
+  .filter button { font: inherit; font-weight: 700; color: #f5f5ff; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2);
+    border-radius: 999px; padding: .45rem .95rem; min-height: 40px; cursor: pointer; touch-action: manipulation; }
+  .filter button.an { background: #ff8a3d; border-color: #ff8a3d; color: #0a0b2e; }
+  .section-title { font-size: 1.15rem; font-weight: 800; color: #ff8a3d; margin: 2rem 0 .9rem; padding-bottom: .4rem; border-bottom: 2px solid rgba(255,255,255,.12); }
+  section:first-of-type .section-title { margin-top: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; }
+  .card { position: relative; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; transition: transform .15s, background .15s; }
+  @media (hover:hover) { .card:hover { transform: translateY(-3px); background: rgba(255,255,255,.1); } }
+  .haupt { display: flex; flex-direction: column; gap: .35rem; padding: 1.1rem 1.1rem 3.2rem; color: inherit; text-decoration: none; height: 100%; }
+  .emoji { font-size: 1.9rem; }
+  .title { font-weight: 800; font-size: 1.05rem; }
+  .desc { color: #a9b0e0; font-size: .9rem; line-height: 1.35; }
+  .qr { position: absolute; right: .7rem; bottom: .7rem; font: inherit; font-size: .85rem; font-weight: 700; border: 0; border-radius: 999px;
+    background: #ff8a3d; color: #0a0b2e; padding: .4rem .8rem; min-height: 36px; cursor: pointer; touch-action: manipulation; }
+  #qrBox { position: fixed; inset: 0; background: rgba(2,6,23,.88); display: none; align-items: center; justify-content: center; z-index: 9; padding: 1rem; }
+  #qrBox.an { display: flex; }
+  #qrInnen { background: #fff; color: #0a0b2e; border-radius: 20px; padding: 1.4rem; text-align: center; max-width: 92vw; }
+  #qrInnen h2 { margin: 0 0 .8rem; font-size: 1.3rem; }
+  #qrCode { display: inline-block; }
+  #qrCode img, #qrCode canvas { width: min(70vmin, 420px) !important; height: auto !important; }
+  #qrLink { font-size: .8rem; color: #475569; word-break: break-all; margin: .7rem 0; }
+  #qrZu { font: inherit; font-weight: 700; border: 0; border-radius: 12px; background: #0a0b2e; color: #fff; padding: .6rem 1.4rem; min-height: 44px; cursor: pointer; }
+  .weg { display: none !important; }
+  footer { text-align: center; margin-top: 3rem; color: #7a80b8; font-size: .8rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>⚛️ Physik – Simulationen &amp; Lernseiten</h1>
+  <p>Seite antippen zum Öffnen · „📱 QR“ zeigt den QR-Code für den Beamer</p>
+</header>
+<main>
+  <div class="filter" id="filter"><button data-f="alle" class="an">Alle</button><button data-f="8">Klasse 8</button><button data-f="9">Klasse 9</button><button data-f="11">Klasse 11</button></div>
+    <section data-k="8"><div class="section-title">Jahrgangsstufe 8</div>
+    <div class="grid">
+      <div class="card"><a class="haupt" href="8/stromkreis-modell/"><span class="emoji">💡</span><span class="title">Der elektrische Stromkreis im Modell</span><span class="desc">Modellvorstellungen zum Stromkreis</span></a><button class="qr" data-url="8/stromkreis-modell/" data-t="Der elektrische Stromkreis im Modell" title="QR-Code zeigen">📱 QR</button></div>
+      <div class="card"><a class="haupt" href="8/stromstaerke-spannung-messen/"><span class="emoji">🔌</span><span class="title">Messwerkstatt Elektrik</span><span class="desc">Stromstärke und Spannung messen, Umrechnen, Quiz</span></a><button class="qr" data-url="8/stromstaerke-spannung-messen/" data-t="Messwerkstatt Elektrik" title="QR-Code zeigen">📱 QR</button></div>
+      <div class="card"><a class="haupt" href="8/geschwindigkeiten/"><span class="emoji">🏃</span><span class="title">Geschwindigkeiten</span><span class="desc">Interaktives Arbeitsblatt zur Wiederholung</span></a><button class="qr" data-url="8/geschwindigkeiten/" data-t="Geschwindigkeiten" title="QR-Code zeigen">📱 QR</button></div>
+      <div class="card"><a class="haupt" href="8/traegheitssatz/"><span class="emoji">🚌</span><span class="title">Das Trägheitsgesetz</span><span class="desc">Interaktives Lernen</span></a><button class="qr" data-url="8/traegheitssatz/" data-t="Das Trägheitsgesetz" title="QR-Code zeigen">📱 QR</button></div>
+      <div class="card"><a class="haupt" href="8/traegheit-selbstlernkurs/"><span class="emoji">🛷</span><span class="title">Mechanik-Selbstlernkurs Trägheit</span><span class="desc">Erarbeitung des Trägheitssatzes</span></a><button class="qr" data-url="8/traegheit-selbstlernkurs/" data-t="Mechanik-Selbstlernkurs Trägheit" title="QR-Code zeigen">📱 QR</button></div>
+      <div class="card"><a class="haupt" href="8/kraft-newton2/"><span class="emoji">💪</span><span class="title">Projekt Kraft</span><span class="desc">Einwirkung und Kraft, 2. Newtonsches Gesetz</span></a><button class="qr" data-url="8/kraft-newton2/" data-t="Projekt Kraft" title="QR-Code zeigen">📱 QR</button></div>
+      <div class="card"><a class="haupt" href="8/beschleunigung-newton2/"><span class="emoji">🚀</span><span class="title">Beschleunigung &amp; 2. Newtonsches Gesetz</span><span class="desc">Übungen</span></a><button class="qr" data-url="8/beschleunigung-newton2/" data-t="Beschleunigung &amp; 2. Newtonsches Gesetz" title="QR-Code zeigen">📱 QR</button></div>
+      <div class="card"><a class="haupt" href="8/kraefteaddition/"><span class="emoji">➕</span><span class="title">Kräfteaddition und -zerlegung</span><span class="desc">Interaktive Lerneinheit</span></a><button class="qr" data-url="8/kraefteaddition/" data-t="Kräfteaddition und -zerlegung" title="QR-Code zeigen">📱 QR</button></div>
+      <div class="card"><a class="haupt" href="8/mechanik-quiz/"><span class="emoji">❓</span><span class="title">Quiz: Kinematik &amp; Dynamik</span><span class="desc">Wiederholungsquiz Mechanik</span></a><button class="qr" data-url="8/mechanik-quiz/" data-t="Quiz: Kinematik &amp; Dynamik" title="QR-Code zeigen">📱 QR</button></div>
+    </div></section>
+    <section data-k="9"><div class="section-title">Jahrgangsstufe 9</div>
+    <div class="grid">
+      <div class="card"><a class="haupt" href="9/waerme-begriff/"><span class="emoji">🔥</span><span class="title">Der Begriff Wärme</span><span class="desc">Interaktive Lerneinheit</span></a><button class="qr" data-url="9/waerme-begriff/" data-t="Der Begriff Wärme" title="QR-Code zeigen">📱 QR</button></div>
+      <div class="card"><a class="haupt" href="9/waermekapazitaet/"><span class="emoji">🌊</span><span class="title">Wasser als Wärmespeicher</span><span class="desc">Einführung spezifische Wärmekapazität</span></a><button class="qr" data-url="9/waermekapazitaet/" data-t="Wasser als Wärmespeicher" title="QR-Code zeigen">📱 QR</button></div>
+      <div class="card"><a class="haupt" href="9/wind-seewind-landwind/"><span class="emoji">🌬️</span><span class="title">Seewind und Landwind</span><span class="desc">Zuordnungsquiz zur Entstehung</span></a><button class="qr" data-url="9/wind-seewind-landwind/" data-t="Seewind und Landwind" title="QR-Code zeigen">📱 QR</button></div>
+      <div class="card"><a class="haupt" href="9/druck-teilchenmodell/"><span class="emoji">🎈</span><span class="title">Druck im Teilchenmodell</span><span class="desc">Simulation</span></a><button class="qr" data-url="9/druck-teilchenmodell/" data-t="Druck im Teilchenmodell" title="QR-Code zeigen">📱 QR</button></div>
+      <div class="card"><a class="haupt" href="9/druck-uebungen/"><span class="emoji">📝</span><span class="title">Druck im Teilchenmodell – Übungen</span><span class="desc">Interaktive Übungsaufgaben</span></a><button class="qr" data-url="9/druck-uebungen/" data-t="Druck im Teilchenmodell – Übungen" title="QR-Code zeigen">📱 QR</button></div>
+      <div class="card"><a class="haupt" href="9/auftrieb/"><span class="emoji">🚢</span><span class="title">Warum schwimmen Schiffe?</span><span class="desc">Der Auftrieb</span></a><button class="qr" data-url="9/auftrieb/" data-t="Warum schwimmen Schiffe?" title="QR-Code zeigen">📱 QR</button></div>
+    </div></section>
+    <section data-k="11"><div class="section-title">Jahrgangsstufe 11</div>
+    <div class="grid">
+      <div class="card"><a class="haupt" href="11/kreisbewegungen/"><span class="emoji">🎠</span><span class="title">Kreisbewegungen</span><span class="desc">Herleitung, Labor und Trainer</span></a><button class="qr" data-url="11/kreisbewegungen/" data-t="Kreisbewegungen" title="QR-Code zeigen">📱 QR</button></div>
+    </div></section>
+</main>
+<div id="qrBox"><div id="qrInnen"><h2 id="qrTitel"></h2><div id="qrCode"></div><div id="qrLink"></div><button id="qrZu">Schließen</button></div></div>
+<footer>Physik · Herr Wimmer</footer>
+<script src="qrcode.local.js"></script>
+<script>
+(function(){
+  const passt = (k, f) => f === 'alle' || k === f;
+  function filtere(f){
+    document.querySelectorAll('#filter button').forEach(b => b.classList.toggle('an', b.dataset.f === f));
+    document.querySelectorAll('section').forEach(s => s.classList.toggle('weg', !passt(s.dataset.k, f)));
+    try{ localStorage.setItem('physik-klasse', f); }catch(e){}
+  }
+  document.querySelectorAll('#filter button').forEach(b => b.onclick = () => filtere(b.dataset.f));
+  let f = 'alle'; try{ f = localStorage.getItem('physik-klasse') || 'alle'; }catch(e){}
+  if(!document.querySelector('#filter [data-f="' + f + '"]')) f = 'alle';
+  filtere(f);
+  const box = document.getElementById('qrBox');
+  document.querySelectorAll('.qr').forEach(b => b.onclick = () => {
+    const url = new URL(b.dataset.url, location.href).href;
+    document.getElementById('qrTitel').textContent = b.dataset.t.replace(/&amp;/g, '&');
+    document.getElementById('qrLink').textContent = url;
+    const q = document.getElementById('qrCode'); q.innerHTML = '';
+    if(window.QRCode) new QRCode(q, { text: url, width: 420, height: 420, correctLevel: QRCode.CorrectLevel.M });
+    else q.textContent = url;
+    box.classList.add('an');
+  });
+  document.getElementById('qrZu').onclick = () => box.classList.remove('an');
+  box.onclick = e => { if(e.target === box) box.classList.remove('an'); };
+})();
+</script>
+</body>
+</html>

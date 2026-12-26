@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physik Quiz: Kinematik & Dynamik</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .option-btn { transition: all 0.2s ease-in-out; }
+        .option-btn.selected { border-color: #3b82f6; background-color: #eff6ff; }
+        .option-btn.correct { border-color: #22c55e; background-color: #f0fdf4; color: #166534; }
+        .option-btn.wrong { border-color: #ef4444; background-color: #fef2f2; color: #991b1b; }
+        .disabled-clicks { pointer-events: none; opacity: 0.8; }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 font-sans antialiased min-h-screen flex flex-col items-center py-8 px-4">
+
+    <div class="max-w-2xl w-full bg-white rounded-2xl shadow-xl overflow-hidden flex flex-col" id="app-container">
+        
+        <!-- Header -->
+        <div class="bg-blue-600 text-white p-6 text-center">
+            <h1 class="text-2xl font-bold">Physik 8. Klasse</h1>
+            <p class="text-blue-100 mt-1">Geschwindigkeit, Kraft & Beschleunigung</p>
+        </div>
+
+        <!-- Quiz Content Area -->
+        <div id="quiz-area" class="p-6 md:p-8 flex-grow">
+            <!-- Start Screen -->
+            <div id="start-screen" class="text-center py-10">
+                <h2 class="text-xl font-semibold mb-4">Bereit für das Quiz?</h2>
+                <p class="text-gray-600 mb-8">Es erwarten dich 17 Fragen zu Durchschnittsgeschwindigkeit, Stroboskopbildern und dem 2. Newtonschen Axiom. Du kannst deine Antworten nach jeder Frage direkt überprüfen.</p>
+                <button onclick="startQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition transform hover:scale-105">
+                    Quiz starten
+                </button>
+            </div>
+
+            <!-- Question Screen -->
+            <div id="question-screen" class="hidden">
+                <!-- Progress -->
+                <div class="mb-6">
+                    <div class="flex justify-between text-sm text-gray-500 mb-2">
+                        <span id="progress-text">Frage 1 von 17</span>
+                        <span id="score-text">Punkte: 0</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5">
+                        <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Question -->
+                <h2 id="question-text" class="text-lg md:text-xl font-semibold text-gray-900 mb-4 leading-relaxed">
+                    [Fragetext]
+                </h2>
+
+                <!-- Hint -->
+                <div class="mb-6">
+                    <button onclick="toggleHint()" class="text-sm text-blue-600 hover:text-blue-800 flex items-center font-medium">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Tipp anzeigen
+                    </button>
+                    <div id="hint-box" class="hidden mt-2 p-3 bg-yellow-50 border border-yellow-200 rounded-lg text-sm text-yellow-800">
+                        [Tipp Text]
+                    </div>
+                </div>
+
+                <!-- Options -->
+                <div id="options-container" class="space-y-3 mb-8">
+                    <!-- Options will be injected here via JS -->
+                </div>
+
+                <!-- Controls & Feedback -->
+                <div class="mt-6 border-t pt-6">
+                    <button id="check-btn" onclick="checkAnswer()" class="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-bold py-3 px-4 rounded-xl shadow transition" disabled>
+                        Antwort überprüfen
+                    </button>
+                    
+                    <div id="feedback-box" class="hidden mt-4 p-4 rounded-xl border">
+                        <h3 id="feedback-title" class="font-bold mb-2 flex items-center"></h3>
+                        <p id="feedback-text" class="text-gray-700"></p>
+                    </div>
+
+                    <button id="next-btn" onclick="nextQuestion()" class="hidden w-full mt-4 bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 px-4 rounded-xl shadow transition">
+                        Nächste Frage &rarr;
+                    </button>
+                </div>
+            </div>
+
+            <!-- Result Screen -->
+            <div id="result-screen" class="hidden text-center py-10">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">Quiz beendet!</h2>
+                <div class="inline-block bg-blue-100 rounded-full p-8 mb-6">
+                    <span id="final-score" class="text-5xl font-extrabold text-blue-600">0</span>
+                    <span class="text-xl text-blue-800 block mt-2">von 17 richtig</span>
+                </div>
+                <p id="result-message" class="text-lg text-gray-600 mb-8"></p>
+                <button onclick="location.reload()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition">
+                    Quiz neu starten
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Lisa fährt mit ihrem Fahrrad zur Schule. Für die Strecke von 3 km benötigt sie exakt 15 Minuten. Wie groß ist ihre Durchschnittsgeschwindigkeit in km/h?",
+                hint: "Die Einheit ist km/h (Kilometer pro Stunde). Du musst also überlegen, wie viel Anteil an einer ganzen Stunde die 15 Minuten haben, bevor du rechnest.",
+                options: [
+                    { text: "12 km/h", rationale: "15 Minuten entsprechen einer viertel Stunde (0,25 h). Teilt man die Strecke von 3 km durch die Zeit von 0,25 h, erhält man die Geschwindigkeit von 12 km/h.", isCorrect: true },
+                    { text: "15 km/h", rationale: "Dieser Wert entspricht der Zeit in Minuten, aber nicht der Geschwindigkeit. Die Geschwindigkeit berechnet sich aus Strecke geteilt durch Zeit.", isCorrect: false },
+                    { text: "5 km/h", rationale: "Hier wurde vermutlich 15 durch 3 geteilt. Die korrekte Formel lautet aber Geschwindigkeit = Strecke / Zeit.", isCorrect: false },
+                    { text: "18 km/h", rationale: "Dieser Wert ist zu hoch. Überlege: In 15 Minuten schafft sie 3 km. In 30 Minuten also 6 km, und in 60 Minuten (einer Stunde)...?", isCorrect: false }
+                ]
+            },
+            {
+                question: "Auf einer Fahrt in den Urlaub zeigt der Tacho des Autos auf der Autobahn meistens 120 km/h an. Wegen eines Staus am Ende beträgt die berechnete Durchschnittsgeschwindigkeit für die gesamte Reise jedoch nur 80 km/h. Was bedeutet diese Durchschnittsgeschwindigkeit physikalisch?",
+                hint: "Die Durchschnittsgeschwindigkeit ist ein theoretischer Wert, der die gesamte Reise als Ganzes betrachtet und Schwankungen 'glattbügelt'.",
+                options: [
+                    { text: "Das Auto ist fast immer genau 80 km/h gefahren.", rationale: "Das widerspricht der Aufgabe, denn laut Tacho fuhr das Auto meistens 120 km/h. Die Durchschnittsgeschwindigkeit ignoriert die Schwankungen der echten Fahrt.", isCorrect: false },
+                    { text: "Hätte das Auto die ganze Zeit ohne Pause eine konstante Geschwindigkeit von 80 km/h gehabt, wäre es zur selben Zeit angekommen.", rationale: "Die Durchschnittsgeschwindigkeit beschreibt genau diese fiktive, konstante Ersatzgeschwindigkeit, die für dieselbe Strecke in derselben Gesamtzeit nötig gewesen wäre.", isCorrect: true },
+                    { text: "Der Tacho war kaputt und hat die ganze Zeit einen falschen Wert angezeigt.", rationale: "Ein Tacho zeigt die Momentangeschwindigkeit an (z. B. 120 km/h). Diese kann stark von der Durchschnittsgeschwindigkeit der Gesamtfahrt abweichen, wenn es Staus oder Pausen gibt.", isCorrect: false },
+                    { text: "Die Durchschnittsgeschwindigkeit gibt immer die Geschwindigkeit an, die das Auto exakt in der Mitte der Fahrzeit hatte.", rationale: "Die Geschwindigkeit auf halber Strecke oder nach halber Zeit kann ein völlig beliebiger Wert sein, z. B. wenn dort gerade der Stau war.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Auf einem Stroboskopbild einer rollenden Kugel (Blitze in immer exakt gleichen Zeitabständen) ist der Abstand zwischen den Positionen der abgebildeten Kugel immer exakt gleich groß. Welche Bewegung führt die Kugel aus?",
+                hint: "Ein Stroboskop blitzt z. B. jede Sekunde. Überlege, was es bedeutet, wenn die Kugel in jeder Sekunde den gleichen Weg zurücklegt.",
+                options: [
+                    { text: "Sie wird immer schneller (beschleunigt).", rationale: "Wenn sie schneller würde, müsste sie in der gleichen Zeit (zwischen zwei Blitzen) einen immer längeren Weg zurücklegen, die Abstände würden also wachsen.", isCorrect: false },
+                    { text: "Sie wird immer langsamer (bremst ab).", rationale: "Beim Abbremsen legt die Kugel in der gleichen Zeit immer weniger Weg zurück. Die Abstände auf dem Bild müssten kleiner werden.", isCorrect: false },
+                    { text: "Sie bewegt sich mit konstanter Geschwindigkeit.", rationale: "Gleiche Wegstrecken in gleichen Zeitintervallen sind das zentrale Merkmal einer gleichförmigen Bewegung mit konstanter Geschwindigkeit.", isCorrect: true },
+                    { text: "Sie steht still.", rationale: "Wenn die Kugel stillstehen würde, gäbe es keine Abstände zwischen den Positionen, man würde nur eine einzige, scharf belichtete Kugel sehen.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Du wertest ein neues Stroboskopbild aus: Eine Kugel fällt nach unten. Der Abstand zwischen der ersten und zweiten Position ist klein, zwischen der zweiten und dritten größer und wird nach unten hin immer noch größer. Was schließt du daraus?",
+                hint: "Die Zeit zwischen den Blitzen ist immer gleich. Was bedeutet es für die Geschwindigkeit, wenn der zurückgelegte Weg in dieser festen Zeitspanne zunimmt?",
+                options: [
+                    { text: "Die Geschwindigkeit der Kugel nimmt ab.", rationale: "Wenn die Abstände größer werden, legt die Kugel in derselben Zeit mehr Weg zurück. Sie wird also schneller, nicht langsamer.", isCorrect: false },
+                    { text: "Die Geschwindigkeit der Kugel bleibt gleich.", rationale: "Bei konstanter Geschwindigkeit müssten die Abstände zwischen den Positionen der fallenden Kugel immer gleich groß sein.", isCorrect: false },
+                    { text: "Die Kugel erfährt eine Beschleunigung und wird schneller.", rationale: "Ein zunehmender Abstand zwischen den abgebildeten Positionen in gleichen Zeitintervallen beweist, dass die Geschwindigkeit der Kugel stetig ansteigt.", isCorrect: true },
+                    { text: "Die Blitzfolge des Stroboskops wird fälschlicherweise immer langsamer.", rationale: "In der Physik gehen wir bei solchen Aufgaben davon aus, dass das Messgerät (das Stroboskop) korrekt funktioniert und konstante Zeitintervalle liefert.", isCorrect: false }
+                ]
+            },
+            {
+                question: "In der Physik erkennen wir die Einwirkung einer Kraft meist an ihren sichtbaren Wirkungen. Welche der folgenden Situationen beschreibt typischerweise KEINE direkte Wirkung einer Kraft auf einen Körper?",
+                hint: "Denke an das Trägheitsgesetz. Was macht ein Körper, auf den sich alle einwirkenden Kräfte aufheben (oder gar keine Kraft wirkt)?",
+                options: [
+                    { text: "Ein Auto wird an der Ampel schneller.", rationale: "Um die Geschwindigkeit zu erhöhen, ist eine antreibende Kraft (hier vom Motor über die Räder) notwendig. Das ist eine typische Kraftwirkung.", isCorrect: false },
+                    { text: "Ein fliegender Fußball prallt an der Torlatte ab und ändert seine Richtung.", rationale: "Auch die bloße Änderung der Bewegungsrichtung erfordert zwingend eine einwirkende Kraft.", isCorrect: false },
+                    { text: "Eine Knetmasse wird zusammengedrückt und verformt sich dauerhaft.", rationale: "Die Verformung (egal ob elastisch oder plastisch) ist neben der Bewegungsänderung die zweite klassische Wirkung einer Kraft.", isCorrect: false },
+                    { text: "Ein Raumschiff fliegt mit abgeschalteten Triebwerken mit konstanter Geschwindigkeit geradeaus durchs leere All.", rationale: "Nach dem Trägheitsprinzip behält ein Körper seine Geschwindigkeit und Richtung bei, wenn keine Kraft auf ihn wirkt. Hier ist keine Kraftwirkung zu sehen.", isCorrect: true }
+                ]
+            },
+            {
+                question: "Du schiebst einen leeren Einkaufswagen mit einer konstanten Kraft an, wodurch er beschleunigt wird. Nun belädst du den Wagen schwer und schiebst ihn mit exakt derselben Kraft an. Was beobachtest du bezüglich der Beschleunigung? (Newton 2)",
+                hint: "Erinnere dich an den Begriff der 'Trägheit'. Wie wehrt sich ein Körper mit großer Masse gegen eine Änderung seiner Bewegung?",
+                options: [
+                    { text: "Der schwere Wagen beschleunigt genauso stark wie der leere Wagen.", rationale: "Die Masse hat einen entscheidenden Einfluss. Bei gleicher Kraft führt eine größere Masse zu einem anderen Bewegungsverhalten.", isCorrect: false },
+                    { text: "Der schwere Wagen beschleunigt schwächer (er wird nicht so schnell schneller).", rationale: "Je größer die Masse (Trägheit), desto mehr Kraft wird benötigt. Da die Kraft hier gleich bleibt, fällt die Beschleunigung bei der größeren Masse geringer aus.", isCorrect: true },
+                    { text: "Der schwere Wagen beschleunigt stärker, weil das große Gewicht mehr Schwung bringt.", rationale: "Das Gewicht (die Masse) macht den Wagen träger, er leistet mehr Widerstand gegen die Bewegungsänderung. Er beschleunigt daher schwächer, nicht stärker.", isCorrect: false },
+                    { text: "Der Wagen bewegt sich überhaupt nicht, solange die Kraft nicht auch vergrößert wird.", rationale: "Wenn wir Reibung vernachlässigen, führt jede noch so kleine Kraft zu einer Beschleunigung, auch bei einer großen Masse. Sie ist dann nur sehr gering.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Ein Skateboarder wird von einem Freund angeschoben. Wenn der Freund plötzlich doppelt so stark schiebt (die Kraft verdoppelt sich) und die Masse des Skateboarders natürlich gleich bleibt, wie verändert sich dann die Zunahme der Geschwindigkeit (die Beschleunigung)?",
+                hint: "Das Zweite Newtonsche Axiom beschreibt einen direkten Zusammenhang (eine Proportionalität) zwischen der einwirkenden Kraft und der resultierenden Beschleunigung.",
+                options: [
+                    { text: "Die Beschleunigung bleibt gleich.", rationale: "Die Beschleunigung hängt direkt von der Kraft ab. Ändert sich die Kraft, ändert sich zwingend auch die Beschleunigung.", isCorrect: false },
+                    { text: "Die Beschleunigung halbiert sich.", rationale: "Eine größere Kraft bewirkt eine stärkere Bewegungsänderung, keine schwächere.", isCorrect: false },
+                    { text: "Die Beschleunigung verdoppelt sich ebenfalls.", rationale: "Kraft und Beschleunigung sind direkt proportional zueinander. Eine Verdopplung der Kraft führt direkt zu einer Verdopplung der Beschleunigung.", isCorrect: true },
+                    { text: "Die Beschleunigung wird viermal so groß.", rationale: "Der Zusammenhang ist linear proportional, nicht quadratisch. Bei doppelter Kraft ist auch die Beschleunigung nur genau doppelt so groß.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Wir haben nun oft gesehen, dass Körper schneller oder langsamer werden. Was genau gibt die physikalische Größe der 'Beschleunigung' an?",
+                hint: "Geschwindigkeit misst man z.B. in km/h oder m/s. Beschleunigung sagt etwas darüber aus, was mit diesen Werten passiert, während die Zeit vergeht.",
+                options: [
+                    { text: "Wie schnell ein Körper sich zu einem ganz bestimmten Zeitpunkt bewegt.", rationale: "Das beschreibt die Momentangeschwindigkeit, nicht die Beschleunigung.", isCorrect: false },
+                    { text: "Wie lange ein Körper insgesamt für eine bestimmte Strecke braucht.", rationale: "Das beschreibt einfach nur die benötigte Zeit in Abhängigkeit von Strecke und Geschwindigkeit.", isCorrect: false },
+                    { text: "Wie stark sich die Geschwindigkeit eines Körpers in einer bestimmten Zeitspanne ändert.", rationale: "Exakt! Die Beschleunigung gibt an, um wie viel sich die Geschwindigkeit pro Sekunde vergrößert oder verkleinert.", isCorrect: true },
+                    { text: "Wie groß die Durchschnittsgeschwindigkeit über die gesamte zurückgelegte Strecke ist.", rationale: "Die Durchschnittsgeschwindigkeit ist ein fiktiver, konstanter Wert. Die Beschleunigung beschreibt hingegen gerade die Änderung der Geschwindigkeit.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Fassen wir zusammen: Auf einen Schlitten auf einer Eisfläche (wir stellen uns vor, es gäbe gar keine Reibung) wirkt eine dauerhaft konstante Zugkraft nach vorne. Wie würde ein Stroboskopbild von dieser Fahrt aussehen?",
+                hint: "Verbinde dein Wissen: Konstante Kraft -> Konstante Beschleunigung -> Die Geschwindigkeit wird immer größer. Was bedeutet das für die Abstände auf dem Bild?",
+                options: [
+                    { text: "Die Abstände der Positionen des Schlittens bleiben alle exakt gleich.", rationale: "Gleiche Abstände würden bedeuten, dass die Geschwindigkeit konstant ist. Bei einer wirkenden Kraft ändert sich die Geschwindigkeit aber stetig.", isCorrect: false },
+                    { text: "Die Abstände der Positionen werden kontinuierlich immer größer.", rationale: "Da die konstante Kraft zu einer ständigen Beschleunigung führt, wird der Schlitten immer schneller. Er legt also in der gleichen Zeit immer mehr Weg zurück.", isCorrect: true },
+                    { text: "Die Abstände der Positionen werden zuerst größer und bleiben dann wieder konstant.", rationale: "Die Geschwindigkeit würde nur konstant bleiben, wenn die Zugkraft plötzlich aufhört zu wirken. Laut Aufgabe wirkt sie aber dauerhaft.", isCorrect: false },
+                    { text: "Die Abstände der Positionen werden kontinuierlich immer kleiner.", rationale: "Dies würde ein Abbremsen bedeuten. Da die Zugkraft nach vorne wirkt, muss der Schlitten aber schneller werden.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Ein Stein fällt von einer hohen Brücke. Vernachlässigen wir den Luftwiderstand, sprechen wir vom 'freien Fall'. Was passiert mit seiner Geschwindigkeit und seiner Beschleunigung während er der Erde entgegenfällt?",
+                hint: "Die Erde zieht mit ihrer Gewichtskraft am Stein. Ändert sich diese Kraft merklich während eines kurzen Falls von einer Brücke?",
+                options: [
+                    { text: "Sowohl die Geschwindigkeit als auch die Beschleunigung werden immer größer.", rationale: "Die Erdanziehungskraft (und damit die Beschleunigung) bleibt nahe der Erdoberfläche konstant. Nur die Geschwindigkeit wird größer.", isCorrect: false },
+                    { text: "Die Geschwindigkeit bleibt konstant, während die Erdanziehungskraft zunimmt.", rationale: "Da eine Kraft wirkt, kann die Geschwindigkeit nicht konstant sein. Der Stein wird stetig schneller.", isCorrect: false },
+                    { text: "Die Geschwindigkeit nimmt ab, da der Stein der Erde immer näher kommt.", rationale: "Der Stein fällt nach unten in Richtung der anziehenden Kraft, er wird also zum Boden hin stetig beschleunigt und schneller.", isCorrect: false },
+                    { text: "Die Geschwindigkeit steigt stetig an, aber die Beschleunigung bleibt konstant.", rationale: "Korrekt! Die konstante Gewichtskraft sorgt für eine konstante Beschleunigung (den Ortsfaktor g). Dadurch nimmt die Fallgeschwindigkeit gleichmäßig zu.", isCorrect: true }
+                ]
+            },
+            {
+                question: "Ein Sprinter läuft die 100-Meter-Strecke in exakt 10 Sekunden. Wie groß ist seine Durchschnittsgeschwindigkeit in m/s und in km/h?",
+                hint: "Berechne zuerst die Geschwindigkeit in m/s mit der Formel (v = s / t). Um von m/s auf km/h zu kommen, multipliziere den Wert mit 3,6.",
+                options: [
+                    { text: "10 m/s, das entspricht 36 km/h.", rationale: "Richtig! 100 m / 10 s = 10 m/s. Mit dem Umrechnungsfaktor 3,6 erhält man 36 km/h.", isCorrect: true },
+                    { text: "10 m/s, das entspricht 100 km/h.", rationale: "Die Berechnung in m/s ist korrekt, aber 10 m/s entsprechen nicht 100 km/h. Der Umrechnungsfaktor lautet 3,6.", isCorrect: false },
+                    { text: "100 m/s, das entspricht 360 km/h.", rationale: "Hier wurden vermutlich die 100 Meter als Ergebnis genommen, ohne sie durch die Zeit von 10 Sekunden zu teilen.", isCorrect: false },
+                    { text: "1 m/s, das entspricht 3,6 km/h.", rationale: "Wenn man 100 durch 10 teilt, ist das Ergebnis 10, nicht 1.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Ein Auto fährt mit einer konstanten Geschwindigkeit von v = 90 km/h auf der Autobahn. Wie lange benötigt es für eine Strecke von s = 45 km?",
+                hint: "Stelle die Formel (v = s / t) nach der gesuchten Zeit t um, oder überlege dir logisch, welcher Anteil von 90 km in die 45 km passt.",
+                options: [
+                    { text: "2 Stunden (120 Minuten)", rationale: "Wenn das Auto in einer Stunde 90 km fährt, schafft es in zwei Stunden sogar 180 km. Es muss für 45 km also kürzer unterwegs sein.", isCorrect: false },
+                    { text: "0,5 Stunden (30 Minuten)", rationale: "Korrekt! Umgestellt lautet die Formel t = s / v. Teilt man 45 km durch 90 km/h, erhält man 0,5 h, was 30 Minuten entspricht.", isCorrect: true },
+                    { text: "45 Minuten", rationale: "Hier wurden vermutlich die Zahlenwerte aus der Aufgabe verwechselt. Berechne t = s / v.", isCorrect: false },
+                    { text: "1,5 Stunden (90 Minuten)", rationale: "Die Strecke ist nur halb so lang wie der Weg, den das Auto in einer vollen Stunde zurücklegt.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Du siehst einen Blitzschlag und hörst den Donner genau 3 Sekunden später. Die Schallgeschwindigkeit beträgt in der Luft etwa v = 340 m/s. Wie weit ist das Gewitter ungefähr von dir entfernt?",
+                hint: "Die Einheiten (Sekunden und Meter pro Sekunde) passen bereits zusammen. Stelle die Formel (v = s / t) nach der Strecke s um.",
+                options: [
+                    { text: "s = 113 m", rationale: "Hier wurde 340 durch 3 geteilt. Um die Strecke s zu berechnen, muss man Geschwindigkeit v und Zeit t aber multiplizieren.", isCorrect: false },
+                    { text: "s = 343 m", rationale: "Hier wurden die Werte addiert. Verwende die Formel s = v · t.", isCorrect: false },
+                    { text: "s = 1020 m (also ca. 1 km)", rationale: "Richtig! Umgestellt lautet die Formel s = v · t. Setzt man ein, rechnet man 340 m/s · 3 s = 1020 m.", isCorrect: true },
+                    { text: "s = 3,4 km", rationale: "Das wäre die Strecke, wenn der Donner 10 Sekunden bis zu dir brauchen würde.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Welche physikalische Erklärung liefert die Formel (F &middot; &Delta;t = m &middot; &Delta;v) dafür, dass ein Airbag bei einem Autounfall vor Kopfverletzungen schützt?",
+                hint: "Der Airbag verlängert die Zeitspanne &Delta;t, während der Kopf abgebremst wird. Die gesamte Geschwindigkeitsänderung &Delta;v auf null bleibt aber gleich. Was passiert folglich mit der Kraft F?",
+                options: [
+                    { text: "Weil der Airbag die Abbremszeit &Delta;t verkürzt, sodass die Kraft F schneller vorbei ist.", rationale: "Ein Airbag ist weich und verlängert den Bremsweg des Kopfes, wodurch sich die Abbremszeit &Delta;t verlängert, nicht verkürzt.", isCorrect: false },
+                    { text: "Weil der Airbag die Masse m des Kopfes scheinbar verringert und somit weniger Kraft wirkt.", rationale: "Die Masse m des Kopfes bleibt immer gleich. Ein Airbag kann keine Massen 'wegzaubern'.", isCorrect: false },
+                    { text: "Weil durch die längere Abbremszeit &Delta;t die auf den Kopf einwirkende Kraft F deutlich kleiner werden muss.", rationale: "Exakt! Da die rechte Seite der Gleichung durch den Unfall fest vorgegeben ist, muss die wirkende Kraft F sinken, wenn sich die Dauer des Aufpralls &Delta;t durch das weiche Material verlängert.", isCorrect: true },
+                    { text: "Weil der Airbag die Geschwindigkeitsänderung &Delta;v verringert, da man weicher fällt.", rationale: "Der Kopf muss so oder so von der vollen Fahrtgeschwindigkeit auf null abbremsen. Die Geschwindigkeitsänderung &Delta;v ist also mit und ohne Airbag gleich groß.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Eine kleine Raumsonde (Masse m = 100 kg) schwebt schwerelos im All. Ihre Triebwerke erzeugen für genau &Delta;t = 5 s eine Schubkraft von F = 20 N. Um wie viel ändert sich ihre Geschwindigkeit (&Delta;v)?",
+                hint: "Setze die gegebenen Werte in die Gleichung (F &middot; &Delta;t = m &middot; &Delta;v) ein und löse sie nach der unbekannten Geschwindigkeitsänderung &Delta;v auf.",
+                options: [
+                    { text: "Die Geschwindigkeit ändert sich um 100 m/s.", rationale: "Hier wurde nur die linke Seite berechnet (20 · 5 = 100). Du musst dieses Ergebnis aber noch durch die Masse m (100 kg) teilen.", isCorrect: false },
+                    { text: "Die Geschwindigkeit ändert sich um 1 m/s.", rationale: "Richtig! 20 N · 5 s = 100 Ns (Kraftstoß). Teilt man dies durch die Masse von 100 kg, erhält man eine Geschwindigkeitsänderung von 1 m/s.", isCorrect: true },
+                    { text: "Die Geschwindigkeit ändert sich um 4 m/s.", rationale: "Setze stur in die Gleichung ein: 20 · 5 = 100 · &Delta;v. Nach &Delta;v auflösen!", isCorrect: false },
+                    { text: "Die Geschwindigkeit ändert sich um 10 m/s.", rationale: "Überprüfe deine Umformung. Die linke Seite ergibt 100. Um &Delta;v herauszufinden, teile 100 durch die Masse (100).", isCorrect: false }
+                ]
+            },
+            {
+                question: "Du schiebst auf dem Eis nacheinander einen leeren Schlitten (5 kg) und einen schweren, beladenen Schlitten (25 kg) für jeweils genau 2 Sekunden mit exakt derselben Kraft an. Der Kraftstoß (F &middot; &Delta;t) ist also in beiden Fällen gleich. Was gilt für die Endgeschwindigkeiten?",
+                hint: "Da die linke Seite der Gleichung (F &middot; &Delta;t) identisch ist, muss auch das Produkt m &middot; &Delta;v bei beiden Schlitten denselben Wert ergeben.",
+                options: [
+                    { text: "Beide Schlitten sind am Ende exakt gleich schnell, da sie mit derselben Kraft gleich lang angeschoben wurden.", rationale: "Obwohl die einwirkende 'Ursache' gleich ist, wehrt sich der schwere Schlitten durch seine größere Trägheit (Masse) stärker gegen die Beschleunigung.", isCorrect: false },
+                    { text: "Der voll beladene Schlitten wird 5-mal so schnell sein wie der leere.", rationale: "Eine größere Masse führt bei gleichem Kraftstoß zu einer geringeren Geschwindigkeitsänderung, nicht zu einer größeren.", isCorrect: false },
+                    { text: "Der leere Schlitten wird am Ende 25-mal so schnell sein.", rationale: "Der Massenunterschied beträgt den Faktor 5 (25 geteilt durch 5). Der Geschwindigkeitsunterschied entspricht genau diesem Faktor, nicht seinem Quadrat.", isCorrect: false },
+                    { text: "Der leere Schlitten wird am Ende 5-mal so schnell sein wie der voll beladene.", rationale: "Korrekt! Die Masse des beladenen Schlittens ist 5-mal so groß. Damit das Produkt gleich bleibt, darf seine Geschwindigkeitsänderung nur ein Fünftel so groß sein.", isCorrect: true }
+                ]
+            },
+            {
+                question: "Ein Torwart fängt einen Fußball (Masse m = 0,4 kg), der mit 25 m/s auf ihn zufliegt, und bremst ihn in &Delta;t = 0,1 s auf null ab. Welche Kraft F muss er im Durchschnitt aufbringen?",
+                hint: "Die Geschwindigkeitsänderung &Delta;v beträgt 25 m/s. Nutze die Formel (F &middot; &Delta;t = m &middot; &Delta;v) und löse nach der gesuchten Kraft F auf.",
+                options: [
+                    { text: "F = 10 N", rationale: "Das ist nur das Produkt aus Masse und Geschwindigkeit (0,4 · 25 = 10). Du musst noch die Zeit berücksichtigen (F · 0,1 = 10).", isCorrect: false },
+                    { text: "F = 1000 N", rationale: "Hier hast du dich vermutlich um eine Kommastelle vertan. Teile 10 durch 0,1.", isCorrect: false },
+                    { text: "F = 100 N", rationale: "Korrekt! Eingesetzt: F · 0,1 s = 0,4 kg · 25 m/s. Das ergibt F · 0,1 = 10. Teilt man durch 0,1 (entspricht mal 10), erhält man F = 100 N.", isCorrect: true },
+                    { text: "F = 250 N", rationale: "Stelle die Gleichung sorgfältig auf: F · 0,1 = 0,4 · 25. Berechne zuerst die rechte Seite.", isCorrect: false }
+                ]
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedOptionIndex = null;
+        let isAnswerChecked = false;
+
+        function startQuiz() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('question-screen').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestionIndex];
+            
+            // Update Progress
+            document.getElementById('progress-text').innerText = `Frage ${currentQuestionIndex + 1} von ${questions.length}`;
+            document.getElementById('score-text').innerText = `Punkte: ${score}`;
+            document.getElementById('progress-bar').style.width = `${((currentQuestionIndex) / questions.length) * 100}%`;
+
+            // Setup Question & Hint
+            document.getElementById('question-text').innerHTML = q.question;
+            document.getElementById('hint-box').innerHTML = q.hint;
+            document.getElementById('hint-box').classList.add('hidden');
+
+            // Render Options
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            // Shuffle options slightly to prevent pattern recognition (optional, skipped here to match document structure)
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left p-4 rounded-xl border-2 border-gray-200 hover:border-blue-300 hover:bg-blue-50 cursor-pointer block focus:outline-none';
+                btn.innerHTML = `<span class="font-medium">${opt.text}</span>`;
+                btn.onclick = () => selectOption(index);
+                optionsContainer.appendChild(btn);
+            });
+
+            // Reset UI state
+            selectedOptionIndex = null;
+            isAnswerChecked = false;
+            document.getElementById('check-btn').disabled = true;
+            document.getElementById('check-btn').classList.remove('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('feedback-box').classList.add('hidden');
+        }
+
+        function selectOption(index) {
+            if (isAnswerChecked) return; // Prevent changing answer after checking
+            
+            selectedOptionIndex = index;
+            const buttons = document.querySelectorAll('.option-btn');
+            
+            buttons.forEach((btn, i) => {
+                if (i === index) {
+                    btn.classList.add('selected');
+                    btn.classList.remove('border-gray-200');
+                } else {
+                    btn.classList.remove('selected');
+                    btn.classList.add('border-gray-200');
+                }
+            });
+
+            document.getElementById('check-btn').disabled = false;
+        }
+
+        function checkAnswer() {
+            if (selectedOptionIndex === null || isAnswerChecked) return;
+            isAnswerChecked = true;
+
+            const q = questions[currentQuestionIndex];
+            const selectedOption = q.options[selectedOptionIndex];
+            const isCorrect = selectedOption.isCorrect;
+
+            if (isCorrect) score++;
+
+            // Highlight buttons
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach((btn, i) => {
+                btn.classList.add('disabled-clicks'); // Lock buttons
+                if (q.options[i].isCorrect) {
+                    btn.classList.add('correct');
+                    btn.classList.remove('selected', 'border-gray-200');
+                } else if (i === selectedOptionIndex && !isCorrect) {
+                    btn.classList.add('wrong');
+                    btn.classList.remove('selected', 'border-gray-200');
+                }
+            });
+
+            // Show feedback
+            const feedbackBox = document.getElementById('feedback-box');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackText = document.getElementById('feedback-text');
+
+            feedbackBox.classList.remove('hidden', 'border-green-200', 'bg-green-50', 'border-red-200', 'bg-red-50');
+            
+            if (isCorrect) {
+                feedbackBox.classList.add('border-green-200', 'bg-green-50');
+                feedbackTitle.className = 'font-bold mb-2 flex items-center text-green-800';
+                feedbackTitle.innerHTML = '<svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg> Richtig!';
+            } else {
+                feedbackBox.classList.add('border-red-200', 'bg-red-50');
+                feedbackTitle.className = 'font-bold mb-2 flex items-center text-red-800';
+                feedbackTitle.innerHTML = '<svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path></svg> Leider nicht ganz korrekt.';
+            }
+
+            feedbackText.innerHTML = selectedOption.rationale;
+
+            // Switch buttons
+            document.getElementById('check-btn').classList.add('hidden');
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.classList.remove('hidden');
+            
+            if (currentQuestionIndex === questions.length - 1) {
+                nextBtn.innerText = "Ergebnis anzeigen";
+            }
+        }
+
+        function toggleHint() {
+            const hintBox = document.getElementById('hint-box');
+            hintBox.classList.toggle('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('question-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            
+            document.getElementById('final-score').innerText = score;
+            
+            let msg = "";
+            const percentage = score / questions.length;
+            if (percentage === 1) msg = "Perfekt! Du bist ein echtes Physik-Genie!";
+            else if (percentage >= 0.8) msg = "Hervorragende Leistung! Du hast das Thema super verstanden.";
+            else if (percentage >= 0.5) msg = "Gute Arbeit. Ein paar Lücken gibt es noch, schau dir die Erklärungen beim nächsten Mal noch genauer an.";
+            else msg = "Das war nicht ganz einfach. Übung macht den Meister, versuche es doch einfach gleich nochmal!";
+            
+            document.getElementById('result-message').innerText = msg;
+        }
+    </script>
+</body>
+</html>
